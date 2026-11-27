@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyForm } from "@/components/ApplyForm";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { JobCard } from "@/components/JobCard";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "@/components/Icons";
 import { jobPostingJsonLd, toJsonLdScript } from "@/lib/job-schema";
 import { ViewTracker } from "@/components/ViewTracker";
 import { getLiveJob, getLiveJobs } from "@/lib/jobs";
-import { categoryNames, formatLocation, formatPay, type Job } from "@/lib/sample-jobs";
+import { categoryNames, formatLocation, formatPay } from "@/lib/sample-jobs";
 import { SITE_URL } from "@/lib/site";
 
 // Job pages are pre-built and refreshed every few minutes, so a blocking load is fine.
@@ -33,12 +34,6 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): P
   };
 }
 
-const logoStyles: Record<Job["logoColor"], string> = {
-  navy: "bg-navy text-lime",
-  violet: "bg-violet text-navy",
-  lime: "bg-lime text-navy",
-  lavender: "bg-lavender text-navy",
-};
 
 function Section({ title, items }: { title: string; items: string[] }) {
   return (
@@ -111,12 +106,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
           </nav>
 
           <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
-            <div
-              aria-hidden="true"
-              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-heading text-2xl font-extrabold ${logoStyles[job.logoColor]}`}
-            >
-              {job.company.charAt(0)}
-            </div>
+            <CompanyLogo logoUrl={job.logoUrl} color={job.logoColor} size="lg" />
             <div className="flex-1">
               <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
                 {job.featured && (

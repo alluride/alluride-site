@@ -28,6 +28,8 @@ export type Job = {
   /** "imported" = pulled from an employer's own careers page; Alluride forwards applications. */
   source?: "alluride" | "imported";
   externalApplyUrl?: string;
+  /** Company logo image. Without one, the Alluride "A" is shown. */
+  logoUrl?: string;
   slug: string;
   title: string;
   category: Category;

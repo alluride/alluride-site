@@ -6,7 +6,7 @@ import { mainNav } from "@/lib/site";
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-navy/10 bg-sand/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
           <Logo />
           <nav aria-label="Main" className="hidden lg:block">
@@ -22,13 +22,13 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <Link href="/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-violet-ink sm:inline">
             Sign in
           </Link>
           <Link
             href="/post-a-job"
-            className="rounded-full bg-lime px-5 py-2.5 text-[15px] font-bold text-navy shadow-sm transition hover:brightness-95"
+            className="whitespace-nowrap rounded-full bg-lime px-4 py-2.5 text-sm font-bold text-navy shadow-sm transition hover:brightness-95 sm:px-5 sm:text-[15px]"
           >
             Post a job
           </Link>

@@ -18,7 +18,7 @@ export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
   return (
     <Link href="/" className="inline-flex items-center gap-2" aria-label="Alluride home">
       <LogoMark className={`h-7 w-8 ${markColor}`} />
-      <span className={`font-heading text-xl font-extrabold tracking-[0.12em] ${textColor}`}>
+      <span className={`font-heading text-lg font-extrabold max-[359px]:hidden tracking-[0.1em] sm:text-xl sm:tracking-[0.12em] ${textColor}`}>
         ALLURIDE
       </span>
     </Link>

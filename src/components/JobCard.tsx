@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { formatLocation, formatPay, type Job } from "@/lib/sample-jobs";
+import { CompanyLogo } from "./CompanyLogo";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "./Icons";
-
-const logoStyles: Record<Job["logoColor"], string> = {
-  navy: "bg-navy text-lime",
-  violet: "bg-violet text-navy",
-  lime: "bg-lime text-navy",
-  lavender: "bg-lavender text-navy",
-};
 
 export function JobCard({ job }: { job: Job }) {
   const href = `/jobs/${job.slug}`;
@@ -16,12 +10,7 @@ export function JobCard({ job }: { job: Job }) {
       className={`flex flex-col rounded-3xl p-5 shadow-sm sm:p-6 ${job.featured ? "bg-white ring-4 ring-lime" : "bg-white ring-1 ring-navy/5"}`}
     >
       <div className="flex items-start gap-4">
-        <div
-          aria-hidden="true"
-          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl font-heading text-lg font-extrabold ${logoStyles[job.logoColor]}`}
-        >
-          {job.company.charAt(0)}
-        </div>
+        <CompanyLogo logoUrl={job.logoUrl} color={job.logoColor} />
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
             {job.featured && (
