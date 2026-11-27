@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/location/[sl
   const count = jobsInPlace(await getLiveJobs(), place).length;
   const where = place.code ? `in ${place.name}` : "(remote)";
   return {
-    title: `Motorcycle & Powersports Jobs ${where}`,
+    title: place.code ? `Motorcycle & Powersports Jobs in ${place.name}` : "Remote Motorcycle & Powersports Jobs",
     description: `Find motorcycle and powersports jobs ${where}: technicians, service advisors, parts, sales and management roles at dealerships and brands.`,
     alternates: { canonical: `/jobs/location/${place.slug}` },
     robots: count > 0 ? undefined : { index: false, follow: true }, // empty pages stay out of Google

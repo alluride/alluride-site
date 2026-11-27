@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { checkSource, setSourceLogo } from "@/lib/importer";
+import { prepareLogo } from "@/lib/logo-image";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -63,8 +64,9 @@ export async function uploadLogo(_prev: FormState, fd: FormData): Promise<FormSt
   if (file.size > 1_000_000) return { status: "error", message: "Logo must be under 1 MB." };
 
   const supabase = createAdminClient();
-  const path = `sources/${id}-${Date.now()}.${types[file.type]}`;
-  const { error } = await supabase.storage.from("logos").upload(path, file, { contentType: file.type });
+  const png = await prepareLogo(Buffer.from(await file.arrayBuffer()));
+  const path = `sources/${id}-${Date.now()}.png`;
+  const { error } = await supabase.storage.from("logos").upload(path, png, { contentType: "image/png" });
   if (error) return { status: "error", message: "Upload failed. Try again." };
   await setSourceLogo(id, supabase.storage.from("logos").getPublicUrl(path).data.publicUrl);
 

@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import sharp from "sharp";
+import { prepareLogo } from "./logo-image";
 import { createAdminClient } from "./supabase/server";
 
 /*
@@ -183,10 +183,7 @@ async function findAndSaveLogo(source: Source) {
     }
     if (bytes.byteLength < 100 || bytes.byteLength > 5_000_000) return null;
 
-    const png = await sharp(bytes, { density: 300 })
-      .resize({ width: 480, height: 240, fit: "inside", withoutEnlargement: false })
-      .png()
-      .toBuffer();
+    const png = await prepareLogo(bytes);
 
     const supabase = createAdminClient();
     const path = `sources/${source.id}-${Date.now()}.png`;
