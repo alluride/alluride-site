@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import sharp from "sharp";
 import { createAdminClient } from "./supabase/server";
 
 /*
@@ -38,6 +39,7 @@ type Source = {
 
 type ListedJob = { title: string; url: string; location?: string };
 type JobDetails = {
+  is_job_posting?: boolean;
   title: string;
   city?: string | null;
   state?: string | null;
@@ -74,7 +76,12 @@ async function firecrawl(url: string, formats: unknown[]) {
   if (!res.ok || !body.success) {
     throw new Error(`Firecrawl couldn't read ${url} (${res.status}${body.error ? `: ${body.error}` : ""})`);
   }
-  return body.data as { markdown?: string; json?: unknown; metadata?: Record<string, unknown> };
+  return body.data as {
+    markdown?: string;
+    json?: unknown;
+    branding?: { images?: { logo?: string | null } };
+    metadata?: Record<string, unknown>;
+  };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -82,13 +89,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const listSchema = {
   type: "object",
   properties: {
-    company_logo_url: {
-      type: "string",
-      description: "Absolute URL of the company's own logo image (not a social media icon, not a banner photo). Empty if unsure.",
-    },
     jobs: {
       type: "array",
-      description: "Every job opening listed on this careers page.",
+      description:
+        "Only real job openings (positions someone can apply for) listed on this page. Do NOT include promotions, sales events, vehicles or inventory, blog posts, store pages, navigation links, or a general careers/employment page.",
       items: {
         type: "object",
         properties: {
@@ -106,6 +110,11 @@ const listSchema = {
 const detailSchema = {
   type: "object",
   properties: {
+    is_job_posting: {
+      type: "boolean",
+      description:
+        "true only if this page describes ONE specific job opening. false for error pages (e.g. Page Not Found), promotions, store or inventory pages, or a general careers page.",
+    },
     title: { type: "string" },
     city: { type: "string" },
     state: { type: "string", description: "US state as a 2-letter code, e.g. CO" },
@@ -127,7 +136,7 @@ const detailSchema = {
     benefits: { type: "array", items: { type: "string" }, description: "Benefits, only if listed" },
     skills: { type: "array", items: { type: "string" }, description: "Up to 3 short skill tags, e.g. 'Diagnostics'" },
   },
-  required: ["title", "summary", "category"],
+  required: ["is_job_posting", "title", "summary", "category"],
 };
 
 // ---------- helpers ----------
@@ -148,23 +157,67 @@ function normalizeUrl(raw: string, base: string) {
 const clean = (arr: unknown, max = 8) =>
   (Array.isArray(arr) ? arr : []).map((x) => String(x).trim()).filter(Boolean).slice(0, max);
 
-async function saveLogo(source: Source, logoUrl: string) {
+/**
+ * Finds the company's logo with Firecrawl's "branding" read of its website (1 credit),
+ * converts it to a clean PNG (this also strips anything risky from SVG logos), and stores it.
+ */
+async function findAndSaveLogo(source: Source) {
   try {
-    const res = await fetch(logoUrl, { signal: AbortSignal.timeout(10_000) });
-    const type = res.headers.get("content-type")?.split(";")[0] ?? "";
-    const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[type];
-    if (!res.ok || !ext) return null;
-    const bytes = await res.arrayBuffer();
-    if (bytes.byteLength > 1_000_000 || bytes.byteLength < 200) return null;
+    const site = source.website || source.careers_url;
+    const data = await firecrawl(site, ["branding"]);
+    const raw = data.branding?.images?.logo;
+    if (!raw) return null;
+
+    let bytes: Buffer;
+    if (raw.startsWith("data:")) {
+      const comma = raw.indexOf(",");
+      const meta = raw.slice(5, comma);
+      const payload = raw.slice(comma + 1);
+      bytes = meta.includes(";base64") ? Buffer.from(payload, "base64") : Buffer.from(decodeURIComponent(payload));
+    } else {
+      const url = normalizeUrl(raw, site);
+      if (!url) return null;
+      const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+      if (!res.ok) return null;
+      bytes = Buffer.from(await res.arrayBuffer());
+    }
+    if (bytes.byteLength < 100 || bytes.byteLength > 5_000_000) return null;
+
+    const png = await sharp(bytes, { density: 300 })
+      .resize({ width: 480, height: 240, fit: "inside", withoutEnlargement: false })
+      .png()
+      .toBuffer();
+
     const supabase = createAdminClient();
-    const path = `sources/${source.id}-${Date.now()}.${ext}`;
-    const { error } = await supabase.storage.from("logos").upload(path, bytes, { contentType: type, upsert: true });
+    const path = `sources/${source.id}-${Date.now()}.png`;
+    const { error } = await supabase.storage.from("logos").upload(path, png, { contentType: "image/png" });
     if (error) return null;
     return supabase.storage.from("logos").getPublicUrl(path).data.publicUrl;
-  } catch {
+  } catch (e) {
+    console.error(`Logo for ${source.company_name} failed:`, (e as Error).message);
     return null;
   }
 }
+
+/** Placeholder row so a non-job link on a careers page isn't read again (saves credits). Never shown on the site. */
+async function rememberNonJob(source: Source, url: string, title: string) {
+  await createAdminClient().from("jobs").insert({
+    slug: `skipped-${crypto.randomUUID()}`,
+    title: title.slice(0, 150) || "Not a job",
+    category: "dealership-sales",
+    company_name: source.company_name,
+    workplace: "On-site",
+    employment_type: "Full-time",
+    summary: "Skipped by the importer: this link is not a job posting.",
+    source: "imported",
+    source_id: source.id,
+    external_url: url,
+    status: "rejected",
+    valid_through: new Date().toISOString(),
+  });
+}
+
+const NOT_A_JOB = /page not found|404|not available|^careers?$|^employment$|^jobs?$|^join (our|the) team$/i;
 
 /** Use one logo for the company everywhere: on the source and all its jobs. */
 export async function setSourceLogo(sourceId: string, logoUrl: string | null) {
@@ -191,6 +244,14 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
   try {
     const now = Date.now();
 
+    // 0) Company logo, once (1 credit)
+    let logoUrl = source.logo_url;
+    if (!logoUrl) {
+      logoUrl = await findAndSaveLogo(source);
+      if (logoUrl) await setSourceLogo(source.id, logoUrl);
+      await sleep(PAUSE_BETWEEN_READS_MS);
+    }
+
     // 1) Cheap read: has the careers page changed since last time?
     const plain = await firecrawl(source.careers_url, ["markdown"]);
     const hash = createHash("sha256").update(plain.markdown ?? "").digest("hex");
@@ -204,24 +265,17 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
       return finish(true, "No changes since last check.");
     }
 
-    // 2) AI read: list the jobs on the page (+ the company logo)
+    // 2) AI read: list the jobs on the page
     await sleep(PAUSE_BETWEEN_READS_MS);
     const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
-    const listed = (list.json as { jobs?: ListedJob[]; company_logo_url?: string }) ?? {};
+    const listed = (list.json as { jobs?: ListedJob[] }) ?? {};
+    const careersUrl = normalizeUrl(source.careers_url, source.careers_url);
     const jobs = (listed.jobs ?? [])
       .map((j) => ({ ...j, url: normalizeUrl(j.url, source.careers_url) }))
-      .filter((j): j is ListedJob & { url: string } => !!j.url && !!j.title?.trim());
+      .filter((j): j is ListedJob & { url: string } => !!j.url && !!j.title?.trim())
+      // a link back to the careers page itself is not a job
+      .filter((j) => j.url !== careersUrl && !NOT_A_JOB.test(j.title.trim()));
     const currentUrls = new Set(jobs.map((j) => j.url));
-
-    // Logo (only if we don't have one yet)
-    let logoUrl = source.logo_url;
-    if (!logoUrl && listed.company_logo_url) {
-      const abs = normalizeUrl(listed.company_logo_url, source.careers_url);
-      if (abs) {
-        logoUrl = await saveLogo(source, abs);
-        if (logoUrl) await setSourceLogo(source.id, logoUrl);
-      }
-    }
 
     // 3) Compare with what we already have
     const { data: existing } = await supabase
@@ -248,6 +302,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const fresh = jobs.filter((j) => !known.has(j.url));
     const toFetch = fresh.slice(0, MAX_NEW_JOBS_PER_CHECK);
     let added = 0;
+    let skipped = 0;
     const problems: string[] = [];
     for (const j of toFetch) {
       await sleep(PAUSE_BETWEEN_READS_MS);
@@ -255,6 +310,11 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
         const page = await firecrawl(j.url, [{ type: "json", schema: detailSchema }]);
         const d = (page.json ?? {}) as JobDetails;
         const title = (d.title || j.title).trim().slice(0, 150);
+        if (d.is_job_posting === false || NOT_A_JOB.test(title)) {
+          await rememberNonJob(source, j.url, title);
+          skipped++;
+          continue;
+        }
         const remote = !!d.is_remote;
         const category = CATEGORIES.includes(d.category as (typeof CATEGORIES)[number]) ? d.category! : "dealership-sales";
         const hasPay = typeof d.salary_min === "number" && d.salary_min > 0;
@@ -300,6 +360,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const parts = [
       `${jobs.length} job${jobs.length === 1 ? "" : "s"} on page`,
       `${added} new for review`,
+      skipped ? `${skipped} non-job links skipped` : "",
       gone.length ? `${gone.length} removed` : "",
       fresh.length > toFetch.length ? `${fresh.length - toFetch.length} more next check` : "",
       problems.length ? `${problems.length} couldn't be read` : "",
