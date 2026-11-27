@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ContentPage } from "@/components/ContentPage";
+import { toJsonLdScript } from "@/lib/job-schema";
+import { ARTICLES, getArticle } from "@/lib/resources";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
+
+export const instant = false;
+
+export function generateStaticParams() {
+  return ARTICLES.map((a) => ({ slug: a.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/resources/[slug]">): Promise<Metadata> {
+  const a = getArticle((await params).slug);
+  if (!a) return {};
+  return {
+    title: a.title,
+    description: a.description,
+    alternates: { canonical: `/resources/${a.slug}` },
+    openGraph: { type: "article", title: a.title, description: a.description, publishedTime: a.published },
+  };
+}
+
+const longDate = (iso: string) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+export default async function ArticlePage({ params }: PageProps<"/resources/[slug]">) {
+  const a = getArticle((await params).slug);
+  if (!a) notFound();
+  const others = ARTICLES.filter((x) => x.slug !== a.slug);
+
+  const articleJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: a.title,
+    description: a.description,
+    datePublished: a.published,
+    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    mainEntityOfPage: `${SITE_URL}/resources/${a.slug}`,
+  };
+
+  return (
+    <ContentPage
+      eyebrow={`${a.tag} · ${a.readMinutes} min read`}
+      title={a.title}
+      updated={longDate(a.published)}
+      crumbs={[{ href: "/resources", label: "Resources" }]}
+    >
+      <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(articleJsonLd)} />
+      {/* Short direct answer first (helps readers, Google and AI answers) */}
+      <p className="rounded-3xl bg-white p-6 text-lg shadow-sm ring-1 ring-navy/5">
+        <strong className="block text-xs font-bold uppercase tracking-wider text-violet-ink">The short answer</strong>
+        {a.answer}
+      </p>
+      <div className="prose-a mt-8">
+        <a.Body />
+      </div>
+      <aside className="mt-14 border-t border-navy/10 pt-8">
+        <h2 className="font-heading text-xl font-extrabold">More career guides</h2>
+        <ul className="mt-4 space-y-2">
+          {others.map((o) => (
+            <li key={o.slug}><Link href={`/resources/${o.slug}`} className="font-semibold underline">{o.title}</Link></li>
+          ))}
+        </ul>
+      </aside>
+    </ContentPage>
+  );
+}

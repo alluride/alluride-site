@@ -4,6 +4,9 @@ import { getLiveJobs } from "@/lib/jobs";
 import { jobsInPlace, PLACES, ROLE_SLUGS } from "@/lib/landing";
 import { JOB_CATEGORIES } from "@/lib/job-categories";
 import { SITE_URL } from "@/lib/site";
+import { ARTICLES } from "@/lib/resources";
+
+const STATIC_PAGES = ["/about", "/contact", "/help", "/resources", "/privacy", "/terms", "/employer-terms", "/accessibility", "/remove-my-info"];
 
 // Every live page Google should know about. Pages with no open jobs are left out (thin content).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -12,6 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: SITE_URL, changeFrequency: "daily", priority: 1 },
     { url: `${SITE_URL}/jobs`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${SITE_URL}/companies`, changeFrequency: "daily", priority: 0.8 },
+    ...STATIC_PAGES.map((p) => ({ url: `${SITE_URL}${p}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+    ...ARTICLES.map((a) => ({ url: `${SITE_URL}/resources/${a.slug}`, lastModified: a.published, changeFrequency: "monthly" as const, priority: 0.5 })),
     ...jobs.map((job) => ({
       url: `${SITE_URL}/jobs/${job.slug}`,
       lastModified: job.datePosted,

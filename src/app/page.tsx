@@ -6,6 +6,7 @@ import { CategoryOptions } from "@/components/CategoryOptions";
 import { GROUPS } from "@/lib/job-categories";
 import { LogoBanner } from "@/components/LogoBanner";
 import { getBanner } from "@/lib/banner";
+import { ARTICLES } from "@/lib/resources";
 import { getCompanies } from "@/lib/companies";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { LogoMark } from "@/components/Logo";
@@ -55,11 +56,7 @@ const locations = [
   "New York", "Ohio", "Oregon", "Texas", "Wisconsin",
 ];
 
-const guides = [
-  { tag: "Pay guide", title: "What a flat-rate technician really earns, and how to earn more", tone: "navy" },
-  { tag: "Career path", title: "Dealership or factory? Choosing your first move in the industry", tone: "violet" },
-  { tag: "Interview prep", title: "Service advisor interview questions, answered", tone: "lime" },
-] as const;
+const guides = ARTICLES.slice(0, 3);
 
 const toSlug = (s: string) => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
@@ -437,7 +434,7 @@ export default async function Home() {
                 <div className="p-6">
                   <p className="text-xs font-bold uppercase tracking-wider text-violet-ink">{g.tag}</p>
                   <h3 className="mt-2 font-heading text-lg font-bold leading-snug">
-                    <Link href={`/resources/${toSlug(g.title)}`} className="hover:underline">
+                    <Link href={`/resources/${g.slug}`} className="hover:underline">
                       {g.title}
                     </Link>
                   </h3>

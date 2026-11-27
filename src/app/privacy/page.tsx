@@ -1,0 +1,116 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContentPage } from "@/components/ContentPage";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Alluride collects, uses, shares and protects your information, and the choices you have.",
+  alternates: { canonical: "/privacy" },
+};
+
+// DRAFT written by Claude for Eric and a lawyer to review before launch. [Brackets] need filling in.
+export default function PrivacyPage() {
+  return (
+    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 27, 2026" draftForLawyer>
+      <div className="prose-a">
+        <p>
+          This policy explains how [Alluride legal business name] (&quot;Alluride,&quot; &quot;we,&quot; &quot;us&quot;) collects,
+          uses and shares information when you use alluride.com. We keep it short and plain. If you have questions,{" "}
+          <Link href="/contact">contact us</Link>.
+        </p>
+
+        <h2>The short version</h2>
+        <ul>
+          <li>We collect what you give us (like an application or job post) and basic, privacy-friendly usage data.</li>
+          <li>When you apply for a job, we share your application with that employer. That&apos;s the point.</li>
+          <li>We <strong>don&apos;t sell</strong> your personal information, and we don&apos;t use it for advertising.</li>
+          <li>You can ask us to delete your information any time on <Link href="/remove-my-info">Remove my info</Link>.</li>
+        </ul>
+
+        <h2>What we collect</h2>
+        <h3>When you apply for a job</h3>
+        <p>Your name, email, phone number, city and state, your resume, and any note you write to the employer.</p>
+        <h3>When you sign up for job alerts</h3>
+        <p>Your email address and your alert preferences.</p>
+        <h3>When you post jobs (employers)</h3>
+        <p>
+          Your name, work email, company details, job listings, and billing details. Card payments are handled by Stripe;
+          we never see or store your full card number.
+        </p>
+        <h3>When you contact us or report a job</h3>
+        <p>Your email, your name if you give it, and your message.</p>
+        <h3>When you browse</h3>
+        <p>
+          We count job views to show employers how their listings perform, and we use Google Analytics to understand how
+          the site is used (pages visited, searches, device type and approximate location). We don&apos;t send your name,
+          email, phone or resume to Google Analytics.
+        </p>
+
+        <h2>How we use it</h2>
+        <ul>
+          <li>To send your application to the employer and let you apply quickly.</li>
+          <li>To send job alerts you asked for.</li>
+          <li>To run employer accounts, process payments and send receipts.</li>
+          <li>To answer messages, review reports and keep the site safe from spam and fraud.</li>
+          <li>To improve the site using aggregated usage data.</li>
+        </ul>
+
+        <h2>Who we share it with</h2>
+        <ul>
+          <li>
+            <strong>Employers you apply to.</strong> For jobs posted on Alluride, the employer sees your application in their
+            dashboard. For jobs we list from an employer&apos;s own careers page, we send your application to that
+            employer&apos;s hiring team. Once they have it, their own privacy practices apply.
+          </li>
+          <li>
+            <strong>Service providers</strong> who run parts of Alluride for us and may only use your data to do so:
+            Supabase (database and file storage), Vercel (website hosting), Stripe (payments), Resend (email delivery) and
+            Google (Analytics).
+          </li>
+          <li><strong>When required by law</strong>, or to protect the rights and safety of our users and Alluride.</li>
+        </ul>
+
+        <h2>Cookies and analytics</h2>
+        <p>
+          We use a small number of cookies: ones needed to keep you signed in (employers and our team), and Google
+          Analytics cookies to measure site usage. Visitors in the European Economic Area, the UK and Switzerland have
+          analytics turned off by default. You can also block cookies in your browser settings.
+        </p>
+
+        <h2>How long we keep it</h2>
+        <ul>
+          <li>Applications and resumes: up to [12] months after you apply, then deleted. Sooner if you ask.</li>
+          <li>Job alert subscriptions: until you unsubscribe.</li>
+          <li>Employer account and billing records: as long as the account is open, and as required for tax and accounting.</li>
+          <li>Messages and reports: up to [24] months.</li>
+        </ul>
+
+        <h2>Your choices and rights</h2>
+        <p>
+          You can ask to see, correct or delete your information, or stop job alerts, using{" "}
+          <Link href="/remove-my-info">Remove my info</Link>. Depending on where you live (for example California and
+          other US states), you may have additional rights under local privacy laws; we honor those requests and
+          won&apos;t treat you differently for making them. We respond within 30 days.
+        </p>
+
+        <h2>Security</h2>
+        <p>
+          Resumes are stored in private storage that only you, the employer you applied to and our team can access, and
+          download links expire quickly. No system is perfectly secure, but we work to protect your information and limit
+          who can see it.
+        </p>
+
+        <h2>Children</h2>
+        <p>Alluride is meant for job seekers aged 16 and over. We don&apos;t knowingly collect information from younger children.</p>
+
+        <h2>Changes</h2>
+        <p>If we change this policy, we&apos;ll update the date at the top, and tell you by email for significant changes.</p>
+
+        <h2>Contact</h2>
+        <p>
+          [Alluride legal business name], [mailing address]. Or use our <Link href="/contact">contact form</Link>.
+        </p>
+      </div>
+    </ContentPage>
+  );
+}

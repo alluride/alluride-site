@@ -18,6 +18,7 @@ const columns = [
       { label: "Post a job", href: "/post-a-job" },
       { label: "Pricing", href: "/for-employers#pricing" },
       { label: "Employer dashboard", href: "/employer" },
+      { label: "Employer terms", href: "/employer-terms" },
     ],
   },
   {
@@ -26,7 +27,8 @@ const columns = [
       { label: "About Alluride", href: "/about" },
       { label: "Resources", href: "/resources" },
       { label: "Contact", href: "/contact" },
-      { label: "Help center", href: "/help" },
+      { label: "Help & FAQ", href: "/help" },
+      { label: "Remove my info", href: "/remove-my-info" },
     ],
   },
 ];
@@ -63,6 +65,7 @@ export function Footer() {
           <div className="flex gap-6">
             <Link href="/privacy" className="hover:text-white">Privacy policy</Link>
             <Link href="/terms" className="hover:text-white">Terms of use</Link>
+            <Link href="/accessibility" className="hover:text-white">Accessibility</Link>
           </div>
         </div>
       </div>
