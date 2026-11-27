@@ -54,6 +54,7 @@ export async function getCompanies(): Promise<Company[]> {
       .from("jobs")
       .select("source_id")
       .eq("status", "active")
+      .eq("kind", "opening")
       .gt("valid_through", new Date().toISOString())
       .not("source_id", "is", null),
   ]);

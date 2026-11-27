@@ -4,7 +4,9 @@ import { Suspense } from "react";
 import { JobCard } from "@/components/JobCard";
 import { SearchTracker } from "@/components/SearchTracker";
 import { PinIcon, SearchIcon } from "@/components/Icons";
-import { getLiveJobs } from "@/lib/jobs";
+import { getGeneralApplications, getLiveJobs } from "@/lib/jobs";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { GENERAL_PREFIX } from "@/lib/general-applications";
 import { filterJobs, type JobFilters } from "@/lib/sample-jobs";
 import { CategoryOptions } from "@/components/CategoryOptions";
 
@@ -42,6 +44,16 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
   };
   const jobs = filterJobs(await getLiveJobs(), filters);
   const hasFilters = Object.values(filters).some(Boolean);
+  // General applications: shown separately, never counted as jobs. Hidden when filtering by
+  // category, level or type, since they aren't tied to one role.
+  const words = (s: string) => s.toLowerCase().trim();
+  const general = filters.category || filters.level || filters.type
+    ? []
+    : (await getGeneralApplications()).filter((g) => {
+        const where = words(`${g.city ?? ""} ${g.state ?? ""}`);
+        const what = words(`${g.company} ${(g.departments ?? []).join(" ")}`);
+        return (!filters.location || where.includes(words(filters.location))) && (!filters.q || what.includes(words(filters.q)));
+      });
 
   return (
     <>
@@ -109,6 +121,30 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
             Get job alerts
           </Link>
         </div>
+      )}
+
+      {general.length > 0 && (
+        <section aria-labelledby="general-heading" className="mt-14">
+          <h2 id="general-heading" className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">Open to applications</h2>
+          <p className="mt-1 text-muted">
+            No specific opening listed, but these companies keep resumes on file for future roles.
+          </p>
+          <ul className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {general.map((g) => (
+              <li key={g.slug}>
+                <Link href={`/companies/${g.slug.replace(GENERAL_PREFIX, "")}/apply`} className="flex h-full items-start gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 hover:ring-2 hover:ring-violet">
+                  <CompanyLogo logoUrl={g.logoUrl} color={g.logoColor} size="md" />
+                  <div className="min-w-0">
+                    <p className="font-heading text-lg font-bold">{g.company}</p>
+                    {g.city && <p className="text-sm text-muted">{g.city}{g.state ? `, ${g.state}` : ""}</p>}
+                    {(g.departments ?? []).length > 0 && <p className="mt-1 text-sm">{(g.departments ?? []).join(" · ")}</p>}
+                    <p className="mt-2 text-sm font-bold underline decoration-violet decoration-2 underline-offset-4">Send your resume</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
     </>
   );

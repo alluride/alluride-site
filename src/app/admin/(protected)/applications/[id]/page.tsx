@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { forwardDeadline, getApplication, needsForwarding } from "@/lib/admin-data";
+import { appliedFor, appliedForHref, forwardDeadline, getApplication, needsForwarding } from "@/lib/admin-data";
 import { getAdmin } from "@/lib/supabase/auth";
 import { ManageForm } from "./ManageForm";
 
@@ -24,7 +24,7 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
           <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{app.name}</h1>
           <p className="mt-1 text-muted">
             Applied for{" "}
-            <Link href={`/jobs/${app.job.slug}`} className="font-semibold text-navy underline">{app.job.title}</Link> at{" "}
+            <Link href={appliedForHref(app)} className="font-semibold text-navy underline">{appliedFor(app)}</Link> at{" "}
             {app.job.company_name} on{" "}
             {new Date(app.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
           </p>

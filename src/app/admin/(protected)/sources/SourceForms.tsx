@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { addSource, runCheck, saveCompanyDetails, uploadLogo, type FormState } from "./actions";
+import { DEPARTMENTS } from "@/lib/general-applications";
+import { addSource, runCheck, saveCompanyDetails, saveGeneralApplication, uploadLogo, type FormState } from "./actions";
 
 const TYPES: [string, string][] = [
   ["dealership", "Dealership"], ["oem", "OEM brand"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
@@ -138,6 +139,48 @@ export function CompanyDetailsForm({ id, d }: { id: string; d: CompanyDetails })
         <button type="submit" disabled={pending} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-lime disabled:opacity-60">
           {pending ? "Saving…" : "Save details"}
         </button>
+        <Message state={state} />
+      </div>
+    </form>
+  );
+}
+
+export function GeneralApplicationForm({
+  id, live, liveUntil, url, departments, suggested,
+}: { id: string; live: boolean; liveUntil: string | null; url: string | null; departments: string[]; suggested: boolean }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveGeneralApplication, { status: "idle" });
+  return (
+    <form action={action} className="mt-3 space-y-3">
+      <input type="hidden" name="id" value={id} />
+      {suggested && !live && (
+        <p className="rounded-2xl bg-lime px-4 py-2 text-sm font-semibold text-navy">
+          The importer thinks their careers page takes general applications. Check it, then turn this on.
+        </p>
+      )}
+      <label className="flex items-center gap-2 font-semibold">
+        <input type="checkbox" name="on" defaultChecked={live} className="h-5 w-5 accent-navy" />
+        Accepts general applications (&ldquo;send us your resume&rdquo;)
+      </label>
+      <label className="block text-sm font-semibold">
+        Their own apply / resume page (optional)
+        <input name="general_apply_url" defaultValue={url ?? ""} className={input} placeholder="https://www.example.com/careers" />
+      </label>
+      <fieldset>
+        <legend className="text-sm font-semibold">Departments</legend>
+        <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+          {DEPARTMENTS.map((d) => (
+            <label key={d} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="departments" value={d} defaultChecked={departments.includes(d)} className="h-4 w-4 accent-navy" />
+              {d}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="flex flex-wrap items-center gap-3">
+        <button type="submit" disabled={pending} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-lime disabled:opacity-60">
+          {pending ? "Saving…" : live ? "Save & renew 90 days" : "Save"}
+        </button>
+        {live && liveUntil && <span className="text-sm text-muted">Live until {liveUntil}</span>}
         <Message state={state} />
       </div>
     </form>

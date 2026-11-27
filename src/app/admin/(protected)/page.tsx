@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { forwardDeadline, isOverdue, listApplications, needsForwarding, type AdminApplication } from "@/lib/admin-data";
+import { appliedFor, forwardDeadline, isOverdue, listApplications, needsForwarding, type AdminApplication } from "@/lib/admin-data";
 import { statusStyles } from "@/lib/sample-applications";
 import { getAdmin } from "@/lib/supabase/auth";
 
@@ -74,7 +74,7 @@ export default async function AdminInbox({ searchParams }: PageProps<"/admin">) 
                   <div className="min-w-0">
                     <p className="font-heading text-lg font-bold">{a.name}</p>
                     <p className="text-sm">
-                      {a.job.title} · <span className="font-semibold">{a.job.company_name}</span>
+                      {appliedFor(a)} · <span className="font-semibold">{a.job.company_name}</span>
                       {a.job.source === "imported" && <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs font-semibold">Imported</span>}
                     </p>
                     <p className="text-sm text-muted">Applied {fmt(new Date(a.created_at))} · {a.location}</p>

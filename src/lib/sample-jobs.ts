@@ -46,6 +46,12 @@ export type Job = {
   responsibilities: string[];
   requirements: string[];
   benefits: string[];
+  /** "general" = a company's standing "send us your resume" posting, not a specific opening. */
+  kind?: "opening" | "general";
+  /** Departments a general application can go to, e.g. ["Sales", "Service"]. */
+  departments?: string[];
+  /** Company this posting belongs to (employer_sources id). */
+  sourceId?: string;
 };
 
 export const sampleJobs: Job[] = [

@@ -66,6 +66,11 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
 
   const supabase = createAdminClient();
   const current = TABS.find((t) => t.key === tab)!;
+  const { count: suggestedCount } = await createAdminClient()
+    .from("employer_sources")
+    .select("id", { count: "exact", head: true })
+    .eq("general_suggested", true);
+  const suggested = suggestedCount ?? 0;
   // Counts for the tab labels. Hidden importer notes ("skipped-…" placeholders) are left out.
   const counts = await Promise.all(
     TABS.map(async (t) => {
@@ -73,7 +78,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
         .from("jobs")
         .select("*", { count: "exact", head: true })
         .eq("status", t.status)
-        .not("slug", "like", "skipped-%");
+        .not("slug", "like", "skipped-%")
+        .eq("kind", "opening");
       return count ?? 0;
     }),
   );
@@ -82,6 +88,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
     .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, plan, created_at")
     .eq("status", current.status)
     .not("slug", "like", "skipped-%")
+        .eq("kind", "opening")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load jobs: ${error.message}`);
   const jobs = data as ReviewJob[];
@@ -90,6 +97,12 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
   return (
     <>
       <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Jobs</h1>
+      {suggested > 0 && (
+        <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold text-navy">
+          {suggested} {suggested === 1 ? "company looks like it takes" : "companies look like they take"} general applications.{" "}
+          <Link href="/admin/sources" className="underline">Check them in Sources</Link>.
+        </p>
+      )}
       <p className="mt-2 max-w-2xl text-muted">
         <strong>Waiting:</strong> imported jobs to check before they go live. <strong>Published:</strong> live on the
         site. <strong>Rejected:</strong> hidden for good unless you restore them. Tick several jobs to act on them

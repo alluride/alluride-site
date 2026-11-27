@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ContentPage } from "@/components/ContentPage";
 import { MessageForm } from "@/components/MessageForm";
-import { getLiveJob } from "@/lib/jobs";
+import { getLivePosting } from "@/lib/jobs";
 
 export const metadata: Metadata = {
   title: "Report a Job",
@@ -15,7 +15,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function ReportForm({ searchParams }: { searchParams: PageProps<"/report">["searchParams"] }) {
   const slug = one((await searchParams).job);
-  const job = slug ? await getLiveJob(slug) : undefined;
+  const job = slug ? await getLivePosting(slug) : undefined;
   return (
     <>
       {job && (

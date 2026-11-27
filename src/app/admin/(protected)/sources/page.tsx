@@ -3,7 +3,8 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./actions";
-import { AddSourceForm, CheckNowButton, CompanyDetailsForm, LogoUploadForm } from "./SourceForms";
+import { AddSourceForm, CheckNowButton, CompanyDetailsForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
+import { nowMs } from "@/lib/employer";
 
 export const metadata = { title: "Sources" };
 
@@ -32,6 +33,9 @@ type SourceRow = {
   instagram_url: string | null;
   facebook_url: string | null;
   youtube_url: string | null;
+  general_apply_url: string | null;
+  general_departments: string[];
+  general_suggested: boolean;
   last_checked_at: string | null;
   last_status: string | null;
   last_job_count: number | null;
@@ -41,10 +45,19 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, general_apply_url, general_departments, general_suggested, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as unknown as SourceRow[];
+  const { data: generalRows } = await createAdminClient()
+    .from("jobs")
+    .select("source_id, status, valid_through")
+    .eq("kind", "general");
+  const now = nowMs();
+  const general = new Map(
+    (generalRows ?? []).map((g) => [g.source_id as string, g.status === "active" && new Date(g.valid_through).getTime() > now ? g.valid_through as string : null]),
+  );
+  const expired = (generalRows ?? []).filter((g) => g.status === "active" && new Date(g.valid_through).getTime() <= now).length;
 
   return (
     <>
@@ -54,6 +67,11 @@ export default async function SourcesPage() {
         they appear on the site. Jobs that disappear from a careers page are taken down automatically.
       </p>
 
+      {expired > 0 && (
+        <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold text-navy">
+          {expired} general {expired === 1 ? "application has" : "applications have"} expired. Open &ldquo;General application&rdquo; on {expired === 1 ? "that company" : "those companies"} and click Save &amp; renew.
+        </p>
+      )}
       <div className="mt-8">
         <AddSourceForm />
       </div>
@@ -120,6 +138,22 @@ export default async function SourcesPage() {
                   Directory details{s.slug && <> · <a href={`/companies/${s.slug}`} target="_blank" className="underline">view public page</a></>}
                 </summary>
                 <CompanyDetailsForm id={s.id} d={s} />
+              </details>
+              <details className="mt-4 border-t border-navy/10 pt-4" open={s.general_suggested && !general.get(s.id)}>
+                <summary className="cursor-pointer text-sm font-semibold">
+                  General application
+                  {general.get(s.id) ? <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">On</span>
+                    : general.has(s.id) ? <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Off / expired</span>
+                    : s.general_suggested ? <span className="ml-2 rounded-full bg-violet px-2 py-0.5 text-xs">Suggested</span> : null}
+                </summary>
+                <GeneralApplicationForm
+                  id={s.id}
+                  live={!!general.get(s.id)}
+                  liveUntil={general.get(s.id) ? new Date(general.get(s.id)!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) : null}
+                  url={s.general_apply_url}
+                  departments={s.general_departments ?? []}
+                  suggested={s.general_suggested}
+                />
               </details>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
                 <span className="text-sm font-semibold">Logo:</span>

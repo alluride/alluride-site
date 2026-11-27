@@ -2,6 +2,7 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { checkSource, setSourceLogo } from "@/lib/importer";
+import { DEPARTMENTS, GENERAL_DAYS, GENERAL_PREFIX } from "@/lib/general-applications";
 import { prepareLogo } from "@/lib/logo-image";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -148,4 +149,63 @@ export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promis
   revalidatePath("/admin/sources");
   updateTag("jobs"); // refresh the public Companies pages
   return { status: "ok", message: "Saved" };
+}
+
+/**
+ * Turn a company's general application ("send us your resume") on, off, or renew it.
+ * It is a jobs row with kind = 'general'; it is never shown as a job opening or marked up for Google Jobs.
+ */
+export async function saveGeneralApplication(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const id = String(fd.get("id") ?? "");
+  const on = fd.get("on") === "on";
+  const url = String(fd.get("general_apply_url") ?? "").trim();
+  const departments = DEPARTMENTS.filter((d) => fd.getAll("departments").includes(d));
+  if (url && !isHttpUrl(url)) return { status: "error", message: "Their apply page must be a full link starting with https://" };
+  if (on && departments.length === 0) return { status: "error", message: "Tick at least one department." };
+
+  const db = createAdminClient();
+  const { data: s } = await db
+    .from("employer_sources")
+    .select("id, slug, company_name, company_type, category, website, logo_url, logo_color, location")
+    .eq("id", id)
+    .maybeSingle();
+  if (!s) return { status: "error", message: "Company not found." };
+  await db.from("employer_sources")
+    .update({ general_apply_url: url || null, general_departments: departments, ...(on ? { general_suggested: false } : {}) })
+    .eq("id", id);
+
+  const { data: existing } = await db.from("jobs").select("id").eq("source_id", id).eq("kind", "general").maybeSingle();
+  if (!on) {
+    if (existing) await db.from("jobs").update({ status: "removed" }).eq("id", existing.id);
+  } else {
+    const [city, state] = (s.location ?? "").split(",").map((x: string) => x.trim());
+    const row = {
+      kind: "general",
+      title: "General application",
+      category: s.category === "dealership" ? "dealership-sales" : "operations",
+      company_name: s.company_name,
+      company_type: s.company_type,
+      company_website: s.website,
+      logo_url: s.logo_url,
+      logo_color: s.logo_color === "lime" ? "lime" : "navy",
+      city: city || null,
+      state: state && /^[A-Z]{2}$/.test(state) ? state : null,
+      workplace: "On-site",
+      employment_type: "Full-time",
+      summary: `${s.company_name} keeps resumes on file for future roles.`,
+      source: "imported",
+      external_apply_url: url || s.website,
+      departments,
+      status: "active",
+      valid_through: new Date(Date.now() + GENERAL_DAYS * 86_400_000).toISOString(),
+    };
+    const { error } = existing
+      ? await db.from("jobs").update(row).eq("id", existing.id)
+      : await db.from("jobs").insert({ ...row, source_id: id, slug: `${GENERAL_PREFIX}${s.slug ?? id}` });
+    if (error) return { status: "error", message: `Couldn't save: ${error.message}` };
+  }
+  revalidatePath("/admin/sources");
+  updateTag("jobs");
+  return { status: "ok", message: on ? `Live for ${GENERAL_DAYS} days` : "Turned off" };
 }

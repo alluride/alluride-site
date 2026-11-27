@@ -22,11 +22,16 @@ function Field({
 }
 
 export function ApplyForm({
-  jobSlug, jobTitle, company, imported = false, externalApplyUrl,
-}: { jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string }) {
+  jobSlug, jobTitle, company, imported = false, externalApplyUrl, departments,
+}: {
+  jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string;
+  /** Set for a general application: the departments the applicant can choose from. */
+  departments?: string[];
+}) {
+  const general = !!departments;
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
   const started = useRef(false);
-  const jobParams = { job_id: jobSlug, job_title: jobTitle, company, imported };
+  const jobParams = { job_id: jobSlug, job_title: jobTitle, company, imported, general };
   // Key event in Google Analytics: a completed application (no personal details are sent)
   useEffect(() => {
     if (state.status === "success") track("generate_lead", { ...jobParams, lead_type: "job_application" });
@@ -43,7 +48,9 @@ export function ApplyForm({
       <div role="status" className="rounded-3xl bg-navy p-8 text-white">
         <p className="font-heading text-2xl font-extrabold text-lime">Application sent{state.name ? `, ${state.name}` : ""}!</p>
         <p className="mt-2 text-white/90">
-          {imported
+          {general
+            ? `We'll send your resume to ${company}'s hiring team within 2 business days. They'll reach out if a role opens that fits you.`
+            : imported
             ? `We'll send your application for ${jobTitle} to ${company}'s hiring team within 2 business days.`
             : `${company} will review your application for ${jobTitle}.`}
         </p>
@@ -61,10 +68,15 @@ export function ApplyForm({
 
   return (
     <form action={action} onFocusCapture={onFirstInput} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
-      <h2 className="font-heading text-2xl font-extrabold">Apply for this job</h2>
+      <h2 className="font-heading text-2xl font-extrabold">{general ? `Send your resume to ${company}` : "Apply for this job"}</h2>
       <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
       {imported && (
         <div className="mt-4 rounded-2xl bg-lavender px-4 py-3 text-sm">
+          {general && (
+            <p className="mb-1">
+              <strong>This isn&apos;t a specific opening.</strong> {company} keeps resumes on file for future roles.
+            </p>
+          )}
           <p>
             <strong>{company} doesn&apos;t post on Alluride yet.</strong> We&apos;ll send your application directly to
             their hiring team within 2 business days.
@@ -105,6 +117,18 @@ export function ApplyForm({
         </Field>
       </div>
 
+      {general && (
+        <div className="mt-5">
+          <Field id="department" label="Which department?" error={err.department}>
+            <select id="department" name="department" defaultValue={v.department ?? ""} required className={inputClass} {...invalid("department")}>
+              <option value="" disabled>Choose one</option>
+              {departments!.map((d) => <option key={d} value={d}>{d}</option>)}
+              <option value="Any department">Any department</option>
+            </select>
+          </Field>
+        </div>
+      )}
+
       <div className="mt-5">
         <Field id="resume" label="Resume" hint="PDF or Word, up to 4 MB" error={err.resume}>
           <input
@@ -120,7 +144,7 @@ export function ApplyForm({
       </div>
 
       <div className="mt-5">
-        <Field id="note" label="Note to the employer (optional)" hint="Why you're a great fit, bikes you know, certifications" error={err.note}>
+        <Field id="note" label="Note to the employer (optional)" hint={general ? "The kind of role you want, bikes you know, certifications" : "Why you're a great fit, bikes you know, certifications"} error={err.note}>
           <textarea id="note" name="note" defaultValue={v.note} rows={4} maxLength={2000} className={inputClass} {...invalid("note")} />
         </Field>
       </div>
@@ -141,7 +165,7 @@ export function ApplyForm({
         disabled={pending}
         className="mt-6 w-full rounded-full bg-lime px-7 py-4 text-lg font-bold text-navy hover:brightness-95 disabled:opacity-60 sm:w-auto"
       >
-        {pending ? "Sending…" : "Submit application"}
+        {pending ? "Sending…" : general ? "Send my resume" : "Submit application"}
       </button>
     </form>
   );

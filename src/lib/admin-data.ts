@@ -1,4 +1,5 @@
 import "server-only";
+import { GENERAL_PREFIX } from "./general-applications";
 import { createAdminClient } from "./supabase/server";
 
 export type AdminApplication = {
@@ -14,7 +15,9 @@ export type AdminApplication = {
   forwarded_at: string | null;
   forwarded_note: string | null;
   created_at: string;
+  department: string | null;
   job: {
+    kind: "opening" | "general";
     slug: string;
     title: string;
     company_name: string;
@@ -26,7 +29,15 @@ export type AdminApplication = {
 };
 
 const SELECT =
-  "id, name, email, phone, location, note, resume_filename, status, private_notes, forwarded_at, forwarded_note, created_at, job:jobs!inner(slug, title, company_name, company_website, source, external_apply_url, employer_id)";
+  "id, name, email, phone, location, note, resume_filename, status, private_notes, forwarded_at, forwarded_note, created_at, department, job:jobs!inner(kind, slug, title, company_name, company_website, source, external_apply_url, employer_id)";
+
+/** "Service Writer" for a job, or "General application · Sales" for a general application. */
+export const appliedFor = (a: AdminApplication) =>
+  a.job.kind === "general" ? `General application${a.department ? ` · ${a.department}` : ""}` : a.job.title;
+
+/** Public page of what they applied to. */
+export const appliedForHref = (a: AdminApplication) =>
+  a.job.kind === "general" ? `/companies/${a.job.slug.replace(GENERAL_PREFIX, "")}/apply` : `/jobs/${a.job.slug}`;
 
 /** Applications for jobs whose employer isn't on Alluride yet: Eric forwards these by hand. */
 export const needsForwarding = (a: AdminApplication) => !a.job.employer_id && !a.forwarded_at;

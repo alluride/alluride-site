@@ -35,6 +35,9 @@ type JobRow = {
   external_apply_url: string | null;
   date_posted: string;
   valid_through: string;
+  kind: "opening" | "general";
+  departments: string[] | null;
+  source_id: string | null;
 };
 
 function timeAgo(iso: string, now: number) {
@@ -81,14 +84,17 @@ function toJob(r: JobRow, now: number): Job {
     responsibilities: r.responsibilities,
     requirements: r.requirements,
     benefits: r.benefits,
+    kind: r.kind ?? "opening",
+    departments: r.departments ?? [],
+    sourceId: r.source_id ?? undefined,
   };
 }
 
 /**
- * All live jobs (active and not expired), newest first.
- * Cached for a few minutes, so expired jobs drop off within minutes and new ones appear quickly.
+ * Everything live (active and not expired): job openings and general applications, newest first.
+ * Cached for a few minutes, so expired postings drop off within minutes and new ones appear quickly.
  */
-export async function getLiveJobs(): Promise<Job[]> {
+async function getLivePostings(): Promise<Job[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("jobs");
@@ -102,6 +108,22 @@ export async function getLiveJobs(): Promise<Job[]> {
   return (data as JobRow[]).map((r) => toJob(r, now));
 }
 
+/** Real job openings only. General applications are never counted or marked up as jobs. */
+export async function getLiveJobs(): Promise<Job[]> {
+  return (await getLivePostings()).filter((j) => j.kind !== "general");
+}
+
+/** Companies' standing "send us your resume" postings. */
+export async function getGeneralApplications(): Promise<Job[]> {
+  return (await getLivePostings()).filter((j) => j.kind === "general");
+}
+
+/** A live job opening (job pages). */
 export async function getLiveJob(slug: string) {
   return (await getLiveJobs()).find((j) => j.slug === slug);
+}
+
+/** A live opening or general application (apply form, report form). */
+export async function getLivePosting(slug: string) {
+  return (await getLivePostings()).find((j) => j.slug === slug);
 }

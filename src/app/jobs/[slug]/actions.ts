@@ -1,6 +1,6 @@
 "use server";
 
-import { getLiveJob } from "@/lib/jobs";
+import { getLivePosting } from "@/lib/jobs";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type ApplyState =
@@ -15,10 +15,13 @@ const RESUME_TYPES: Record<string, string> = {
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
 };
 
+/** Choice for general applicants who are open to any department. */
+const ANY_DEPARTMENT = "Any department";
+
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? "").trim();
 
 export async function submitApplication(_prev: ApplyState, formData: FormData): Promise<ApplyState> {
-  const job = await getLiveJob(str(formData, "jobSlug"));
+  const job = await getLivePosting(str(formData, "jobSlug"));
   if (!job?.id) return { status: "error", message: "This job is no longer accepting applications.", fieldErrors: {} };
 
   // Hidden field humans never fill in; bots usually do. Pretend success, store nothing.
@@ -29,6 +32,8 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   const phone = str(formData, "phone");
   const location = str(formData, "location");
   const note = str(formData, "note");
+  const general = job.kind === "general";
+  const department = general ? str(formData, "department") : "";
   const consent = formData.get("consent") === "on";
   const resume = formData.get("resume");
 
@@ -37,6 +42,9 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 200) fieldErrors.email = "Enter a valid email address.";
   if (phone.replace(/\D/g, "").length < 10 || phone.length > 30) fieldErrors.phone = "Enter a phone number with area code.";
   if (location.length < 2 || location.length > 120) fieldErrors.location = "Enter your city and state.";
+  if (general && department !== ANY_DEPARTMENT && !(job.departments ?? []).includes(department)) {
+    fieldErrors.department = "Pick the department you'd like to work in.";
+  }
   if (note.length > 2000) fieldErrors.note = "Keep your note under 2,000 characters.";
   if (!(resume instanceof File) || resume.size === 0) {
     fieldErrors.resume = "Attach your resume.";
@@ -52,7 +60,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
       status: "error",
       message: "Please fix the highlighted fields.",
       fieldErrors,
-      values: { name, email, phone, location, note },
+      values: { name, email, phone, location, note, department },
     };
   }
 
@@ -61,7 +69,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     status: "error",
     message: "Something went wrong sending your application. Please try again in a minute.",
     fieldErrors: {},
-    values: { name, email, phone, location, note },
+    values: { name, email, phone, location, note, department },
   };
 
   // 1) Store the resume in the private bucket under a random name
@@ -82,6 +90,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     note: note || null,
     resume_path: path,
     resume_filename: resume.name.slice(0, 200),
+    department: general ? department : null,
     consent: true,
   });
   if (error) {

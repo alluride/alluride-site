@@ -101,6 +101,11 @@ const listSchema = {
         required: ["title", "url"],
       },
     },
+    accepts_general_applications: {
+      type: "boolean",
+      description:
+        "true if this page invites people to send a resume or fill in a general application even when there is no specific opening (e.g. 'Submit your resume', 'General consideration', a department dropdown with Sales, Service, Parts).",
+    },
   },
   required: ["jobs"],
 };
@@ -258,6 +263,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
         .from("jobs")
         .update({ valid_through: new Date(now + 30 * DAY).toISOString() })
         .eq("source_id", source.id)
+        .eq("kind", "opening") // general applications keep their own 90-day renewal
         .in("status", ["active", "review"]);
       return finish(true, "No changes since last check.");
     }
@@ -265,7 +271,11 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     // 2) AI read: list the jobs on the page
     await sleep(PAUSE_BETWEEN_READS_MS);
     const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
-    const listed = (list.json as { jobs?: ListedJob[] }) ?? {};
+    const listed = (list.json as { jobs?: ListedJob[]; accepts_general_applications?: boolean }) ?? {};
+    // Flag companies whose careers page takes general applications (shown in admin Sources and Review)
+    if (listed.accepts_general_applications) {
+      await supabase.from("employer_sources").update({ general_suggested: true }).eq("id", source.id);
+    }
     const page = source.careers_url!; // checked at the start of checkSource
     const careersUrl = normalizeUrl(page, page);
     const jobs = (listed.jobs ?? [])
@@ -279,7 +289,8 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const { data: existing } = await supabase
       .from("jobs")
       .select("id, external_url, status")
-      .eq("source_id", source.id);
+      .eq("source_id", source.id)
+      .eq("kind", "opening");
     const known = new Map((existing ?? []).map((j) => [j.external_url as string, j]));
 
     // Jobs that disappeared from the careers page: take them down

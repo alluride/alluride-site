@@ -5,7 +5,7 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { JobCard } from "@/components/JobCard";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { COMPANY_CATEGORIES, COMPANY_SIZES, companySlug, getCompanies, getCompany } from "@/lib/companies";
-import { getLiveJobs } from "@/lib/jobs";
+import { getGeneralApplications, getLiveJobs } from "@/lib/jobs";
 import { formatPay, sortJobs, type Job } from "@/lib/sample-jobs";
 import { SITE_URL } from "@/lib/site";
 
@@ -52,6 +52,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
   const jobs = sortJobs((await getLiveJobs()).filter((j) => companySlug(j.company) === company.slug));
   const kind = COMPANY_CATEGORIES[company.category];
 
+  const general = (await getGeneralApplications()).find((g) => g.sourceId === company.id);
   const pay = payOnAlluride(jobs);
   const facts = [
     company.whatTheyDo && { label: "What they do", value: company.whatTheyDo },
@@ -129,6 +130,10 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
                 <a href="#open-roles" className="rounded-full bg-lime px-5 py-2.5 font-bold text-navy hover:brightness-95">
                   See {jobs.length} open {jobs.length === 1 ? "role" : "roles"}
                 </a>
+              ) : general ? (
+                <Link href={`/companies/${company.slug}/apply`} className="rounded-full bg-lime px-5 py-2.5 font-bold text-navy hover:brightness-95">
+                  Send your resume
+                </Link>
               ) : (
                 <Link href="/#newsletter" className="rounded-full bg-lime px-5 py-2.5 font-bold text-navy hover:brightness-95">Get job alerts</Link>
               )}
@@ -153,13 +158,29 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {jobs.map((j) => <JobCard key={j.slug} job={j} />)}
           </div>
-        ) : (
+        ) : general ? null : (
           <div className="mt-6 rounded-3xl bg-white p-8">
             <p>{company.name} isn&apos;t hiring on Alluride at the moment. Get new jobs by email as soon as they&apos;re posted.</p>
             <div className="mt-5 flex flex-wrap gap-3">
               <Link href="/#newsletter" className="rounded-full bg-lime px-6 py-3 font-bold text-navy">Get job alerts</Link>
               <Link href="/jobs" className="rounded-full border-2 border-navy px-6 py-3 font-bold hover:bg-navy hover:text-white">Browse all jobs</Link>
             </div>
+          </div>
+        )}
+        {general && (
+          <div className="mt-8 flex flex-col gap-5 rounded-3xl bg-navy p-7 text-white sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-lime">General application</p>
+              <h3 className="mt-1 font-heading text-2xl font-extrabold">
+                {jobs.length > 0 ? "Don't see your role? Send your resume." : `${company.name} takes resumes for future roles`}
+              </h3>
+              {(general.departments ?? []).length > 0 && (
+                <p className="mt-2 text-white/85">Departments: {(general.departments ?? []).join(" · ")}</p>
+              )}
+            </div>
+            <Link href={`/companies/${company.slug}/apply`} className="w-fit shrink-0 rounded-full bg-lime px-6 py-3 font-bold text-navy hover:brightness-95">
+              Send your resume
+            </Link>
           </div>
         )}
       </section>
