@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { AlluHelmet } from "@/components/AlluHelmet";
 import { JobCard } from "@/components/JobCard";
 import { LogoMark } from "@/components/Logo";
 import {
@@ -11,7 +12,6 @@ import {
   PenIcon,
   PinIcon,
   SearchIcon,
-  SparkIcon,
   TagIcon,
   UsersIcon,
   WrenchIcon,
@@ -299,11 +299,14 @@ export default async function Home() {
             </Link>
           </div>
 
-          <div className="mx-auto w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl" aria-hidden="true">
+          <div className="allu-trigger relative mx-auto mt-28 w-full max-w-md">
+            {/* Allu peeks over the top of the chat card */}
+            <div className="absolute -top-28 left-1/2 z-10 -translate-x-1/2 sm:-top-32">
+              <AlluHelmet size={150} label="Allu, the Alluride job search copilot: a cartoon motorcycle helmet" />
+            </div>
+          <div className="rounded-3xl bg-white p-6 pt-12 shadow-2xl" aria-hidden="true">
             <div className="flex items-center gap-3 border-b border-navy/10 pb-4">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-navy text-lime">
-                <SparkIcon />
-              </span>
+              <AlluHelmet size={44} float={false} />
               <div>
                 <p className="font-bold">Allu</p>
                 <p className="text-xs text-muted">Job search copilot</p>
@@ -320,6 +323,7 @@ export default async function Home() {
               <span className="rounded-full border-2 border-navy px-4 py-1.5">Draft cover letter</span>
               <span className="rounded-full border-2 border-navy px-4 py-1.5">Prep me for the interview</span>
             </div>
+          </div>
           </div>
         </div>
       </section>

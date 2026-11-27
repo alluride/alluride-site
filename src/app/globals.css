@@ -31,8 +31,54 @@ body {
   border-radius: 6px;
 }
 
+/* ---------- Allu the helmet ---------- */
+@keyframes allu-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes allu-wiggle {
+  0% { transform: rotate(0) scale(1); }
+  20% { transform: rotate(-12deg) scale(1.06); }
+  40% { transform: rotate(9deg) scale(1.06); }
+  60% { transform: rotate(-6deg) scale(1.05); }
+  80% { transform: rotate(3deg) scale(1.04); }
+  100% { transform: rotate(0) scale(1.04); }
+}
+@keyframes allu-shine {
+  from { transform: translateX(0) skewX(-12deg); }
+  to { transform: translateX(420%) skewX(-12deg); }
+}
+.allu-float { animation: allu-float 4s ease-in-out infinite; }
+.allu-wiggle { transform-origin: 50% 85%; transition: transform 0.3s ease; }
+.allu-shine > span { opacity: 0; }
+
+/* hover the helmet itself, or hover/focus anything marked .allu-trigger that contains it */
+.allu-helmet:hover .allu-wiggle,
+.allu-trigger:hover .allu-wiggle,
+.allu-trigger:focus-visible .allu-wiggle {
+  animation: allu-wiggle 0.7s ease-in-out forwards;
+}
+.allu-helmet:hover .allu-shine > span,
+.allu-trigger:hover .allu-shine > span,
+.allu-trigger:focus-visible .allu-shine > span {
+  opacity: 1;
+  animation: allu-shine 0.8s ease-out 0.1s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .allu-float,
+  .allu-helmet:hover .allu-wiggle,
+  .allu-trigger:hover .allu-wiggle,
+  .allu-trigger:focus-visible .allu-wiggle,
+  .allu-helmet:hover .allu-shine > span,
+  .allu-trigger:hover .allu-shine > span {
+    animation: none;
+  }
+  .allu-helmet:hover .allu-wiggle,
+  .allu-trigger:hover .allu-wiggle {
+    transform: scale(1.04);
   }
 }
