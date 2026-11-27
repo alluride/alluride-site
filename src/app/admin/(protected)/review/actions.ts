@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -11,55 +12,78 @@ const CATEGORIES = [
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Publishes jobs still in review, using the category chosen in each job's dropdown. */
-async function publish(ids: string[], fd: FormData) {
-  const now = Date.now();
+type Tab = "waiting" | "published" | "rejected";
+
+const ids = (fd: FormData) => {
+  const many = fd.getAll("ids").map(String);
+  const one = fd.get("id");
+  return (one ? [String(one)] : many).filter((id) => UUID.test(id));
+};
+const tabOf = (fd: FormData): Tab => {
+  const t = String(fd.get("tab") ?? "");
+  return t === "published" || t === "rejected" ? t : "waiting";
+};
+
+/** Go back to the same tab with a message saying what happened. */
+function done(tab: Tab, action: string, n: number, skipped = 0): never {
+  revalidatePath("/admin/review");
+  updateTag("jobs"); // the public site reflects the change right away
+  const q = new URLSearchParams({ tab, done: action, n: String(n) });
+  if (skipped) q.set("skipped", String(skipped));
+  redirect(`/admin/review?${q}`);
+}
+
+async function setStatus(fd: FormData, from: string[], to: string, action: string) {
+  if (!(await getAdmin())) redirect("/admin/login");
+  const list = ids(fd);
   const supabase = createAdminClient();
-  await Promise.all(
-    ids.filter((id) => UUID.test(id)).map((id) => {
-      const category = String(fd.get(`cat-${id}`) ?? "");
-      return supabase
-        .from("jobs")
-        .update({
-          status: "active",
-          ...(CATEGORIES.includes(category) ? { category } : {}),
-          date_posted: new Date(now).toISOString(),
-          valid_through: new Date(now + 30 * DAY).toISOString(),
-        })
-        .eq("id", id)
-        .eq("status", "review");
-    }),
-  );
-  revalidatePath("/admin/review");
-  updateTag("jobs"); // show them on the site right away
-}
-
-async function reject(ids: string[]) {
-  const valid = ids.filter((id) => UUID.test(id));
-  if (valid.length) {
-    await createAdminClient().from("jobs").update({ status: "rejected" }).in("id", valid).eq("status", "review");
+  const now = Date.now();
+  if (to === "active") {
+    // publishing: use the category chosen in each job's dropdown, and start a fresh 30 days
+    await Promise.all(
+      list.map((id) => {
+        const category = String(fd.get(`cat-${id}`) ?? "");
+        return supabase
+          .from("jobs")
+          .update({
+            status: "active",
+            ...(CATEGORIES.includes(category) ? { category } : {}),
+            date_posted: new Date(now).toISOString(),
+            valid_through: new Date(now + 30 * DAY).toISOString(),
+          })
+          .eq("id", id)
+          .in("status", from);
+      }),
+    );
+  } else if (list.length) {
+    await supabase.from("jobs").update({ status: to }).in("id", list).in("status", from);
   }
-  revalidatePath("/admin/review");
+  done(tabOf(fd), action, list.length);
 }
 
-const selected = (fd: FormData) => fd.getAll("ids").map(String);
-
-export async function publishJob(fd: FormData) {
-  if (!(await getAdmin())) return;
-  await publish([String(fd.get("id"))], fd);
+export async function publishJobs(fd: FormData) {
+  await setStatus(fd, ["review"], "active", "published");
+}
+export async function rejectJobs(fd: FormData) {
+  await setStatus(fd, ["review"], "rejected", "rejected");
+}
+export async function restoreJobs(fd: FormData) {
+  await setStatus(fd, ["rejected"], "review", "restored");
+}
+export async function unpublishJobs(fd: FormData) {
+  await setStatus(fd, ["active"], "review", "unpublished");
 }
 
-export async function rejectJob(fd: FormData) {
-  if (!(await getAdmin())) return;
-  await reject([String(fd.get("id"))]);
-}
-
-export async function publishSelected(fd: FormData) {
-  if (!(await getAdmin())) return;
-  await publish(selected(fd), fd);
-}
-
-export async function rejectSelected(fd: FormData) {
-  if (!(await getAdmin())) return;
-  await reject(selected(fd));
+/** Permanently deletes jobs. Jobs with applications are skipped so no candidate's application is lost. */
+export async function deleteJobs(fd: FormData) {
+  if (!(await getAdmin())) redirect("/admin/login");
+  const list = ids(fd);
+  const supabase = createAdminClient();
+  const { data: withApps } = list.length
+    ? await supabase.from("applications").select("job_id").in("job_id", list)
+    : { data: [] };
+  const protectedIds = new Set((withApps ?? []).map((a) => a.job_id));
+  const deletable = list.filter((id) => !protectedIds.has(id));
+  if (deletable.length) await supabase.from("jobs").delete().in("id", deletable);
+  done(tabOf(fd), "deleted", deletable.length, list.length - deletable.length);
 }
