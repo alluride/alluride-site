@@ -121,9 +121,28 @@ export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promis
   if (!CATEGORY_KEYS.includes(category)) return { status: "error", message: "Pick a company type." };
   const description = String(fd.get("description") ?? "").trim().slice(0, 300) || null;
   const location = String(fd.get("location") ?? "").trim().slice(0, 80) || null;
+  const str = (k: string, max = 120) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
+  const link = (k: string) => {
+    const v = str(k, 300);
+    if (!v) return null;
+    const url = /^https?:\/\//i.test(v) ? v : `https://${v}`;
+    try { return new URL(url).protocol.startsWith("http") ? url : null; } catch { return null; }
+  };
+  const size = str("company_size");
+  const year = Number(fd.get("founded_year"));
   const { error } = await createAdminClient()
     .from("employer_sources")
-    .update({ category, description, location })
+    .update({
+      category, description, location,
+      what_they_do: str("what_they_do"),
+      known_for: str("known_for"),
+      company_size: size && ["small", "medium", "large"].includes(size) ? size : null,
+      founded_year: Number.isInteger(year) && year >= 1800 && year <= 2100 ? year : null,
+      linkedin_url: link("linkedin_url"),
+      instagram_url: link("instagram_url"),
+      facebook_url: link("facebook_url"),
+      youtube_url: link("youtube_url"),
+    })
     .eq("id", String(fd.get("id")));
   if (error) return { status: "error", message: "Couldn't save. Try again." };
   revalidatePath("/admin/sources");

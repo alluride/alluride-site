@@ -25,7 +25,15 @@ export type Company = {
   logoUrl: string | null;
   logoColor: "navy" | "lime";
   openRoles: number;
+  whatTheyDo: string | null;
+  knownFor: string | null;
+  size: "small" | "medium" | "large" | null;
+  founded: number | null;
+  careersUrl: string | null;
+  links: { label: string; href: string }[];
 };
+
+export const COMPANY_SIZES = { small: "Small company", medium: "Mid-size company", large: "Large company" } as const;
 
 export const companySlug = (name: string) =>
   name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
@@ -41,7 +49,7 @@ export async function getCompanies(): Promise<Company[]> {
 
   const supabase = createAdminClient();
   const [{ data: sources, error }, { data: live }] = await Promise.all([
-    supabase.from("employer_sources").select("id, slug, company_name, category, company_type, description, location, website, logo_url, logo_color"),
+    supabase.from("employer_sources").select("id, slug, company_name, category, company_type, description, location, website, logo_url, logo_color, careers_url, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url"),
     supabase
       .from("jobs")
       .select("source_id")
@@ -67,6 +75,19 @@ export async function getCompanies(): Promise<Company[]> {
       logoUrl: s.logo_url,
       logoColor: s.logo_color === "lime" ? ("lime" as const) : ("navy" as const),
       openRoles: counts.get(s.id) ?? 0,
+      whatTheyDo: s.what_they_do,
+      knownFor: s.known_for,
+      size: (s.company_size && s.company_size in COMPANY_SIZES ? s.company_size : null) as Company["size"],
+      founded: s.founded_year,
+      careersUrl: s.careers_url,
+      links: [
+        ["LinkedIn", s.linkedin_url],
+        ["Instagram", s.instagram_url],
+        ["Facebook", s.facebook_url],
+        ["YouTube", s.youtube_url],
+      ]
+        .filter((l): l is [string, string] => typeof l[1] === "string" && /^https?:\/\//.test(l[1]))
+        .map(([label, href]) => ({ label, href })),
     }))
     .sort((a, b) => b.openRoles - a.openRoles || a.name.localeCompare(b.name));
 }

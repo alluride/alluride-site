@@ -24,6 +24,14 @@ type SourceRow = {
   category: string;
   location: string | null;
   description: string | null;
+  what_they_do: string | null;
+  known_for: string | null;
+  company_size: string | null;
+  founded_year: number | null;
+  linkedin_url: string | null;
+  instagram_url: string | null;
+  facebook_url: string | null;
+  youtube_url: string | null;
   last_checked_at: string | null;
   last_status: string | null;
   last_job_count: number | null;
@@ -33,7 +41,7 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as unknown as SourceRow[];
@@ -111,7 +119,7 @@ export default async function SourcesPage() {
                 <summary className="cursor-pointer text-sm font-semibold">
                   Directory details{s.slug && <> · <a href={`/companies/${s.slug}`} target="_blank" className="underline">view public page</a></>}
                 </summary>
-                <CompanyDetailsForm id={s.id} category={s.category} location={s.location} description={s.description} />
+                <CompanyDetailsForm id={s.id} d={s} />
               </details>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
                 <span className="text-sm font-semibold">Logo:</span>

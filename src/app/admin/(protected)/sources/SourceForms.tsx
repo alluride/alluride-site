@@ -87,27 +87,53 @@ export function LogoUploadForm({ id }: { id: string }) {
   );
 }
 
-export function CompanyDetailsForm({
-  id, category, location, description,
-}: { id: string; category: string; location: string | null; description: string | null }) {
+export type CompanyDetails = {
+  category: string; location: string | null; description: string | null;
+  what_they_do: string | null; known_for: string | null; company_size: string | null; founded_year: number | null;
+  linkedin_url: string | null; instagram_url: string | null; facebook_url: string | null; youtube_url: string | null;
+};
+
+export function CompanyDetailsForm({ id, d }: { id: string; d: CompanyDetails }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveCompanyDetails, { status: "idle" });
+  const text = (name: keyof CompanyDetails, label: string, placeholder: string, max = 120) => (
+    <label className="text-sm font-semibold">
+      {label}
+      <input name={name} defaultValue={(d[name] as string | null) ?? ""} maxLength={max} className={input} placeholder={placeholder} />
+    </label>
+  );
   return (
     <form action={action} className="mt-3 grid gap-3 md:grid-cols-2">
       <input type="hidden" name="id" value={id} />
       <label className="text-sm font-semibold">
         Directory group
-        <select name="category" defaultValue={category} className={input}>
+        <select name="category" defaultValue={d.category} className={input}>
           {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
       </label>
-      <label className="text-sm font-semibold">
-        Location
-        <input name="location" defaultValue={location ?? ""} className={input} placeholder="e.g. Denver, CO" />
-      </label>
+      {text("location", "Headquarters", "e.g. Denver, CO", 80)}
       <label className="text-sm font-semibold md:col-span-2">
-        Short description (shown on the Companies page)
-        <textarea name="description" rows={2} maxLength={300} defaultValue={description ?? ""} className={input} placeholder="e.g. Multi-brand motorcycle dealership serving the Denver area." />
+        Short description (2–3 sentences, in our own words)
+        <textarea name="description" rows={2} maxLength={300} defaultValue={d.description ?? ""} className={input} placeholder="e.g. Multi-brand motorcycle dealership serving the Denver area." />
       </label>
+      {text("what_they_do", "What they do", "e.g. Motorcycle sales, service and parts")}
+      {text("known_for", "Brands they carry / Known for", "e.g. Honda, Yamaha, Kawasaki")}
+      <label className="text-sm font-semibold">
+        Company size
+        <select name="company_size" defaultValue={d.company_size ?? ""} className={input}>
+          <option value="">Not shown</option>
+          <option value="small">Small</option>
+          <option value="medium">Mid-size</option>
+          <option value="large">Large</option>
+        </select>
+      </label>
+      <label className="text-sm font-semibold">
+        Founded (year)
+        <input name="founded_year" type="number" min={1800} max={2100} defaultValue={d.founded_year ?? ""} className={input} placeholder="e.g. 1948" />
+      </label>
+      {text("linkedin_url", "LinkedIn link", "https://www.linkedin.com/company/…", 300)}
+      {text("instagram_url", "Instagram link", "https://www.instagram.com/…", 300)}
+      {text("facebook_url", "Facebook link", "https://www.facebook.com/…", 300)}
+      {text("youtube_url", "YouTube link", "https://www.youtube.com/@…", 300)}
       <div className="flex items-center gap-3 md:col-span-2">
         <button type="submit" disabled={pending} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-lime disabled:opacity-60">
           {pending ? "Saving…" : "Save details"}
