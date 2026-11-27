@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ApplyForm } from "@/components/ApplyForm";
 import { JobCard } from "@/components/JobCard";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "@/components/Icons";
 import { jobPostingJsonLd, toJsonLdScript } from "@/lib/job-schema";
 import { categoryNames, formatLocation, formatPay, getJob, sampleJobs, type Job } from "@/lib/sample-jobs";
 import { SITE_URL } from "@/lib/site";
+
+// Job pages are pre-built, so a blocking load is fine. Revisit when jobs come from the database.
+export const instant = false;
 
 // Pre-build a page for every job (fast pages, easy for Google to crawl).
 export function generateStaticParams() {
@@ -47,17 +51,13 @@ function Section({ title, items }: { title: string; items: string[] }) {
   );
 }
 
-function ApplyButton({ job, id }: { job: Job; id?: string }) {
+function ApplyButton() {
   return (
     <a
-      id={id}
-      href={job.applyUrl}
-      target="_blank"
-      rel="noopener nofollow"
+      href="#apply"
       className="inline-flex items-center justify-center rounded-full bg-lime px-7 py-3.5 font-bold text-navy shadow-sm hover:brightness-95"
     >
-      Apply on {job.company} site
-      <span className="sr-only"> (opens in a new tab)</span>
+      Apply now
     </a>
   );
 }
@@ -132,7 +132,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
               </ul>
             </div>
             <div className="sm:pt-8">
-              <ApplyButton job={job} id="apply" />
+              <ApplyButton />
             </div>
           </div>
         </div>
@@ -145,12 +145,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
           <Section title="What you'll do" items={job.responsibilities} />
           <Section title="What you bring" items={job.requirements} />
           <Section title="Benefits" items={job.benefits} />
-          <div className="mt-10 rounded-3xl bg-lavender p-6">
-            <p className="font-heading text-lg font-bold">Ready to ride?</p>
-            <p className="mt-1 text-muted">You&apos;ll finish your application on the employer&apos;s website.</p>
-            <div className="mt-4">
-              <ApplyButton job={job} />
-            </div>
+          <div id="apply" className="mt-10 scroll-mt-24">
+            <ApplyForm jobSlug={job.slug} jobTitle={job.title} company={job.company} />
           </div>
         </article>
 

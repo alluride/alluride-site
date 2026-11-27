@@ -1,5 +1,5 @@
 // SAMPLE DATA for the design preview only (fictional companies from the mockups).
-// Later in Phase 1 these come from the database instead. Apply links point to example.com.
+// Later in Phase 1 these come from the database instead.
 
 export type Category =
   | "technician"
@@ -47,8 +47,6 @@ export type Job = {
   featured?: boolean;
   earlyApplicant?: boolean;
   logoColor: "navy" | "violet" | "lime" | "lavender";
-  /** Where candidates apply (the employer's own careers page or email). */
-  applyUrl: string;
   summary: string;
   responsibilities: string[];
   requirements: string[];
@@ -76,7 +74,6 @@ export const sampleJobs: Job[] = [
     postedAgo: "1 hour ago",
     featured: true,
     logoColor: "lime",
-    applyUrl: "https://example.com/careers/service-manager",
     summary:
       "Lead the service lane at our flagship Denver store. You'll manage advisors and technicians, keep warranty work moving and make sure every rider leaves happy.",
     responsibilities: [
@@ -112,7 +109,6 @@ export const sampleJobs: Job[] = [
     postedAgo: "2 hours ago",
     earlyApplicant: true,
     logoColor: "navy",
-    applyUrl: "https://example.com/careers/technician",
     summary:
       "Redline Motorsports is hiring a certified technician for our busy multi-brand service department. Work on everything from cruisers to dirt bikes in a clean, modern shop.",
     responsibilities: [
@@ -147,7 +143,6 @@ export const sampleJobs: Job[] = [
     postedAgo: "3 hours ago",
     earlyApplicant: true,
     logoColor: "violet",
-    applyUrl: "https://example.com/careers/service-advisor",
     summary:
       "Be the first person riders talk to when their bike needs work. You'll write up repair orders, explain recommendations and keep customers updated from drop-off to pickup.",
     responsibilities: [
@@ -181,7 +176,6 @@ export const sampleJobs: Job[] = [
     validThrough: "2026-12-26",
     postedAgo: "5 hours ago",
     logoColor: "lime",
-    applyUrl: "https://example.com/careers/parts",
     summary:
       "Help riders find the right part, gear and accessories. Great first job in the industry, and we'll train you on our parts systems.",
     responsibilities: [
@@ -210,7 +204,6 @@ export const sampleJobs: Job[] = [
     validThrough: "2026-12-25",
     postedAgo: "1 day ago",
     logoColor: "lavender",
-    applyUrl: "https://example.com/careers/regional-sales",
     summary:
       "Grow our aftermarket parts business with dealers across the West Coast. You'll own a territory, build relationships and hit quarterly targets.",
     responsibilities: [
@@ -245,7 +238,6 @@ export const sampleJobs: Job[] = [
     postedAgo: "1 day ago",
     earlyApplicant: true,
     logoColor: "navy",
-    applyUrl: "https://example.com/careers/product-designer",
     summary:
       "Design jackets, pants and gloves that riders trust. Take products from sketch to sample, working with factories and test riders.",
     responsibilities: [
@@ -275,7 +267,6 @@ export const sampleJobs: Job[] = [
     validThrough: "2026-12-24",
     postedAgo: "2 days ago",
     logoColor: "violet",
-    applyUrl: "https://example.com/careers/f-and-i",
     summary:
       "Help riders get on the bike of their dreams. You'll structure financing, present protection products and keep every deal compliant.",
     responsibilities: [

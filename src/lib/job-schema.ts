@@ -36,7 +36,7 @@ export function jobPostingJsonLd(job: Job) {
     employmentType: employmentTypeMap[job.type],
     identifier: { "@type": "PropertyValue", name: "Alluride", value: job.slug },
     url: `${SITE_URL}/jobs/${job.slug}`,
-    directApply: false, // candidates apply on the employer's own site
+    directApply: true, // candidates apply right here on Alluride
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,

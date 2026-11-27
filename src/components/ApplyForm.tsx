@@ -1,0 +1,115 @@
+"use client";
+
+import { useActionState } from "react";
+import Link from "next/link";
+import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
+
+const inputClass =
+  "mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 outline-none focus:border-violet-ink aria-[invalid=true]:border-red-600";
+
+function Field({
+  id, label, error, hint, children,
+}: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label htmlFor={id} className="font-semibold">{label}</label>
+      {hint && <p id={`${id}-hint`} className="text-sm text-muted">{hint}</p>}
+      {children}
+      {error && <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-red-700">{error}</p>}
+    </div>
+  );
+}
+
+export function ApplyForm({ jobSlug, jobTitle, company }: { jobSlug: string; jobTitle: string; company: string }) {
+  const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
+
+  if (state.status === "success") {
+    return (
+      <div role="status" className="rounded-3xl bg-navy p-8 text-white">
+        <p className="font-heading text-2xl font-extrabold text-lime">Application sent{state.name ? `, ${state.name}` : ""}!</p>
+        <p className="mt-2 text-white/90">
+          {company} will review your application for {jobTitle}.
+        </p>
+        <Link href="/jobs" className="mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-navy">
+          Browse more jobs
+        </Link>
+      </div>
+    );
+  }
+
+  const err = state.status === "error" ? state.fieldErrors : {};
+  // Refill what the person typed if the server finds a problem (file inputs can't be refilled).
+  const v = (state.status === "error" && state.values) || {};
+  const invalid = (k: string) => (err[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
+
+  return (
+    <form action={action} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
+      <h2 className="font-heading text-2xl font-extrabold">Apply for this job</h2>
+      <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
+
+      {state.status === "error" && (
+        <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">{state.message}</p>
+      )}
+
+      <input type="hidden" name="jobSlug" value={jobSlug} />
+      {/* Spam trap: hidden from people, often filled in by bots */}
+      <div aria-hidden="true" className="absolute -left-[9999px]">
+        <label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label>
+      </div>
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+        <Field id="name" label="Full name" error={err.name}>
+          <input id="name" name="name" defaultValue={v.name} autoComplete="name" required className={inputClass} {...invalid("name")} />
+        </Field>
+        <Field id="email" label="Email" error={err.email}>
+          <input id="email" name="email" defaultValue={v.email} type="email" autoComplete="email" required className={inputClass} {...invalid("email")} />
+        </Field>
+        <Field id="phone" label="Phone" error={err.phone}>
+          <input id="phone" name="phone" defaultValue={v.phone} type="tel" autoComplete="tel" required className={inputClass} {...invalid("phone")} />
+        </Field>
+        <Field id="location" label="City and state" error={err.location}>
+          <input id="location" name="location" defaultValue={v.location} autoComplete="address-level2" placeholder="e.g. Denver, CO" required className={inputClass} {...invalid("location")} />
+        </Field>
+      </div>
+
+      <div className="mt-5">
+        <Field id="resume" label="Resume" hint="PDF or Word, up to 4 MB" error={err.resume}>
+          <input
+            id="resume"
+            name="resume"
+            type="file"
+            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            required
+            className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime"
+            {...invalid("resume")}
+          />
+        </Field>
+      </div>
+
+      <div className="mt-5">
+        <Field id="note" label="Note to the employer (optional)" hint="Why you're a great fit, bikes you know, certifications" error={err.note}>
+          <textarea id="note" name="note" defaultValue={v.note} rows={4} maxLength={2000} className={inputClass} {...invalid("note")} />
+        </Field>
+      </div>
+
+      <div className="mt-5">
+        <label className="flex items-start gap-3">
+          <input name="consent" type="checkbox" required className="mt-1 h-5 w-5 accent-navy" {...invalid("consent")} />
+          <span className="text-sm">
+            I agree that Alluride will share my application and resume with {company}, as described in the{" "}
+            <Link href="/privacy" className="font-semibold underline">privacy policy</Link>.
+          </span>
+        </label>
+        {err.consent && <p id="consent-error" className="mt-1 text-sm font-semibold text-red-700">{err.consent}</p>}
+      </div>
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="mt-6 w-full rounded-full bg-lime px-7 py-4 text-lg font-bold text-navy hover:brightness-95 disabled:opacity-60 sm:w-auto"
+      >
+        {pending ? "Sending…" : "Submit application"}
+      </button>
+    </form>
+  );
+}
