@@ -35,7 +35,7 @@ type Source = {
   last_content_hash: string | null;
 };
 
-type ListedJob = { title: string; url: string; location?: string };
+type ListedJob = { title: string; url?: string; location?: string };
 type JobDetails = {
   is_job_posting?: boolean;
   title: string;
@@ -95,10 +95,13 @@ const listSchema = {
         type: "object",
         properties: {
           title: { type: "string" },
-          url: { type: "string", description: "Absolute URL of this job's own detail page or application page." },
+          url: {
+            type: "string",
+            description: "Absolute URL of this job's own detail page. Leave empty if the job is only described on this page.",
+          },
           location: { type: "string" },
         },
-        required: ["title", "url"],
+        required: ["title"],
       },
     },
     accepts_general_applications: {
@@ -109,6 +112,19 @@ const listSchema = {
   },
   required: ["jobs"],
 };
+
+/** Jobs written out on the careers page itself (no page of their own): all details in one read. */
+const onPageSchema = () => ({
+  type: "object",
+  properties: {
+    jobs: {
+      type: "array",
+      description: "Every real job opening described on this page, with its full details.",
+      items: detailSchema,
+    },
+  },
+  required: ["jobs"],
+});
 
 const detailSchema = {
   type: "object",
@@ -279,10 +295,14 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const page = source.careers_url!; // checked at the start of checkSource
     const careersUrl = normalizeUrl(page, page);
     const jobs = (listed.jobs ?? [])
-      .map((j) => ({ ...j, url: normalizeUrl(j.url, page) }))
-      .filter((j): j is ListedJob & { url: string } => !!j.url && !!j.title?.trim())
-      // a link back to the careers page itself is not a job
-      .filter((j) => j.url !== careersUrl && !NOT_A_JOB.test(j.title.trim()));
+      .filter((j) => !!j.title?.trim() && !NOT_A_JOB.test(j.title.trim()))
+      .map((j) => {
+        const url = j.url ? normalizeUrl(j.url, page) : null;
+        // Jobs written out on the careers page itself get their own address: careers page + #job-title
+        const onPage = !url || url === careersUrl;
+        return { ...j, onPage, url: onPage ? `${careersUrl}#${slugify(j.title)}` : url };
+      })
+      .filter((j): j is ListedJob & { url: string; onPage: boolean } => !!j.url);
     const currentUrls = new Set(jobs.map((j) => j.url));
 
     // 3) Compare with what we already have
@@ -313,11 +333,33 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     let added = 0;
     let skipped = 0;
     const problems: string[] = [];
-    for (const j of toFetch) {
+    // Jobs described on the careers page itself: one read gets all of their details
+    let onPageDetails: JobDetails[] = [];
+    if (toFetch.some((j) => j.onPage)) {
       await sleep(PAUSE_BETWEEN_READS_MS);
       try {
-        const page = await firecrawl(j.url, [{ type: "json", schema: detailSchema }]);
-        const d = (page.json ?? {}) as JobDetails;
+        const res = await firecrawl(careersUrl!, [{ type: "json", schema: onPageSchema() }]);
+        onPageDetails = ((res.json as { jobs?: JobDetails[] })?.jobs ?? []).filter((d) => d?.title);
+      } catch (e) {
+        problems.push(`careers page details: ${(e as Error).message}`);
+      }
+    }
+    const sameTitle = (a: string, b: string) => slugify(a) === slugify(b);
+    for (const j of toFetch) {
+      try {
+        let d: JobDetails;
+        if (j.onPage) {
+          const match = onPageDetails.find((x) => sameTitle(x.title, j.title)) ?? onPageDetails.find((x) => slugify(x.title).includes(slugify(j.title)) || slugify(j.title).includes(slugify(x.title)));
+          if (!match) {
+            problems.push(`${j.title}: details not found on the careers page`);
+            continue;
+          }
+          d = match;
+        } else {
+          await sleep(PAUSE_BETWEEN_READS_MS);
+          const page = await firecrawl(j.url, [{ type: "json", schema: detailSchema }]);
+          d = (page.json ?? {}) as JobDetails;
+        }
         const title = (d.title || j.title).trim().slice(0, 150);
         if (d.is_job_posting === false || NOT_A_JOB.test(title)) {
           await rememberNonJob(source, j.url, title);
@@ -355,7 +397,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
           source: "imported",
           source_id: source.id,
           external_url: j.url,
-          external_apply_url: j.url,
+          external_apply_url: j.onPage ? careersUrl : j.url,
           status: "review",
           date_posted: new Date().toISOString(),
           valid_through: new Date(now + 30 * DAY).toISOString(),

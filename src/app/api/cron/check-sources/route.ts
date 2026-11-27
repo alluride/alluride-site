@@ -17,11 +17,15 @@ export async function GET(request: NextRequest) {
   }
 
   const started = Date.now();
-  const { data: sources } = await createAdminClient()
+  // ?source=<id> checks just that one company (handy for testing without spending credits on all)
+  const only = request.nextUrl.searchParams.get("source");
+  let query = createAdminClient()
     .from("employer_sources")
     .select("id, company_name")
     .eq("active", true)
     .order("last_checked_at", { ascending: true, nullsFirst: true });
+  if (only) query = query.eq("id", only);
+  const { data: sources } = await query;
 
   const results: { company: string; ok: boolean; message: string }[] = [];
   for (const s of sources ?? []) {
