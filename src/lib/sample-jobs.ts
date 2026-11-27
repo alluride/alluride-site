@@ -43,9 +43,10 @@ export type Job = {
   remoteRegion?: string;
   workplace: "On-site" | "Hybrid" | "Remote";
   type: "Full-time" | "Part-time" | "Seasonal";
-  salary: { min: number; max: number; unit: "HOUR" | "YEAR" };
+  /** Missing when the employer didn't list pay (common for imported jobs). */
+  salary?: { min: number; max: number; unit: "HOUR" | "YEAR" };
   level: string;
-  levelKey: "entry" | "mid" | "senior";
+  levelKey?: "entry" | "mid" | "senior";
   tags: string[];
   /** ISO dates. Google requires datePosted; validThrough tells Google when to drop the job. */
   datePosted: string;
@@ -294,14 +295,17 @@ export function getJob(slug: string) {
 
 export function formatLocation(job: Job) {
   if (job.workplace === "Remote") return `Remote${job.remoteRegion ? ` · ${job.remoteRegion}` : ""}`;
-  return `${job.city}, ${job.state} · ${job.workplace}`;
+  const place = [job.city, job.state].filter(Boolean).join(", ") || "Location not listed";
+  return `${place} · ${job.workplace}`;
 }
 
 export function formatPay(job: Job) {
+  if (!job.salary) return "Pay not listed";
   const { min, max, unit } = job.salary;
-  if (unit === "HOUR") return `$${min} – $${max}/hr`;
+  const range = (a: string, b: string) => (min === max ? a : `${a} – ${b}`);
+  if (unit === "HOUR") return `${range(`$${min}`, `$${max}`)}/hr`;
   const k = (n: number) => `$${Math.round(n / 1000)}K`;
-  return `${k(min)} – ${k(max)}/yr`;
+  return `${range(k(min), k(max))}/yr`;
 }
 
 /** Featured jobs first, then newest. */

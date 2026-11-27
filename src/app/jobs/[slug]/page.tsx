@@ -127,7 +127,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
                 <li className="flex items-center gap-1.5"><PinIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Location: </span>{formatLocation(job)}</li>
                 <li className="flex items-center gap-1.5"><BriefcaseIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Job type: </span>{job.type}</li>
                 <li className="flex items-center gap-1.5"><DollarIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Pay: </span>{formatPay(job)}</li>
-                <li className="flex items-center gap-1.5"><LevelIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Experience: </span>{job.level}</li>
+                {job.level && <li className="flex items-center gap-1.5"><LevelIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Experience: </span>{job.level}</li>}
               </ul>
             </div>
             <div className="sm:pt-8">
@@ -157,7 +157,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
                 ["Pay", formatPay(job)],
                 ["Location", formatLocation(job)],
                 ["Job type", job.type],
-                ["Experience", job.level],
+                ["Experience", job.level || "Not listed"],
                 ["Category", categoryNames[job.category]],
                 ["Posted", postedLabel],
               ].map(([k, v]) => (

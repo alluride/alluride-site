@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath, updateTag } from "next/cache";
+import { checkSource, setSourceLogo } from "@/lib/importer";
+import { getAdmin } from "@/lib/supabase/auth";
+import { createAdminClient } from "@/lib/supabase/server";
+
+export type FormState = { status: "idle" | "ok" | "error"; message?: string };
+
+const NOT_SIGNED_IN: FormState = { status: "error", message: "Your sign-in expired. Sign in again." };
+const isHttpUrl = (s: string) => {
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" || u.protocol === "http:";
+  } catch {
+    return false;
+  }
+};
+
+export async function addSource(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const company_name = String(fd.get("company_name") ?? "").trim();
+  const careers_url = String(fd.get("careers_url") ?? "").trim();
+  const website = String(fd.get("website") ?? "").trim();
+  const company_type = String(fd.get("company_type") ?? "").trim();
+  if (company_name.length < 2) return { status: "error", message: "Enter the company name." };
+  if (!isHttpUrl(careers_url)) return { status: "error", message: "Careers page must be a full link starting with https://" };
+  if (website && !isHttpUrl(website)) return { status: "error", message: "Website must be a full link starting with https://" };
+
+  const colors = ["navy", "lime"];
+  const { error } = await createAdminClient().from("employer_sources").insert({
+    company_name,
+    careers_url,
+    website: website || null,
+    company_type: company_type || null,
+    logo_color: colors[Math.floor(Math.random() * colors.length)],
+  });
+  if (error) {
+    return { status: "error", message: error.code === "23505" ? "That careers page is already on your list." : "Couldn't save. Try again." };
+  }
+  revalidatePath("/admin/sources");
+  return { status: "ok", message: `${company_name} added. Click "Check now" to import its jobs.` };
+}
+
+export async function runCheck(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const result = await checkSource(String(fd.get("id")));
+  revalidatePath("/admin/sources");
+  revalidatePath("/admin/review");
+  updateTag("jobs"); // removed jobs disappear from the site right away
+  return { status: result.ok ? "ok" : "error", message: result.message };
+}
+
+export async function uploadLogo(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const id = String(fd.get("id"));
+  const file = fd.get("logo");
+  const types: Record<string, string> = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+  if (!(file instanceof File) || file.size === 0) return { status: "error", message: "Choose an image." };
+  if (!types[file.type]) return { status: "error", message: "Use a PNG, JPG, WebP or GIF." };
+  if (file.size > 1_000_000) return { status: "error", message: "Logo must be under 1 MB." };
+
+  const supabase = createAdminClient();
+  const path = `sources/${id}-${Date.now()}.${types[file.type]}`;
+  const { error } = await supabase.storage.from("logos").upload(path, file, { contentType: file.type });
+  if (error) return { status: "error", message: "Upload failed. Try again." };
+  await setSourceLogo(id, supabase.storage.from("logos").getPublicUrl(path).data.publicUrl);
+
+  revalidatePath("/admin/sources");
+  updateTag("jobs");
+  return { status: "ok", message: "Logo updated on all this company's jobs." };
+}
+
+export async function removeLogo(fd: FormData) {
+  if (!(await getAdmin())) return;
+  await setSourceLogo(String(fd.get("id")), null);
+  revalidatePath("/admin/sources");
+  updateTag("jobs");
+}
+
+export async function toggleActive(fd: FormData) {
+  if (!(await getAdmin())) return;
+  await createAdminClient()
+    .from("employer_sources")
+    .update({ active: fd.get("active") === "true" })
+    .eq("id", String(fd.get("id")));
+  revalidatePath("/admin/sources");
+}

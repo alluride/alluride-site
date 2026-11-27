@@ -48,11 +48,13 @@ export function JobCard({ job }: { job: Job }) {
           <span className="sr-only">Pay: </span>
           {formatPay(job)}
         </li>
-        <li className="flex items-center gap-1.5">
-          <LevelIcon className="h-4 w-4 text-violet-ink" />
-          <span className="sr-only">Experience: </span>
-          {job.level}
-        </li>
+        {job.level && (
+          <li className="flex items-center gap-1.5">
+            <LevelIcon className="h-4 w-4 text-violet-ink" />
+            <span className="sr-only">Experience: </span>
+            {job.level}
+          </li>
+        )}
       </ul>
 
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Skills">

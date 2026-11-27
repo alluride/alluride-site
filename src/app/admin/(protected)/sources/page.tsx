@@ -1,0 +1,98 @@
+import { redirect } from "next/navigation";
+import { CompanyLogo } from "@/components/CompanyLogo";
+import { getAdmin } from "@/lib/supabase/auth";
+import { createAdminClient } from "@/lib/supabase/server";
+import { removeLogo, toggleActive } from "./actions";
+import { AddSourceForm, CheckNowButton, LogoUploadForm } from "./SourceForms";
+
+export const metadata = { title: "Sources" };
+
+type SourceRow = {
+  id: string;
+  company_name: string;
+  company_type: string | null;
+  careers_url: string;
+  website: string | null;
+  logo_url: string | null;
+  logo_color: "navy" | "lime";
+  active: boolean;
+  last_checked_at: string | null;
+  last_status: string | null;
+  last_job_count: number | null;
+};
+
+export default async function SourcesPage() {
+  if (!(await getAdmin())) redirect("/admin/login");
+  const { data, error } = await createAdminClient()
+    .from("employer_sources")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, last_checked_at, last_status, last_job_count")
+    .order("company_name");
+  if (error) throw new Error(`Could not load sources: ${error.message}`);
+  const sources = data as SourceRow[];
+
+  return (
+    <>
+      <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Sources</h1>
+      <p className="mt-2 max-w-2xl text-muted">
+        Employers whose own careers pages Alluride imports jobs from. New jobs go to <strong>Review</strong> before
+        they appear on the site. Jobs that disappear from a careers page are taken down automatically.
+      </p>
+
+      <div className="mt-8">
+        <AddSourceForm />
+      </div>
+
+      <h2 className="mt-10 font-heading text-2xl font-extrabold">Your employers ({sources.length})</h2>
+      {sources.length === 0 ? (
+        <p className="mt-4 rounded-3xl bg-white p-8 text-center text-muted">No employers yet. Add one above.</p>
+      ) : (
+        <ul className="mt-4 space-y-4">
+          {sources.map((s) => (
+            <li key={s.id} className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 ${s.active ? "" : "opacity-60"}`}>
+              <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                <div className="flex min-w-0 gap-4">
+                  <CompanyLogo logoUrl={s.logo_url} color={s.logo_color} />
+                  <div className="min-w-0">
+                    <p className="font-heading text-lg font-bold">
+                      {s.company_name}
+                      {!s.active && <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Paused</span>}
+                    </p>
+                    {s.company_type && <p className="text-sm text-muted">{s.company_type}</p>}
+                    <a href={s.careers_url} target="_blank" rel="noopener nofollow" className="block truncate text-sm underline">
+                      {s.careers_url}
+                    </a>
+                    <p className="mt-2 text-sm">
+                      {s.last_checked_at
+                        ? <>Last checked {new Date(s.last_checked_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: {s.last_status}</>
+                        : "Not checked yet."}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-start gap-3 lg:items-end">
+                  {s.active && <CheckNowButton id={s.id} name={s.company_name} />}
+                  <form action={toggleActive}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="active" value={String(!s.active)} />
+                    <button type="submit" className="text-sm font-semibold underline">
+                      {s.active ? "Pause imports" : "Resume imports"}
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
+                <span className="text-sm font-semibold">Logo:</span>
+                <LogoUploadForm id={s.id} />
+                {s.logo_url && (
+                  <form action={removeLogo}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <button type="submit" className="text-sm underline">Use Alluride “A” instead</button>
+                  </form>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

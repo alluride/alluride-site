@@ -1,0 +1,318 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import { createAdminClient } from "./supabase/server";
+
+/*
+ * Job importer: reads an employer's own careers page with Firecrawl and turns its jobs into
+ * "review" jobs on Alluride. Eric approves each one before it goes live.
+ *
+ * Credit use per check (Firecrawl):
+ *   1  credit  - plain read of the careers page (stop here if nothing changed)
+ *   5  credits - AI read of the careers page to list its jobs (only when the page changed)
+ *   5  credits - AI read of each NEW job's own page for full details
+ * Firecrawl itself follows each site's robots.txt rules.
+ */
+
+const FIRECRAWL_URL = "https://api.firecrawl.dev/v2/scrape";
+/** Most new jobs to fetch in one check (protects credits and keeps a check under ~1 minute). */
+const MAX_NEW_JOBS_PER_CHECK = 8;
+/** Free plan allows 10 reads per minute. */
+const PAUSE_BETWEEN_READS_MS = 6500;
+const DAY = 86_400_000;
+
+const CATEGORIES = [
+  "technician", "service-advisor", "parts-accessories", "dealership-sales",
+  "finance", "dealer-management", "engineering-design", "marketing-brand",
+] as const;
+
+type Source = {
+  id: string;
+  company_name: string;
+  company_type: string | null;
+  website: string | null;
+  careers_url: string;
+  logo_url: string | null;
+  logo_color: string;
+  last_content_hash: string | null;
+};
+
+type ListedJob = { title: string; url: string; location?: string };
+type JobDetails = {
+  title: string;
+  city?: string | null;
+  state?: string | null;
+  is_remote?: boolean;
+  employment_type?: string;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  salary_period?: string | null;
+  experience?: string | null;
+  level?: string | null;
+  category?: string;
+  summary?: string;
+  responsibilities?: string[];
+  requirements?: string[];
+  benefits?: string[];
+  skills?: string[];
+};
+
+export type CheckResult = { ok: boolean; message: string };
+
+// ---------- Firecrawl ----------
+
+async function firecrawl(url: string, formats: unknown[]) {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) throw new Error("Add FIRECRAWL_API_KEY to site/.env.local first.");
+  const res = await fetch(FIRECRAWL_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ url, formats, onlyMainContent: true }),
+  });
+  if (res.status === 402) throw new Error("Out of Firecrawl credits for this month.");
+  if (res.status === 429) throw new Error("Firecrawl rate limit hit. Try again in a minute.");
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || !body.success) {
+    throw new Error(`Firecrawl couldn't read ${url} (${res.status}${body.error ? `: ${body.error}` : ""})`);
+  }
+  return body.data as { markdown?: string; json?: unknown; metadata?: Record<string, unknown> };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+const listSchema = {
+  type: "object",
+  properties: {
+    company_logo_url: {
+      type: "string",
+      description: "Absolute URL of the company's own logo image (not a social media icon, not a banner photo). Empty if unsure.",
+    },
+    jobs: {
+      type: "array",
+      description: "Every job opening listed on this careers page.",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          url: { type: "string", description: "Absolute URL of this job's own detail page or application page." },
+          location: { type: "string" },
+        },
+        required: ["title", "url"],
+      },
+    },
+  },
+  required: ["jobs"],
+};
+
+const detailSchema = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    city: { type: "string" },
+    state: { type: "string", description: "US state as a 2-letter code, e.g. CO" },
+    is_remote: { type: "boolean" },
+    employment_type: { type: "string", enum: ["Full-time", "Part-time", "Seasonal"] },
+    salary_min: { type: "number", description: "Lowest pay as a number, only if stated on the page" },
+    salary_max: { type: "number", description: "Highest pay as a number, only if stated on the page" },
+    salary_period: { type: "string", enum: ["HOUR", "YEAR"] },
+    experience: { type: "string", description: "Short experience requirement, e.g. '2-4 years' or 'Entry level'" },
+    level: { type: "string", enum: ["entry", "mid", "senior"] },
+    category: {
+      type: "string",
+      enum: [...CATEGORIES],
+      description: "Best fit: technician (mechanics), service-advisor (service writers), parts-accessories, dealership-sales (unit sales, outside sales), finance (F&I, accounting), dealer-management (managers, GM), engineering-design, marketing-brand",
+    },
+    summary: { type: "string", description: "2-3 sentence summary of the role in plain language" },
+    responsibilities: { type: "array", items: { type: "string" }, description: "Up to 8 key duties" },
+    requirements: { type: "array", items: { type: "string" }, description: "Up to 8 requirements" },
+    benefits: { type: "array", items: { type: "string" }, description: "Benefits, only if listed" },
+    skills: { type: "array", items: { type: "string" }, description: "Up to 3 short skill tags, e.g. 'Diagnostics'" },
+  },
+  required: ["title", "summary", "category"],
+};
+
+// ---------- helpers ----------
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 70);
+
+function normalizeUrl(raw: string, base: string) {
+  try {
+    const u = new URL(raw, base);
+    u.hash = "";
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+const clean = (arr: unknown, max = 8) =>
+  (Array.isArray(arr) ? arr : []).map((x) => String(x).trim()).filter(Boolean).slice(0, max);
+
+async function saveLogo(source: Source, logoUrl: string) {
+  try {
+    const res = await fetch(logoUrl, { signal: AbortSignal.timeout(10_000) });
+    const type = res.headers.get("content-type")?.split(";")[0] ?? "";
+    const ext = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" }[type];
+    if (!res.ok || !ext) return null;
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength > 1_000_000 || bytes.byteLength < 200) return null;
+    const supabase = createAdminClient();
+    const path = `sources/${source.id}-${Date.now()}.${ext}`;
+    const { error } = await supabase.storage.from("logos").upload(path, bytes, { contentType: type, upsert: true });
+    if (error) return null;
+    return supabase.storage.from("logos").getPublicUrl(path).data.publicUrl;
+  } catch {
+    return null;
+  }
+}
+
+/** Use one logo for the company everywhere: on the source and all its jobs. */
+export async function setSourceLogo(sourceId: string, logoUrl: string | null) {
+  const supabase = createAdminClient();
+  await supabase.from("employer_sources").update({ logo_url: logoUrl }).eq("id", sourceId);
+  await supabase.from("jobs").update({ logo_url: logoUrl }).eq("source_id", sourceId);
+}
+
+// ---------- main ----------
+
+export async function checkSource(sourceId: string): Promise<CheckResult> {
+  const supabase = createAdminClient();
+  const { data: source } = await supabase.from("employer_sources").select("*").eq("id", sourceId).maybeSingle<Source>();
+  if (!source) return { ok: false, message: "Source not found." };
+
+  const finish = async (ok: boolean, message: string, extra: Record<string, unknown> = {}) => {
+    await supabase
+      .from("employer_sources")
+      .update({ last_checked_at: new Date().toISOString(), last_status: message, ...extra })
+      .eq("id", source.id);
+    return { ok, message };
+  };
+
+  try {
+    const now = Date.now();
+
+    // 1) Cheap read: has the careers page changed since last time?
+    const plain = await firecrawl(source.careers_url, ["markdown"]);
+    const hash = createHash("sha256").update(plain.markdown ?? "").digest("hex");
+    if (hash === source.last_content_hash) {
+      // Unchanged: keep its live jobs from expiring.
+      await supabase
+        .from("jobs")
+        .update({ valid_through: new Date(now + 30 * DAY).toISOString() })
+        .eq("source_id", source.id)
+        .in("status", ["active", "review"]);
+      return finish(true, "No changes since last check.");
+    }
+
+    // 2) AI read: list the jobs on the page (+ the company logo)
+    await sleep(PAUSE_BETWEEN_READS_MS);
+    const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
+    const listed = (list.json as { jobs?: ListedJob[]; company_logo_url?: string }) ?? {};
+    const jobs = (listed.jobs ?? [])
+      .map((j) => ({ ...j, url: normalizeUrl(j.url, source.careers_url) }))
+      .filter((j): j is ListedJob & { url: string } => !!j.url && !!j.title?.trim());
+    const currentUrls = new Set(jobs.map((j) => j.url));
+
+    // Logo (only if we don't have one yet)
+    let logoUrl = source.logo_url;
+    if (!logoUrl && listed.company_logo_url) {
+      const abs = normalizeUrl(listed.company_logo_url, source.careers_url);
+      if (abs) {
+        logoUrl = await saveLogo(source, abs);
+        if (logoUrl) await setSourceLogo(source.id, logoUrl);
+      }
+    }
+
+    // 3) Compare with what we already have
+    const { data: existing } = await supabase
+      .from("jobs")
+      .select("id, external_url, status")
+      .eq("source_id", source.id);
+    const known = new Map((existing ?? []).map((j) => [j.external_url as string, j]));
+
+    // Jobs that disappeared from the careers page: take them down
+    const gone = (existing ?? []).filter((j) => !currentUrls.has(j.external_url) && ["active", "review"].includes(j.status));
+    if (gone.length) {
+      await supabase.from("jobs").update({ status: "removed" }).in("id", gone.map((j) => j.id));
+    }
+    // Jobs still listed: keep them from expiring
+    const stillThere = (existing ?? []).filter((j) => currentUrls.has(j.external_url) && ["active", "review"].includes(j.status));
+    if (stillThere.length) {
+      await supabase
+        .from("jobs")
+        .update({ valid_through: new Date(now + 30 * DAY).toISOString() })
+        .in("id", stillThere.map((j) => j.id));
+    }
+
+    // 4) New jobs: read each job's own page for the details
+    const fresh = jobs.filter((j) => !known.has(j.url));
+    const toFetch = fresh.slice(0, MAX_NEW_JOBS_PER_CHECK);
+    let added = 0;
+    const problems: string[] = [];
+    for (const j of toFetch) {
+      await sleep(PAUSE_BETWEEN_READS_MS);
+      try {
+        const page = await firecrawl(j.url, [{ type: "json", schema: detailSchema }]);
+        const d = (page.json ?? {}) as JobDetails;
+        const title = (d.title || j.title).trim().slice(0, 150);
+        const remote = !!d.is_remote;
+        const category = CATEGORIES.includes(d.category as (typeof CATEGORIES)[number]) ? d.category! : "dealership-sales";
+        const hasPay = typeof d.salary_min === "number" && d.salary_min > 0;
+        const { error } = await supabase.from("jobs").insert({
+          slug: `${slugify(`${title} ${source.company_name} ${remote ? "remote" : d.city ?? ""} ${d.state ?? ""}`)}-${crypto.randomUUID().slice(0, 4)}`,
+          title,
+          category,
+          company_name: source.company_name,
+          company_type: source.company_type,
+          company_website: source.website,
+          logo_color: source.logo_color,
+          logo_url: logoUrl,
+          city: remote ? null : d.city?.trim() || null,
+          state: remote ? null : d.state?.trim().slice(0, 2).toUpperCase() || null,
+          remote_region: remote ? "US" : null,
+          workplace: remote ? "Remote" : "On-site",
+          employment_type: ["Full-time", "Part-time", "Seasonal"].includes(d.employment_type ?? "") ? d.employment_type : "Full-time",
+          salary_min: hasPay ? d.salary_min : null,
+          salary_max: hasPay ? d.salary_max ?? d.salary_min : null,
+          salary_unit: hasPay ? (d.salary_period === "HOUR" ? "HOUR" : "YEAR") : null,
+          level: d.experience?.slice(0, 40) || null,
+          level_key: ["entry", "mid", "senior"].includes(d.level ?? "") ? d.level : null,
+          tags: clean(d.skills, 3),
+          summary: (d.summary || `${source.company_name} is hiring a ${title}.`).slice(0, 1200),
+          responsibilities: clean(d.responsibilities),
+          requirements: clean(d.requirements),
+          benefits: clean(d.benefits),
+          source: "imported",
+          source_id: source.id,
+          external_url: j.url,
+          external_apply_url: j.url,
+          status: "review",
+          date_posted: new Date().toISOString(),
+          valid_through: new Date(now + 30 * DAY).toISOString(),
+        });
+        if (error) problems.push(`${title}: ${error.message}`);
+        else added++;
+      } catch (e) {
+        problems.push(`${j.title}: ${(e as Error).message}`);
+      }
+    }
+
+    const parts = [
+      `${jobs.length} job${jobs.length === 1 ? "" : "s"} on page`,
+      `${added} new for review`,
+      gone.length ? `${gone.length} removed` : "",
+      fresh.length > toFetch.length ? `${fresh.length - toFetch.length} more next check` : "",
+      problems.length ? `${problems.length} couldn't be read` : "",
+    ].filter(Boolean);
+    if (problems.length) console.error("Importer problems:", problems);
+
+    // Only remember the page as "seen" once every new job has been fetched, so leftovers are picked up next time.
+    const done = fresh.length <= toFetch.length && problems.length === 0;
+    return finish(true, parts.join(" · "), {
+      last_job_count: jobs.length,
+      ...(done ? { last_content_hash: hash } : {}),
+    });
+  } catch (e) {
+    return finish(false, (e as Error).message);
+  }
+}

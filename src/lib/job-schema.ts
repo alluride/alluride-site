@@ -40,7 +40,8 @@ export function jobPostingJsonLd(job: Job) {
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,
-      sameAs: job.companyWebsite,
+      ...(job.companyWebsite ? { sameAs: job.companyWebsite } : {}),
+      ...(job.logoUrl ? { logo: job.logoUrl } : {}),
     },
     ...(isRemote
       ? {
@@ -58,16 +59,20 @@ export function jobPostingJsonLd(job: Job) {
             },
           },
         }),
-    baseSalary: {
-      "@type": "MonetaryAmount",
-      currency: "USD",
-      value: {
-        "@type": "QuantitativeValue",
-        minValue: job.salary.min,
-        maxValue: job.salary.max,
-        unitText: job.salary.unit,
-      },
-    },
+    ...(job.salary
+      ? {
+          baseSalary: {
+            "@type": "MonetaryAmount",
+            currency: "USD",
+            value: {
+              "@type": "QuantitativeValue",
+              minValue: job.salary.min,
+              maxValue: job.salary.max,
+              unitText: job.salary.unit,
+            },
+          },
+        }
+      : {}),
   };
 }
 

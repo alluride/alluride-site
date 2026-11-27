@@ -17,11 +17,12 @@ type JobRow = {
   remote_region: string | null;
   workplace: Job["workplace"];
   employment_type: Job["type"];
-  salary_min: number;
-  salary_max: number;
-  salary_unit: "HOUR" | "YEAR";
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_unit: "HOUR" | "YEAR" | null;
   level: string | null;
-  level_key: Job["levelKey"];
+  level_key: Job["levelKey"] | null;
+  logo_url: string | null;
   tags: string[];
   summary: string;
   responsibilities: string[];
@@ -58,9 +59,13 @@ function toJob(r: JobRow, now: number): Job {
     remoteRegion: r.remote_region ?? undefined,
     workplace: r.workplace,
     type: r.employment_type,
-    salary: { min: Number(r.salary_min), max: Number(r.salary_max), unit: r.salary_unit },
+    salary:
+      r.salary_min != null && r.salary_unit
+        ? { min: Number(r.salary_min), max: Number(r.salary_max ?? r.salary_min), unit: r.salary_unit }
+        : undefined,
     level: r.level ?? "",
-    levelKey: r.level_key,
+    levelKey: r.level_key ?? undefined,
+    logoUrl: r.logo_url ?? undefined,
     tags: r.tags,
     datePosted: r.date_posted,
     validThrough: r.valid_through,
