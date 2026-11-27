@@ -11,6 +11,8 @@ create table public.employer_sources (
   logo_url text,                        -- public URL in the "logos" storage bucket
   logo_color text not null default 'navy',
   active boolean not null default true,
+  -- Partner = has posted with Alluride or given permission to show its logo under "Trusted by".
+  is_partner boolean not null default false,
   notes text,
   last_checked_at timestamptz,
   last_status text,                     -- short human-readable result of the last check

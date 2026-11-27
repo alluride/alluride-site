@@ -78,6 +78,17 @@ export async function removeLogo(fd: FormData) {
   updateTag("jobs");
 }
 
+/** Partner = posted with Alluride or gave permission; their logo can appear under "Trusted by". */
+export async function togglePartner(fd: FormData) {
+  if (!(await getAdmin())) return;
+  await createAdminClient()
+    .from("employer_sources")
+    .update({ is_partner: fd.get("is_partner") === "true" })
+    .eq("id", String(fd.get("id")));
+  revalidatePath("/admin/sources");
+  updateTag("jobs"); // refresh the home page banner
+}
+
 export async function toggleActive(fd: FormData) {
   if (!(await getAdmin())) return;
   await createAdminClient()

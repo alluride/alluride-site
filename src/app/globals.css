@@ -65,10 +65,21 @@ body {
   animation: allu-shine 0.8s ease-out 0.1s;
 }
 
+/* ---------- Scrolling logo banner ---------- */
+@keyframes logo-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.logo-marquee-track { animation: logo-marquee 40s linear infinite; }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
+  .logo-marquee-track { animation: none; width: auto; justify-content: center; }
+  .logo-marquee-list { flex-wrap: wrap; justify-content: center; padding-inline: 1rem; }
+  .logo-marquee-copy { display: none; }
+  .logo-marquee { mask-image: none; }
   .allu-float,
   .allu-helmet:hover .allu-wiggle,
   .allu-trigger:hover .allu-wiggle,

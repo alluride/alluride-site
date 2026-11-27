@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlluHelmet } from "@/components/AlluHelmet";
 import { JobCard } from "@/components/JobCard";
+import { LogoBanner } from "@/components/LogoBanner";
+import { getBanner } from "@/lib/banner";
 import { LogoMark } from "@/components/Logo";
 import {
   ArrowRightIcon,
@@ -68,7 +70,10 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 }
 
 export default async function Home() {
-  const latestJobs = sortJobs(await getLiveJobs()).slice(0, 6);
+  const [latestJobs, banner] = await Promise.all([
+    getLiveJobs().then((jobs) => sortJobs(jobs).slice(0, 6)),
+    getBanner(),
+  ]);
   return (
     <>
       {/* HERO */}
@@ -158,7 +163,11 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* WHO HIRES HERE (real brand logos go here once partners give permission) */}
+      {/* LOGO BANNER: "Trusted by" (real partners) or "Jobs from" (companies with live jobs).
+          Until there are enough logos, show the employer-type chips instead. */}
+      {banner.kind !== "none" ? (
+        <LogoBanner heading={banner.heading} logos={banner.logos} />
+      ) : (
       <section aria-labelledby="industry-heading" className="border-t border-white/10 bg-navy py-10 text-white">
         <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
           <h2 id="industry-heading" className="text-xs font-bold uppercase tracking-[0.14em] text-white/80">
@@ -173,6 +182,7 @@ export default async function Home() {
           </ul>
         </div>
       </section>
+      )}
 
       {/* BANNER */}
       <section className="px-4 py-16 sm:px-6 lg:px-8">

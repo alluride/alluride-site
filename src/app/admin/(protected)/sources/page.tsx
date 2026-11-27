@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { removeLogo, toggleActive } from "./actions";
+import { removeLogo, toggleActive, togglePartner } from "./actions";
 import { AddSourceForm, CheckNowButton, LogoUploadForm } from "./SourceForms";
 
 export const metadata = { title: "Sources" };
@@ -16,6 +16,7 @@ type SourceRow = {
   logo_url: string | null;
   logo_color: "navy" | "lime";
   active: boolean;
+  is_partner: boolean;
   last_checked_at: string | null;
   last_status: string | null;
   last_job_count: number | null;
@@ -25,7 +26,7 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as SourceRow[];
@@ -56,6 +57,7 @@ export default async function SourcesPage() {
                     <p className="font-heading text-lg font-bold">
                       {s.company_name}
                       {!s.active && <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Paused</span>}
+                      {s.is_partner && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">Partner</span>}
                     </p>
                     {s.company_type && <p className="text-sm text-muted">{s.company_type}</p>}
                     <a href={s.careers_url} target="_blank" rel="noopener nofollow" className="block truncate text-sm underline">
@@ -70,6 +72,13 @@ export default async function SourcesPage() {
                 </div>
                 <div className="flex shrink-0 flex-col items-start gap-3 lg:items-end">
                   {s.active && <CheckNowButton id={s.id} name={s.company_name} />}
+                  <form action={togglePartner} className="text-right">
+                    <input type="hidden" name="id" value={s.id} />
+                    <input type="hidden" name="is_partner" value={String(!s.is_partner)} />
+                    <button type="submit" className="text-sm font-semibold underline">
+                      {s.is_partner ? "Remove partner status" : "Mark as partner"}
+                    </button>
+                  </form>
                   <form action={toggleActive}>
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="active" value={String(!s.active)} />
