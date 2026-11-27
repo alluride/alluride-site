@@ -4,6 +4,8 @@ import { AlluHelmet } from "@/components/AlluHelmet";
 import { JobCard } from "@/components/JobCard";
 import { LogoBanner } from "@/components/LogoBanner";
 import { getBanner } from "@/lib/banner";
+import { getCompanies } from "@/lib/companies";
+import { CompanyLogo } from "@/components/CompanyLogo";
 import { LogoMark } from "@/components/Logo";
 import {
   ArrowRightIcon,
@@ -43,11 +45,6 @@ const employerTypes = [
   "Rentals & tours",
 ];
 
-const brands = [
-  "Harley-Davidson", "Honda", "Kawasaki", "Yamaha", "Ducati", "Triumph", "KTM", "BMW Motorrad",
-  "Indian Motorcycle", "Royal Enfield", "Suzuki", "Husqvarna", "Can-Am", "Polaris", "Zero Motorcycles",
-];
-
 const locations = [
   "Remote", "Arizona", "California", "Colorado", "Florida", "Georgia", "Michigan", "Minnesota",
   "New York", "Ohio", "Oregon", "Texas", "Wisconsin",
@@ -70,10 +67,12 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
 }
 
 export default async function Home() {
-  const [latestJobs, banner] = await Promise.all([
+  const [latestJobs, banner, companies] = await Promise.all([
     getLiveJobs().then((jobs) => sortJobs(jobs).slice(0, 6)),
     getBanner(),
+    getCompanies(),
   ]);
+  const hiringCompanies = companies.filter((c) => c.openRoles > 0).slice(0, 8);
   return (
     <>
       {/* HERO */}
@@ -258,7 +257,7 @@ export default async function Home() {
             {categories.map(({ name, slug, Icon }) => (
               <li key={slug}>
                 <Link
-                  href={`/jobs?category=${slug}`}
+                  href={`/jobs/role/${slug}`}
                   className="flex h-full flex-col gap-8 rounded-3xl bg-lavender p-5 transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
                 >
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-navy text-lime">
@@ -338,23 +337,34 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* BRANDS & LOCATIONS */}
+      {/* COMPANIES & LOCATIONS */}
       <section className="py-16 sm:py-20">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
           <div>
-            <Eyebrow>Jobs by brand</Eyebrow>
+            <Eyebrow>Companies</Eyebrow>
             <h2 className="mt-2 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Work with the brands you ride
+              Work for the brands and dealers you ride with
             </h2>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {brands.map((b) => (
-                <li key={b}>
-                  <Link href={`/brands/${toSlug(b)}`} className="block rounded-full border border-navy/25 bg-white px-4 py-2 text-sm font-medium hover:border-navy hover:bg-lavender">
-                    {b}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {hiringCompanies.length > 0 ? (
+              <ul className="mt-6 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {hiringCompanies.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/companies/${c.slug}`} className="flex items-center gap-3 rounded-2xl border border-navy/15 bg-white p-2.5 pr-4 hover:border-navy hover:bg-lavender">
+                      <CompanyLogo logoUrl={c.logoUrl} color={c.logoColor} />
+                      <span className="min-w-0">
+                        <span className="block truncate font-semibold">{c.name}</span>
+                        <span className="block text-sm text-muted">{c.openRoles} open {c.openRoles === 1 ? "role" : "roles"}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-6 text-muted">Companies hiring on Alluride will show here.</p>
+            )}
+            <Link href="/companies" className="mt-6 inline-block font-bold underline decoration-violet decoration-2 underline-offset-8 hover:text-violet-ink">
+              View all companies →
+            </Link>
           </div>
           <div>
             <Eyebrow>Jobs by location</Eyebrow>

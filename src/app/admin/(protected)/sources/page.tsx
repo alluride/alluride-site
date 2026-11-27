@@ -3,7 +3,7 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { removeLogo, toggleActive, togglePartner } from "./actions";
-import { AddSourceForm, CheckNowButton, LogoUploadForm } from "./SourceForms";
+import { AddSourceForm, CheckNowButton, CompanyDetailsForm, LogoUploadForm } from "./SourceForms";
 
 export const metadata = { title: "Sources" };
 
@@ -17,6 +17,10 @@ type SourceRow = {
   logo_color: "navy" | "lime";
   active: boolean;
   is_partner: boolean;
+  slug: string | null;
+  category: string;
+  location: string | null;
+  description: string | null;
   last_checked_at: string | null;
   last_status: string | null;
   last_job_count: number | null;
@@ -26,7 +30,7 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, slug, category, location, description, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as SourceRow[];
@@ -88,6 +92,12 @@ export default async function SourcesPage() {
                   </form>
                 </div>
               </div>
+              <details className="mt-4 border-t border-navy/10 pt-4">
+                <summary className="cursor-pointer text-sm font-semibold">
+                  Directory details{s.slug && <> · <a href={`/companies/${s.slug}`} target="_blank" className="underline">view public page</a></>}
+                </summary>
+                <CompanyDetailsForm id={s.id} category={s.category} location={s.location} description={s.description} />
+              </details>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
                 <span className="text-sm font-semibold">Logo:</span>
                 <LogoUploadForm id={s.id} />

@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { COMPANY_CATEGORIES, type Company } from "@/lib/companies";
+import { CompanyLogo } from "./CompanyLogo";
+
+export function CompanyCard({ company }: { company: Company }) {
+  const meta = [COMPANY_CATEGORIES[company.category].single, company.location].filter(Boolean).join(" · ");
+  return (
+    <Link
+      href={`/companies/${company.slug}`}
+      className="flex h-full flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
+    >
+      <div className="flex items-start gap-4">
+        <CompanyLogo logoUrl={company.logoUrl} color={company.logoColor} />
+        <div className="min-w-0">
+          <h2 className="font-heading text-lg font-bold leading-snug">{company.name}</h2>
+          <p className="text-sm text-muted">{meta}</p>
+        </div>
+      </div>
+      {company.description && <p className="mt-3 line-clamp-2 text-sm">{company.description}</p>}
+      <p className="mt-auto pt-4 text-sm font-bold">
+        {company.openRoles > 0 ? (
+          <span className="rounded-full bg-lime px-3 py-1 text-navy">
+            {company.openRoles} open {company.openRoles === 1 ? "role" : "roles"}
+          </span>
+        ) : (
+          <span className="text-muted">No open roles right now</span>
+        )}
+      </p>
+    </Link>
+  );
+}

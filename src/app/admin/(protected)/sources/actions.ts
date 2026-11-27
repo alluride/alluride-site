@@ -33,6 +33,8 @@ export async function addSource(_prev: FormState, fd: FormData): Promise<FormSta
     careers_url,
     website: website || null,
     company_type: company_type || null,
+    slug: company_name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+    category: CATEGORY_KEYS.includes(String(fd.get("category"))) ? String(fd.get("category")) : "other",
     logo_color: colors[Math.floor(Math.random() * colors.length)],
   });
   if (error) {
@@ -96,4 +98,23 @@ export async function toggleActive(fd: FormData) {
     .update({ active: fd.get("active") === "true" })
     .eq("id", String(fd.get("id")));
   revalidatePath("/admin/sources");
+}
+
+const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "other"];
+
+/** What the public Companies directory shows for this employer. */
+export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const category = String(fd.get("category") ?? "other");
+  if (!CATEGORY_KEYS.includes(category)) return { status: "error", message: "Pick a company type." };
+  const description = String(fd.get("description") ?? "").trim().slice(0, 300) || null;
+  const location = String(fd.get("location") ?? "").trim().slice(0, 80) || null;
+  const { error } = await createAdminClient()
+    .from("employer_sources")
+    .update({ category, description, location })
+    .eq("id", String(fd.get("id")));
+  if (error) return { status: "error", message: "Couldn't save. Try again." };
+  revalidatePath("/admin/sources");
+  updateTag("jobs"); // refresh the public Companies pages
+  return { status: "ok", message: "Saved" };
 }

@@ -1,7 +1,12 @@
 "use client";
 
 import { useActionState } from "react";
-import { addSource, runCheck, uploadLogo, type FormState } from "./actions";
+import { addSource, runCheck, saveCompanyDetails, uploadLogo, type FormState } from "./actions";
+
+const TYPES: [string, string][] = [
+  ["dealership", "Dealership"], ["oem", "OEM brand"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
+  ["distributor", "Distributor & retailer"], ["racing", "Racing & tracks"], ["other", "Other"],
+];
 
 const input = "mt-1 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-2.5 outline-none focus:border-violet-ink";
 
@@ -32,8 +37,14 @@ export function AddSourceForm() {
         <input name="website" type="url" className={input} placeholder="https://example.com" />
       </label>
       <label className="text-sm font-semibold">
-        Type (optional)
+        Short type label (optional)
         <input name="company_type" className={input} placeholder="e.g. Dealership · Multi-brand" />
+      </label>
+      <label className="text-sm font-semibold">
+        Directory group
+        <select name="category" defaultValue="dealership" className={input}>
+          {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
       </label>
       <div className="flex flex-wrap items-center gap-3 md:col-span-2">
         <button type="submit" disabled={pending} className="rounded-full bg-navy px-6 py-2.5 font-bold text-lime hover:bg-navy/90 disabled:opacity-60">
@@ -72,6 +83,37 @@ export function LogoUploadForm({ id }: { id: string }) {
         {pending ? "Uploading…" : "Upload logo"}
       </button>
       <Message state={state} />
+    </form>
+  );
+}
+
+export function CompanyDetailsForm({
+  id, category, location, description,
+}: { id: string; category: string; location: string | null; description: string | null }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(saveCompanyDetails, { status: "idle" });
+  return (
+    <form action={action} className="mt-3 grid gap-3 md:grid-cols-2">
+      <input type="hidden" name="id" value={id} />
+      <label className="text-sm font-semibold">
+        Directory group
+        <select name="category" defaultValue={category} className={input}>
+          {TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+      </label>
+      <label className="text-sm font-semibold">
+        Location
+        <input name="location" defaultValue={location ?? ""} className={input} placeholder="e.g. Denver, CO" />
+      </label>
+      <label className="text-sm font-semibold md:col-span-2">
+        Short description (shown on the Companies page)
+        <textarea name="description" rows={2} maxLength={300} defaultValue={description ?? ""} className={input} placeholder="e.g. Multi-brand motorcycle dealership serving the Denver area." />
+      </label>
+      <div className="flex items-center gap-3 md:col-span-2">
+        <button type="submit" disabled={pending} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-lime disabled:opacity-60">
+          {pending ? "Saving…" : "Save details"}
+        </button>
+        <Message state={state} />
+      </div>
     </form>
   );
 }

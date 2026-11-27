@@ -7,7 +7,8 @@ const columns = [
     links: [
       { label: "Find jobs", href: "/jobs" },
       { label: "Companies", href: "/companies" },
-      { label: "Salary guide", href: "/salary-guide" },
+      { label: "Jobs by role", href: "/jobs/role/technician" },
+      { label: "Remote jobs", href: "/jobs/location/remote" },
       { label: "Job alerts", href: "/#newsletter" },
     ],
   },
@@ -15,7 +16,7 @@ const columns = [
     title: "Employers",
     links: [
       { label: "Post a job", href: "/post-a-job" },
-      { label: "Pricing", href: "/pricing" },
+      { label: "Pricing", href: "/for-employers#pricing" },
       { label: "Employer dashboard", href: "/employer" },
     ],
   },

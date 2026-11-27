@@ -1,5 +1,4 @@
 // Site-wide facts. Keep these consistent everywhere (helps SEO and AI tools recognise the brand).
-// TODO: update SITE_URL once the domain is bought.
 export const SITE_URL = "https://alluride.com";
 export const SITE_NAME = "Alluride";
 export const SITE_DESCRIPTION =
@@ -8,7 +7,6 @@ export const SITE_DESCRIPTION =
 export const mainNav = [
   { label: "Find jobs", href: "/jobs" },
   { label: "Companies", href: "/companies" },
-  { label: "Brands", href: "/brands" },
-  { label: "Salary guide", href: "/salary-guide" },
   { label: "Resources", href: "/resources" },
+  { label: "For employers", href: "/for-employers" },
 ];
