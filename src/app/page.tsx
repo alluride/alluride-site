@@ -16,7 +16,8 @@ import {
   UsersIcon,
   WrenchIcon,
 } from "@/components/Icons";
-import { sampleJobs, sortJobs } from "@/lib/sample-jobs";
+import { getLiveJobs } from "@/lib/jobs";
+import { sortJobs } from "@/lib/sample-jobs";
 
 const categories = [
   { name: "Mechanic / Technician", slug: "technician", Icon: WrenchIcon },
@@ -66,7 +67,8 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const latestJobs = sortJobs(await getLiveJobs()).slice(0, 6);
   return (
     <>
       {/* HERO */}
@@ -215,7 +217,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {sortJobs(sampleJobs).slice(0, 6).map((job) => (
+            {latestJobs.map((job) => (
               <JobCard key={job.slug} job={job} />
             ))}
           </div>

@@ -1,0 +1,100 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import { createPublicClient } from "./supabase/server";
+import type { Category, Job } from "./sample-jobs";
+
+type JobRow = {
+  id: string;
+  slug: string;
+  title: string;
+  category: Category;
+  company_name: string;
+  company_type: string | null;
+  company_website: string | null;
+  logo_color: Job["logoColor"];
+  city: string | null;
+  state: string | null;
+  remote_region: string | null;
+  workplace: Job["workplace"];
+  employment_type: Job["type"];
+  salary_min: number;
+  salary_max: number;
+  salary_unit: "HOUR" | "YEAR";
+  level: string | null;
+  level_key: Job["levelKey"];
+  tags: string[];
+  summary: string;
+  responsibilities: string[];
+  requirements: string[];
+  benefits: string[];
+  featured_until: string | null;
+  early_applicant: boolean;
+  source: "alluride" | "imported";
+  external_apply_url: string | null;
+  date_posted: string;
+  valid_through: string;
+};
+
+function timeAgo(iso: string, now: number) {
+  const mins = Math.max(1, Math.round((now - new Date(iso).getTime()) / 60_000));
+  if (mins < 60) return `${mins} min ago`;
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} ${days === 1 ? "day" : "days"} ago`;
+}
+
+function toJob(r: JobRow, now: number): Job {
+  return {
+    id: r.id,
+    slug: r.slug,
+    title: r.title,
+    category: r.category,
+    company: r.company_name,
+    companyType: r.company_type ?? "",
+    companyWebsite: r.company_website ?? "",
+    city: r.city ?? undefined,
+    state: r.state ?? undefined,
+    remoteRegion: r.remote_region ?? undefined,
+    workplace: r.workplace,
+    type: r.employment_type,
+    salary: { min: Number(r.salary_min), max: Number(r.salary_max), unit: r.salary_unit },
+    level: r.level ?? "",
+    levelKey: r.level_key,
+    tags: r.tags,
+    datePosted: r.date_posted,
+    validThrough: r.valid_through,
+    postedAgo: timeAgo(r.date_posted, now),
+    featured: !!r.featured_until && new Date(r.featured_until).getTime() > now,
+    earlyApplicant: r.early_applicant,
+    logoColor: r.logo_color,
+    source: r.source,
+    externalApplyUrl: r.external_apply_url ?? undefined,
+    summary: r.summary,
+    responsibilities: r.responsibilities,
+    requirements: r.requirements,
+    benefits: r.benefits,
+  };
+}
+
+/**
+ * All live jobs (active and not expired), newest first.
+ * Cached for a few minutes, so expired jobs drop off within minutes and new ones appear quickly.
+ */
+export async function getLiveJobs(): Promise<Job[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("jobs");
+
+  const { data, error } = await createPublicClient()
+    .from("jobs")
+    .select("*")
+    .order("date_posted", { ascending: false });
+  if (error) throw new Error(`Could not load jobs: ${error.message}`);
+  const now = Date.now();
+  return (data as JobRow[]).map((r) => toJob(r, now));
+}
+
+export async function getLiveJob(slug: string) {
+  return (await getLiveJobs()).find((j) => j.slug === slug);
+}

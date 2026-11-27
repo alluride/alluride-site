@@ -20,7 +20,9 @@ function Field({
   );
 }
 
-export function ApplyForm({ jobSlug, jobTitle, company }: { jobSlug: string; jobTitle: string; company: string }) {
+export function ApplyForm({
+  jobSlug, jobTitle, company, imported = false, externalApplyUrl,
+}: { jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
 
   if (state.status === "success") {
@@ -28,7 +30,9 @@ export function ApplyForm({ jobSlug, jobTitle, company }: { jobSlug: string; job
       <div role="status" className="rounded-3xl bg-navy p-8 text-white">
         <p className="font-heading text-2xl font-extrabold text-lime">Application sent{state.name ? `, ${state.name}` : ""}!</p>
         <p className="mt-2 text-white/90">
-          {company} will review your application for {jobTitle}.
+          {imported
+            ? `We'll send your application for ${jobTitle} to ${company}'s hiring team within 2 business days.`
+            : `${company} will review your application for ${jobTitle}.`}
         </p>
         <Link href="/jobs" className="mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-navy">
           Browse more jobs
@@ -46,6 +50,22 @@ export function ApplyForm({ jobSlug, jobTitle, company }: { jobSlug: string; job
     <form action={action} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
       <h2 className="font-heading text-2xl font-extrabold">Apply for this job</h2>
       <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
+      {imported && (
+        <div className="mt-4 rounded-2xl bg-lavender px-4 py-3 text-sm">
+          <p>
+            <strong>{company} doesn&apos;t post on Alluride yet.</strong> We&apos;ll send your application directly to
+            their hiring team within 2 business days.
+          </p>
+          {externalApplyUrl && (
+            <p className="mt-1">
+              Prefer to apply yourself?{" "}
+              <a href={externalApplyUrl} target="_blank" rel="noopener nofollow" className="font-semibold underline">
+                Apply on their website<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          )}
+        </div>
+      )}
 
       {state.status === "error" && (
         <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">{state.message}</p>

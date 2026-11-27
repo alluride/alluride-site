@@ -23,6 +23,11 @@ export const categoryNames: Record<Category, string> = {
 };
 
 export type Job = {
+  /** Database id (missing on the built-in sample data). */
+  id?: string;
+  /** "imported" = pulled from an employer's own careers page; Alluride forwards applications. */
+  source?: "alluride" | "imported";
+  externalApplyUrl?: string;
   slug: string;
   title: string;
   category: Category;
@@ -306,11 +311,11 @@ export function sortJobs(jobs: Job[]) {
 
 export type JobFilters = { q?: string; location?: string; category?: string; level?: string; type?: string };
 
-export function filterJobs(filters: JobFilters) {
+export function filterJobs(allJobs: Job[], filters: JobFilters) {
   const q = filters.q?.trim().toLowerCase();
   const loc = filters.location?.trim().toLowerCase();
   return sortJobs(
-    sampleJobs.filter((j) => {
+    allJobs.filter((j) => {
       if (q) {
         const hay = [j.title, j.company, j.companyType, categoryNames[j.category], ...j.tags].join(" ").toLowerCase();
         if (!q.split(/\s+/).every((word) => hay.includes(word))) return false;

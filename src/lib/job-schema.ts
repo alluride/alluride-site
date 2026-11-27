@@ -32,11 +32,11 @@ export function jobPostingJsonLd(job: Job) {
     title: job.title,
     description: jobDescriptionHtml(job),
     datePosted: job.datePosted,
-    validThrough: `${job.validThrough}T23:59:59`,
+    validThrough: job.validThrough.length === 10 ? `${job.validThrough}T23:59:59` : job.validThrough,
     employmentType: employmentTypeMap[job.type],
     identifier: { "@type": "PropertyValue", name: "Alluride", value: job.slug },
     url: `${SITE_URL}/jobs/${job.slug}`,
-    directApply: true, // candidates apply right here on Alluride
+    directApply: true, // candidates apply right here on Alluride (imported jobs: Alluride forwards the application)
     hiringOrganization: {
       "@type": "Organization",
       name: job.company,

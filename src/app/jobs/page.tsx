@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { JobCard } from "@/components/JobCard";
 import { PinIcon, SearchIcon } from "@/components/Icons";
+import { getLiveJobs } from "@/lib/jobs";
 import { categoryNames, filterJobs, type JobFilters } from "@/lib/sample-jobs";
 
 export const metadata: Metadata = {
@@ -37,7 +38,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
     level: one(sp.level),
     type: one(sp.type),
   };
-  const jobs = filterJobs(filters);
+  const jobs = filterJobs(await getLiveJobs(), filters);
   const hasFilters = Object.values(filters).some(Boolean);
 
   return (

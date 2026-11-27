@@ -5,20 +5,22 @@ import { ApplyForm } from "@/components/ApplyForm";
 import { JobCard } from "@/components/JobCard";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "@/components/Icons";
 import { jobPostingJsonLd, toJsonLdScript } from "@/lib/job-schema";
-import { categoryNames, formatLocation, formatPay, getJob, sampleJobs, type Job } from "@/lib/sample-jobs";
+import { ViewTracker } from "@/components/ViewTracker";
+import { getLiveJob, getLiveJobs } from "@/lib/jobs";
+import { categoryNames, formatLocation, formatPay, type Job } from "@/lib/sample-jobs";
 import { SITE_URL } from "@/lib/site";
 
-// Job pages are pre-built, so a blocking load is fine. Revisit when jobs come from the database.
+// Job pages are pre-built and refreshed every few minutes, so a blocking load is fine.
 export const instant = false;
 
 // Pre-build a page for every job (fast pages, easy for Google to crawl).
-export function generateStaticParams() {
-  return sampleJobs.map((job) => ({ slug: job.slug }));
+export async function generateStaticParams() {
+  return (await getLiveJobs()).map((job) => ({ slug: job.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const job = getJob(slug);
+  const job = await getLiveJob(slug);
   if (!job) return {};
   const where = job.workplace === "Remote" ? "Remote" : `${job.city}, ${job.state}`;
   const title = `${job.title} at ${job.company}, ${where}`;
@@ -64,8 +66,8 @@ function ApplyButton() {
 
 export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
   const { slug } = await params;
-  const job = getJob(slug);
-  if (!job) notFound();
+  const job = await getLiveJob(slug);
+  if (!job) notFound(); // expired or removed jobs return 404, which tells Google to drop them
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -77,8 +79,14 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
     ],
   };
 
-  const similar = sampleJobs.filter((j) => j.slug !== job.slug).slice(0, 2);
-  const postedLabel = new Date(`${job.datePosted}T12:00:00`).toLocaleDateString("en-US", {
+  const others = (await getLiveJobs()).filter((j) => j.slug !== job.slug);
+  const similar = [
+    ...others.filter((j) => j.category === job.category),
+    ...others.filter((j) => j.category !== job.category),
+  ].slice(0, 2);
+  const postedLabel = new Date(
+    job.datePosted.length === 10 ? `${job.datePosted}T12:00:00` : job.datePosted,
+  ).toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -88,6 +96,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(jobPostingJsonLd(job))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(breadcrumbJsonLd)} />
+      {job.id && <ViewTracker jobId={job.id} />}
 
       <div className="bg-lavender">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
@@ -146,7 +155,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
           <Section title="What you bring" items={job.requirements} />
           <Section title="Benefits" items={job.benefits} />
           <div id="apply" className="mt-10 scroll-mt-24">
-            <ApplyForm jobSlug={job.slug} jobTitle={job.title} company={job.company} />
+            <ApplyForm jobSlug={job.slug} jobTitle={job.title} company={job.company} imported={job.source === "imported"} externalApplyUrl={job.externalApplyUrl} />
           </div>
         </article>
 
