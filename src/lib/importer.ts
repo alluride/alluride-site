@@ -29,7 +29,7 @@ type Source = {
   company_name: string;
   company_type: string | null;
   website: string | null;
-  careers_url: string;
+  careers_url: string | null;
   logo_url: string | null;
   logo_color: string;
   last_content_hash: string | null;
@@ -162,6 +162,7 @@ const clean = (arr: unknown, max = 8) =>
 async function findAndSaveLogo(source: Source) {
   try {
     const site = source.website || source.careers_url;
+    if (!site) return null;
     const data = await firecrawl(site, ["branding"]);
     const raw = data.branding?.images?.logo;
     if (!raw) return null;
@@ -227,6 +228,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
   const supabase = createAdminClient();
   const { data: source } = await supabase.from("employer_sources").select("*").eq("id", sourceId).maybeSingle<Source>();
   if (!source) return { ok: false, message: "Source not found." };
+  if (!source.careers_url) return { ok: false, message: "No careers page to check (this company posts directly)." };
 
   const finish = async (ok: boolean, message: string, extra: Record<string, unknown> = {}) => {
     await supabase
@@ -264,9 +266,10 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     await sleep(PAUSE_BETWEEN_READS_MS);
     const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
     const listed = (list.json as { jobs?: ListedJob[] }) ?? {};
-    const careersUrl = normalizeUrl(source.careers_url, source.careers_url);
+    const page = source.careers_url!; // checked at the start of checkSource
+    const careersUrl = normalizeUrl(page, page);
     const jobs = (listed.jobs ?? [])
-      .map((j) => ({ ...j, url: normalizeUrl(j.url, source.careers_url) }))
+      .map((j) => ({ ...j, url: normalizeUrl(j.url, page) }))
       .filter((j): j is ListedJob & { url: string } => !!j.url && !!j.title?.trim())
       // a link back to the careers page itself is not a job
       .filter((j) => j.url !== careersUrl && !NOT_A_JOB.test(j.title.trim()));

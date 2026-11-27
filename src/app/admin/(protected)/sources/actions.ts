@@ -93,6 +93,16 @@ export async function togglePartner(fd: FormData) {
   updateTag("jobs"); // refresh the home page banner
 }
 
+/** Confirms an employer account is really this company: its future paid jobs go live without review. */
+export async function setEmployerVerified(fd: FormData) {
+  if (!(await getAdmin())) return;
+  await createAdminClient()
+    .from("employer_sources")
+    .update({ employer_verified: fd.get("verified") === "true" })
+    .eq("id", String(fd.get("id")));
+  revalidatePath("/admin/sources");
+}
+
 export async function toggleActive(fd: FormData) {
   if (!(await getAdmin())) return;
   await createAdminClient()

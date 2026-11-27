@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { removeLogo, toggleActive, togglePartner } from "./actions";
+import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./actions";
 import { AddSourceForm, CheckNowButton, CompanyDetailsForm, LogoUploadForm } from "./SourceForms";
 
 export const metadata = { title: "Sources" };
@@ -11,12 +11,15 @@ type SourceRow = {
   id: string;
   company_name: string;
   company_type: string | null;
-  careers_url: string;
+  careers_url: string | null;
   website: string | null;
   logo_url: string | null;
   logo_color: "navy" | "lime";
   active: boolean;
   is_partner: boolean;
+  employer_id: string | null;
+  employer_verified: boolean;
+  employer: { name: string } | null;
   slug: string | null;
   category: string;
   location: string | null;
@@ -30,10 +33,10 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, slug, category, location, description, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
-  const sources = data as SourceRow[];
+  const sources = data as unknown as SourceRow[];
 
   return (
     <>
@@ -64,9 +67,21 @@ export default async function SourcesPage() {
                       {s.is_partner && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">Partner</span>}
                     </p>
                     {s.company_type && <p className="text-sm text-muted">{s.company_type}</p>}
-                    <a href={s.careers_url} target="_blank" rel="noopener nofollow" className="block truncate text-sm underline">
-                      {s.careers_url}
-                    </a>
+                    {s.employer_id && (
+                      <form action={setEmployerVerified} className="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                        <input type="hidden" name="id" value={s.id} />
+                        <input type="hidden" name="verified" value={String(!s.employer_verified)} />
+                        <span className={`rounded-full px-2 py-0.5 font-semibold ${s.employer_verified ? "bg-lime" : "bg-red-100 text-red-800"}`}>
+                          Employer account{s.employer_verified ? " · verified" : " · needs verifying"}
+                        </span>
+                        <button type="submit" className="font-semibold underline">{s.employer_verified ? "Unverify" : "Verify employer"}</button>
+                      </form>
+                    )}
+                    {s.careers_url ? (
+                      <a href={s.careers_url} target="_blank" rel="noopener nofollow" className="block truncate text-sm underline">{s.careers_url}</a>
+                    ) : (
+                      <p className="text-sm text-muted">Posts directly on Alluride (no careers page to import)</p>
+                    )}
                     <p className="mt-2 text-sm">
                       {s.last_checked_at
                         ? <>Last checked {new Date(s.last_checked_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}: {s.last_status}</>
@@ -75,7 +90,7 @@ export default async function SourcesPage() {
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-start gap-3 lg:items-end">
-                  {s.active && <CheckNowButton id={s.id} name={s.company_name} />}
+                  {s.active && s.careers_url && <CheckNowButton id={s.id} name={s.company_name} />}
                   <form action={togglePartner} className="text-right">
                     <input type="hidden" name="id" value={s.id} />
                     <input type="hidden" name="is_partner" value={String(!s.is_partner)} />

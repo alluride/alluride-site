@@ -13,5 +13,6 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
   }
-  return NextResponse.redirect(new URL("/admin/login?error=link", url.origin));
+  const failPage = safeNext.startsWith("/employer") ? "/employer/sign-in?error=link" : "/admin/login?error=link";
+  return NextResponse.redirect(new URL(failPage, url.origin));
 }

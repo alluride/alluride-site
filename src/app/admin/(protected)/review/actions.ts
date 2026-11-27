@@ -6,6 +6,7 @@ import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
 import { getJobCategory } from "@/lib/job-categories";
+import { PLANS, type PlanKey } from "@/lib/plans";
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -38,15 +39,19 @@ async function setStatus(fd: FormData, from: string[], to: string, action: strin
   if (to === "active") {
     // publishing: use the category chosen in each job's dropdown, and start a fresh 30 days
     await Promise.all(
-      list.map((id) => {
+      list.map(async (id) => {
         const cat = getJobCategory(String(fd.get(`cat-${id}`) ?? ""));
+        // Paid employer jobs get the length (and featured days) they bought
+        const { data: j } = await supabase.from("jobs").select("plan").eq("id", id).maybeSingle();
+        const plan = j?.plan ? PLANS[j.plan as PlanKey] : null;
         return supabase
           .from("jobs")
           .update({
             status: "active",
             ...(cat ? { job_category: cat.slug, category: cat.group } : {}),
             date_posted: new Date(now).toISOString(),
-            valid_through: new Date(now + 30 * DAY).toISOString(),
+            valid_through: new Date(now + (plan?.days ?? 30) * DAY).toISOString(),
+            ...(plan?.featuredDays ? { featured_until: new Date(now + plan.featuredDays * DAY).toISOString() } : {}),
           })
           .eq("id", id)
           .in("status", from);

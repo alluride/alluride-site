@@ -23,7 +23,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <Link href="/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-violet-ink sm:inline">
+          <Link href="/employer/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-violet-ink sm:inline">
             Sign in
           </Link>
           <Link
@@ -52,7 +52,7 @@ export function Header() {
                   </li>
                 ))}
                 <li>
-                  <Link href="/sign-in" className="block rounded-xl px-4 py-3 font-medium hover:bg-lavender">
+                  <Link href="/employer/sign-in" className="block rounded-xl px-4 py-3 font-medium hover:bg-lavender">
                     Sign in
                   </Link>
                 </li>

@@ -38,6 +38,7 @@ type ReviewJob = {
   logo_url: string | null;
   logo_color: "navy" | "lime" | "violet" | "lavender";
   is_sample: boolean;
+  plan: string | null;
   created_at: string;
 };
 
@@ -78,7 +79,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
   );
   const { data, error } = await supabase
     .from("jobs")
-    .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, created_at")
+    .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, plan, created_at")
     .eq("status", current.status)
     .not("slug", "like", "skipped-%")
     .order("created_at", { ascending: false });
@@ -144,6 +145,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
                     <h2 className="font-heading text-xl font-bold">
                       {tab === "published" ? <Link href={`/jobs/${j.slug}`} className="hover:underline">{j.title}</Link> : j.title}
                       {j.is_sample && <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 align-middle text-xs">Sample</span>}
+                      {j.plan && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 align-middle text-xs">Paid · {j.plan}</span>}
                     </h2>
                     <p className="text-sm text-muted">
                       {j.company_name} · {j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", ") || "Location not listed"} ·{" "}
