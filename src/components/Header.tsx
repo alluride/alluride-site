@@ -1,0 +1,66 @@
+import Link from "next/link";
+import { Logo } from "./Logo";
+import { MenuIcon } from "./Icons";
+import { mainNav } from "@/lib/site";
+
+export function Header() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-navy/10 bg-sand/95 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-8">
+          <Logo />
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-6 text-[15px] font-medium">
+              {mainNav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="hover:text-violet-ink">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <Link href="/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-violet-ink sm:inline">
+            Sign in
+          </Link>
+          <Link
+            href="/post-a-job"
+            className="rounded-full bg-lime px-5 py-2.5 text-[15px] font-bold text-navy shadow-sm transition hover:brightness-95"
+          >
+            Post a job
+          </Link>
+
+          {/* Mobile menu: works without JavaScript */}
+          <details className="group relative lg:hidden">
+            <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-lavender [&::-webkit-details-marker]:hidden">
+              <MenuIcon />
+              <span className="sr-only">Open menu</span>
+            </summary>
+            <nav
+              aria-label="Mobile"
+              className="absolute right-0 mt-2 w-64 rounded-2xl border border-navy/10 bg-white p-2 shadow-xl"
+            >
+              <ul className="flex flex-col">
+                {mainNav.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="block rounded-xl px-4 py-3 font-medium hover:bg-lavender">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/sign-in" className="block rounded-xl px-4 py-3 font-medium hover:bg-lavender">
+                    Sign in
+                  </Link>
+                </li>
+              </ul>
+            </nav>
+          </details>
+        </div>
+      </div>
+    </header>
+  );
+}
