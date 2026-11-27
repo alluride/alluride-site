@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AlluHelmet } from "@/components/AlluHelmet";
+import Image from "next/image";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { PLANS, type PlanKey } from "@/lib/plans";
 
@@ -30,7 +30,7 @@ export default function ForEmployersPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(faqJsonLd)} />
       <section className="bg-navy text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.4fr_1fr] lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-lime">For employers</p>
             <h1 className="mt-2 font-heading text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
@@ -45,7 +45,15 @@ export default function ForEmployersPage() {
               <a href="#pricing" className="rounded-full border-2 border-white px-7 py-3.5 font-bold hover:bg-white hover:text-navy">See pricing</a>
             </div>
           </div>
-          <div className="mx-auto"><AlluHelmet size={200} label="Allu, the Alluride helmet" /></div>
+          <Image
+            src="/images/employers-collage.webp"
+            alt="Collage of motorcycle and powersports workers: technicians at work, parts and sales staff in dealership showrooms, a racer in leathers and a designer reviewing a motorcycle drawing"
+            width={1152}
+            height={864}
+            priority
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="w-full rounded-3xl shadow-xl ring-1 ring-white/10"
+          />
         </div>
       </section>
 
