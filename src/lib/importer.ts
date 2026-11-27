@@ -12,12 +12,21 @@ import { createAdminClient } from "./supabase/server";
  *   1  credit  - plain read of the careers page (stop here if nothing changed)
  *   5  credits - AI read of the careers page to list its jobs (only when the page changed)
  *   5  credits - AI read of each NEW job's own page for full details
+ * Before any of that, a FREE look at the page (plain web request) skips dead links and pages with
+ * no sign of jobs. Each check stops at CREDIT_BUDGET_PER_CHECK (the rest waits for the next check),
+ * and no check runs once fewer than CREDIT_RESERVE credits are left this month.
  * Firecrawl itself follows each site's robots.txt rules.
  */
 
 const FIRECRAWL_URL = "https://api.firecrawl.dev/v2/scrape";
 /** Most new jobs to fetch in one check (protects credits and keeps a check under ~1 minute). */
 const MAX_NEW_JOBS_PER_CHECK = 8;
+/** Most Firecrawl credits one company's check may use; leftover jobs are read on the next check. */
+const CREDIT_BUDGET_PER_CHECK = 25;
+/** Keep this many credits for the rest of the month: below it, checks don't start. */
+export const CREDIT_RESERVE = 40;
+const COST = { plain: 1, ai: 5 } as const;
+const BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
 /** Free plan allows 10 reads per minute. */
 const PAUSE_BETWEEN_READS_MS = 6500;
 const DAY = 86_400_000;
@@ -147,7 +156,8 @@ const detailSchema = {
     category: {
       type: "string",
       enum: JOB_CATEGORIES.map((c) => c.name),
-      description: "The single best-fitting job category. Titles starting with (Dealer) are for jobs at a dealership.",
+      description:
+        "The single best-fitting job category. Titles starting with (Dealer) are for jobs at a dealership. Any technician or mechanic role (motorcycle, suspension, service, lot or setup tech who works on vehicles) is 'Mechanic/Technician'. Use a Manager category only when the job title says manager, director or supervisor. Drivers and lot porters are '(Dealer) Lot Porter'. Service writers and advisors are '(Dealer) Service Advisor/Writer'.",
     },
     summary: { type: "string", description: "2-3 sentence summary of the role in plain language" },
     responsibilities: { type: "array", items: { type: "string" }, description: "Up to 8 key duties" },
@@ -234,7 +244,33 @@ async function rememberNonJob(source: Source, url: string, title: string) {
   });
 }
 
-const NOT_A_JOB = /page not found|404|not available|^careers?$|^employment$|^jobs?$|^join (our|the) team$/i;
+const NOT_A_JOB =
+  /page not found|404|not available|^careers?$|^employment( application| opportunities)?$|^jobs?$|^join (our|the) (team|crew)$|^(sales|service|parts|parts (and|&) accessories|accessories|finance|financing|administration|administration\/office|office|apparel|general (application|consideration)|apply( now| online| here)?|submit (a |your )?resume|(online |job )?application|open positions?|current openings)$/i;
+
+/** Free look at a careers page (a plain web request, no Firecrawl credits). */
+async function freeLook(url: string): Promise<{ status: number; text: string } | null> {
+  try {
+    const res = await fetch(url, { headers: { "user-agent": BROWSER_UA, accept: "text/html" }, signal: AbortSignal.timeout(15_000), redirect: "follow" });
+    const html = await res.text();
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    return { status: res.status, text };
+  } catch {
+    return null; // network trouble: let Firecrawl try
+  }
+}
+
+/** Firecrawl credits left this month (null if Firecrawl doesn't say). */
+export async function firecrawlCreditsLeft(): Promise<number | null> {
+  const key = process.env.FIRECRAWL_API_KEY;
+  if (!key) return null;
+  try {
+    const res = await fetch("https://api.firecrawl.dev/v2/team/credit-usage", { headers: { Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) });
+    const body = await res.json();
+    return typeof body?.data?.remainingCredits === "number" ? body.data.remainingCredits : null;
+  } catch {
+    return null;
+  }
+}
 
 /** Use one logo for the company everywhere: on the source and all its jobs. */
 export async function setSourceLogo(sourceId: string, logoUrl: string | null) {
@@ -262,16 +298,36 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
   try {
     const now = Date.now();
 
+    // Free look first: skip dead links and pages with no sign of jobs without spending credits.
+    // (Bot walls such as "Just a moment..." can't be judged this way, so those go on to Firecrawl.)
+    const look = await freeLook(source.careers_url);
+    if (look && (look.status === 404 || look.status === 410)) {
+      return finish(false, `Careers page not found (${look.status}). Update the link in Sources. No credits used.`);
+    }
+    const botWall = !look || look.status >= 400 || /just a moment|attention required|enable javascript and cookies/i.test(look.text.slice(0, 400));
+    if (!botWall && look.text.length > 500 && !/(jobs?|careers?|positions?|hiring|employment|apply|openings?|resumes?|join (our|the) (team|crew))/i.test(look.text)) {
+      return finish(true, "No sign of jobs on the careers page. Skipped, no credits used.");
+    }
+
+    // Keep a reserve of credits for the rest of the month
+    const left = await firecrawlCreditsLeft();
+    if (left !== null && left < CREDIT_RESERVE) {
+      return finish(false, `Skipped: only ${left} Firecrawl credits left this month (keeping ${CREDIT_RESERVE} in reserve).`);
+    }
+    let spent = 0;
+
     // 0) Company logo, once (1 credit)
     let logoUrl = source.logo_url;
     if (!logoUrl) {
       logoUrl = await findAndSaveLogo(source);
+      spent += COST.plain;
       if (logoUrl) await setSourceLogo(source.id, logoUrl);
       await sleep(PAUSE_BETWEEN_READS_MS);
     }
 
     // 1) Cheap read: has the careers page changed since last time?
     const plain = await firecrawl(source.careers_url, ["markdown"]);
+    spent += COST.plain;
     const hash = createHash("sha256").update(plain.markdown ?? "").digest("hex");
     if (hash === source.last_content_hash) {
       // Unchanged: keep its live jobs from expiring.
@@ -287,6 +343,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     // 2) AI read: list the jobs on the page
     await sleep(PAUSE_BETWEEN_READS_MS);
     const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
+    spent += COST.ai;
     const listed = (list.json as { jobs?: ListedJob[]; accepts_general_applications?: boolean }) ?? {};
     // Flag companies whose careers page takes general applications (shown in admin Sources and Review)
     if (listed.accepts_general_applications) {
@@ -333,10 +390,15 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     let added = 0;
     let skipped = 0;
     const problems: string[] = [];
+    let processed = 0; // new jobs dealt with in this check (the rest wait for the credit budget)
+    const canSpend = (cost: number) => spent + cost <= CREDIT_BUDGET_PER_CHECK;
     // Jobs described on the careers page itself: one read gets all of their details
     let onPageDetails: JobDetails[] = [];
-    if (toFetch.some((j) => j.onPage)) {
+    let onPageRead = false;
+    if (toFetch.some((j) => j.onPage) && canSpend(COST.ai)) {
       await sleep(PAUSE_BETWEEN_READS_MS);
+      onPageRead = true;
+      spent += COST.ai;
       try {
         const res = await firecrawl(careersUrl!, [{ type: "json", schema: onPageSchema() }]);
         onPageDetails = ((res.json as { jobs?: JobDetails[] })?.jobs ?? []).filter((d) => d?.title);
@@ -346,17 +408,22 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     }
     const sameTitle = (a: string, b: string) => slugify(a) === slugify(b);
     for (const j of toFetch) {
+      if (j.onPage ? !onPageRead : !canSpend(COST.ai)) continue; // over this check's credit budget: next check
+      processed++;
       try {
         let d: JobDetails;
         if (j.onPage) {
           const match = onPageDetails.find((x) => sameTitle(x.title, j.title)) ?? onPageDetails.find((x) => slugify(x.title).includes(slugify(j.title)) || slugify(j.title).includes(slugify(x.title)));
           if (!match) {
-            problems.push(`${j.title}: details not found on the careers page`);
+            // Listed but not described as a job (often a department name or a form link): remember it so it's not paid for again
+            await rememberNonJob(source, j.url, j.title);
+            skipped++;
             continue;
           }
           d = match;
         } else {
           await sleep(PAUSE_BETWEEN_READS_MS);
+          spent += COST.ai;
           const page = await firecrawl(j.url, [{ type: "json", schema: detailSchema }]);
           d = (page.json ?? {}) as JobDetails;
         }
@@ -414,13 +481,15 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
       `${added} new for review`,
       skipped ? `${skipped} non-job links skipped` : "",
       gone.length ? `${gone.length} removed` : "",
-      fresh.length > toFetch.length ? `${fresh.length - toFetch.length} more next check` : "",
+      fresh.length > processed ? `${fresh.length - processed} more next check` : "",
+      jobs.length === 0 && listed.accepts_general_applications ? "looks like a general application page: turn it on in Sources" : "",
+      `~${spent} credits used`,
       problems.length ? `${problems.length} couldn't be read` : "",
     ].filter(Boolean);
     if (problems.length) console.error("Importer problems:", problems);
 
     // Only remember the page as "seen" once every new job has been fetched, so leftovers are picked up next time.
-    const done = fresh.length <= toFetch.length && problems.length === 0;
+    const done = processed === fresh.length && problems.length === 0;
     return finish(true, parts.join(" · "), {
       last_job_count: jobs.length,
       ...(done ? { last_content_hash: hash } : {}),
