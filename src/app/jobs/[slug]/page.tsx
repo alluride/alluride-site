@@ -91,7 +91,9 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(jobPostingJsonLd(job))} />
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(breadcrumbJsonLd)} />
-      {job.id && <ViewTracker jobId={job.id} />}
+      {job.id && (
+        <ViewTracker jobId={job.id} slug={job.slug} title={job.title} company={job.company} category={job.category} />
+      )}
 
       <div className="bg-lavender">
         <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">

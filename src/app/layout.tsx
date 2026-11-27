@@ -3,6 +3,7 @@ import { Barlow_Condensed, Plus_Jakarta_Sans, Urbanist } from "next/font/google"
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { Analytics } from "@/components/Analytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const urbanist = Urbanist({ variable: "--font-urbanist", subsets: ["latin"] });
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           {children}
         </main>
         <Footer />
+        <Analytics />
       </body>
     </html>
   );

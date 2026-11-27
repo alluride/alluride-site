@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { JobCard } from "@/components/JobCard";
+import { SearchTracker } from "@/components/SearchTracker";
 import { PinIcon, SearchIcon } from "@/components/Icons";
 import { getLiveJobs } from "@/lib/jobs";
 import { categoryNames, filterJobs, type JobFilters } from "@/lib/sample-jobs";
@@ -84,6 +85,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
         </div>
       </form>
 
+      <SearchTracker q={filters.q} location={filters.location} category={filters.category} results={jobs.length} />
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3" aria-live="polite">
         <p className="font-semibold">
           {jobs.length} {jobs.length === 1 ? "job" : "jobs"}

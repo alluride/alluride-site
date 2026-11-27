@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
+import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
 
@@ -24,6 +25,18 @@ export function ApplyForm({
   jobSlug, jobTitle, company, imported = false, externalApplyUrl,
 }: { jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
+  const started = useRef(false);
+  const jobParams = { job_id: jobSlug, job_title: jobTitle, company, imported };
+  // Key event in Google Analytics: a completed application (no personal details are sent)
+  useEffect(() => {
+    if (state.status === "success") track("generate_lead", { ...jobParams, lead_type: "job_application" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.status]);
+  const onFirstInput = () => {
+    if (started.current) return;
+    started.current = true;
+    track("apply_start", jobParams);
+  };
 
   if (state.status === "success") {
     return (
@@ -47,7 +60,7 @@ export function ApplyForm({
   const invalid = (k: string) => (err[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
 
   return (
-    <form action={action} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
+    <form action={action} onFocusCapture={onFirstInput} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
       <h2 className="font-heading text-2xl font-extrabold">Apply for this job</h2>
       <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
       {imported && (
