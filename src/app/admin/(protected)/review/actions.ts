@@ -5,10 +5,7 @@ import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
-const CATEGORIES = [
-  "technician", "service-advisor", "parts-accessories", "dealership-sales",
-  "finance", "dealer-management", "engineering-design", "marketing-brand",
-];
+import { getJobCategory } from "@/lib/job-categories";
 const DAY = 86_400_000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -42,12 +39,12 @@ async function setStatus(fd: FormData, from: string[], to: string, action: strin
     // publishing: use the category chosen in each job's dropdown, and start a fresh 30 days
     await Promise.all(
       list.map((id) => {
-        const category = String(fd.get(`cat-${id}`) ?? "");
+        const cat = getJobCategory(String(fd.get(`cat-${id}`) ?? ""));
         return supabase
           .from("jobs")
           .update({
             status: "active",
-            ...(CATEGORIES.includes(category) ? { category } : {}),
+            ...(cat ? { job_category: cat.slug, category: cat.group } : {}),
             date_posted: new Date(now).toISOString(),
             valid_through: new Date(now + 30 * DAY).toISOString(),
           })

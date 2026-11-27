@@ -8,6 +8,7 @@ type JobRow = {
   slug: string;
   title: string;
   category: Category;
+  job_category: string | null;
   company_name: string;
   company_type: string | null;
   company_website: string | null;
@@ -51,6 +52,7 @@ function toJob(r: JobRow, now: number): Job {
     slug: r.slug,
     title: r.title,
     category: r.category,
+    jobCategory: r.job_category ?? undefined,
     company: r.company_name,
     companyType: r.company_type ?? "",
     companyWebsite: r.company_website ?? "",

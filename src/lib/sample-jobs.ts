@@ -1,26 +1,11 @@
 // SAMPLE DATA for the design preview only (fictional companies from the mockups).
 // Later in Phase 1 these come from the database instead.
 
-export type Category =
-  | "technician"
-  | "service-advisor"
-  | "parts-accessories"
-  | "dealership-sales"
-  | "finance"
-  | "dealer-management"
-  | "engineering-design"
-  | "marketing-brand";
+import { GROUPS, getJobCategory, type Group } from "./job-categories";
 
-export const categoryNames: Record<Category, string> = {
-  technician: "Mechanic / Technician",
-  "service-advisor": "Service Advisor / Writer",
-  "parts-accessories": "Parts & Accessories",
-  "dealership-sales": "Dealership Sales",
-  finance: "Finance & F&I",
-  "dealer-management": "Dealer Management",
-  "engineering-design": "Engineering & Design",
-  "marketing-brand": "Marketing & Brand",
-};
+/** The broad group a job belongs to (9 groups). */
+export type Category = Group;
+export const categoryNames: Record<Category, string> = GROUPS;
 
 export type Job = {
   /** Database id (missing on the built-in sample data). */
@@ -33,6 +18,8 @@ export type Job = {
   slug: string;
   title: string;
   category: Category;
+  /** Detailed category slug from Eric's list, e.g. "dealer-service-manager". */
+  jobCategory?: string;
   company: string;
   companyType: string;
   companyWebsite: string;
@@ -323,11 +310,16 @@ export function filterJobs(allJobs: Job[], filters: JobFilters) {
   return sortJobs(
     allJobs.filter((j) => {
       if (q) {
-        const hay = [j.title, j.company, j.companyType, categoryNames[j.category], ...j.tags].join(" ").toLowerCase();
+        const hay = [j.title, j.company, j.companyType, categoryNames[j.category], getJobCategory(j.jobCategory)?.name ?? "", ...j.tags].join(" ").toLowerCase();
         if (!q.split(/\s+/).every((word) => hay.includes(word))) return false;
       }
       if (loc && !formatLocation(j).toLowerCase().includes(loc)) return false;
-      if (filters.category && j.category !== filters.category) return false;
+      if (filters.category) {
+        // "all-<group>" = everything in a group; otherwise a detailed category
+        if (filters.category.startsWith("all-")) {
+          if (j.category !== filters.category.slice(4)) return false;
+        } else if (j.jobCategory !== filters.category) return false;
+      }
       if (filters.level && j.levelKey !== filters.level) return false;
       if (filters.type && j.type.toLowerCase() !== filters.type.toLowerCase()) return false;
       return true;

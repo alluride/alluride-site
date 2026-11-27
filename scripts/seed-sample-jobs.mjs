@@ -2,7 +2,6 @@
 // Run from the site folder:  node --env-file=.env.local scripts/seed-sample-jobs.mjs
 // Remove them before launch:  node --env-file=.env.local scripts/seed-sample-jobs.mjs --remove
 import { createClient } from "@supabase/supabase-js";
-import { sampleJobs } from "../src/lib/sample-jobs.ts";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, {
   auth: { persistSession: false },
@@ -15,6 +14,7 @@ if (process.argv.includes("--remove")) {
   process.exit(0);
 }
 
+const { sampleJobs } = await import("../src/lib/sample-jobs.ts");
 const day = 86_400_000;
 const now = Date.now();
 const ageDays = { "1 hour ago": 0, "2 hours ago": 0, "3 hours ago": 0, "5 hours ago": 0, "1 day ago": 1, "2 days ago": 2 };

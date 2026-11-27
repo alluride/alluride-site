@@ -9,6 +9,7 @@ import { jobPostingJsonLd, toJsonLdScript } from "@/lib/job-schema";
 import { ViewTracker } from "@/components/ViewTracker";
 import { getLiveJob, getLiveJobs } from "@/lib/jobs";
 import { categoryNames, formatLocation, formatPay } from "@/lib/sample-jobs";
+import { getJobCategory } from "@/lib/job-categories";
 import { SITE_URL } from "@/lib/site";
 
 // Job pages are pre-built and refreshed every few minutes, so a blocking load is fine.
@@ -74,6 +75,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
     ],
   };
 
+  const cat = getJobCategory(job.jobCategory);
   const others = (await getLiveJobs()).filter((j) => j.slug !== job.slug);
   const similar = [
     ...others.filter((j) => j.category === job.category),
@@ -114,9 +116,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
                 {job.featured && (
                   <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-lime">★ Featured</span>
                 )}
-                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-navy">
-                  {categoryNames[job.category]}
-                </span>
+                <Link
+                  href={cat ? `/jobs/category/${cat.slug}` : `/jobs/role/${job.category}`}
+                  className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-navy hover:underline"
+                >
+                  {cat?.name ?? categoryNames[job.category]}
+                </Link>
                 <span>Posted {postedLabel}</span>
               </p>
               <h1 className="mt-2 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
@@ -160,7 +165,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
                 ["Location", formatLocation(job)],
                 ["Job type", job.type],
                 ["Experience", job.level || "Not listed"],
-                ["Category", categoryNames[job.category]],
+                ["Category", cat?.name ?? categoryNames[job.category]],
                 ["Posted", postedLabel],
               ].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-4 border-b border-navy/10 pb-3 last:border-0 last:pb-0">

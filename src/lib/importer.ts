@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { prepareLogo } from "./logo-image";
+import { JOB_CATEGORIES } from "./job-categories";
 import { createAdminClient } from "./supabase/server";
 
 /*
@@ -21,10 +22,7 @@ const MAX_NEW_JOBS_PER_CHECK = 8;
 const PAUSE_BETWEEN_READS_MS = 6500;
 const DAY = 86_400_000;
 
-const CATEGORIES = [
-  "technician", "service-advisor", "parts-accessories", "dealership-sales",
-  "finance", "dealer-management", "engineering-design", "marketing-brand",
-] as const;
+const CATEGORY_BY_NAME = new Map(JOB_CATEGORIES.map((c) => [c.name, c]));
 
 type Source = {
   id: string;
@@ -127,8 +125,8 @@ const detailSchema = {
     level: { type: "string", enum: ["entry", "mid", "senior"] },
     category: {
       type: "string",
-      enum: [...CATEGORIES],
-      description: "Best fit: technician (mechanics), service-advisor (service writers), parts-accessories, dealership-sales (unit sales, outside sales), finance (F&I, accounting), dealer-management (managers, GM), engineering-design, marketing-brand",
+      enum: JOB_CATEGORIES.map((c) => c.name),
+      description: "The single best-fitting job category. Titles starting with (Dealer) are for jobs at a dealership.",
     },
     summary: { type: "string", description: "2-3 sentence summary of the role in plain language" },
     responsibilities: { type: "array", items: { type: "string" }, description: "Up to 8 key duties" },
@@ -313,12 +311,13 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
           continue;
         }
         const remote = !!d.is_remote;
-        const category = CATEGORIES.includes(d.category as (typeof CATEGORIES)[number]) ? d.category! : "dealership-sales";
+        const cat = CATEGORY_BY_NAME.get(d.category ?? "") ?? CATEGORY_BY_NAME.get("Other")!;
         const hasPay = typeof d.salary_min === "number" && d.salary_min > 0;
         const { error } = await supabase.from("jobs").insert({
           slug: `${slugify(`${title} ${source.company_name} ${remote ? "remote" : d.city ?? ""} ${d.state ?? ""}`)}-${crypto.randomUUID().slice(0, 4)}`,
           title,
-          category,
+          category: cat.group,
+          job_category: cat.slug,
           company_name: source.company_name,
           company_type: source.company_type,
           company_website: source.website,

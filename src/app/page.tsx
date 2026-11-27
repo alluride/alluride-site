@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { AlluHelmet } from "@/components/AlluHelmet";
 import { JobCard } from "@/components/JobCard";
+import { CategoryOptions } from "@/components/CategoryOptions";
+import { GROUPS } from "@/lib/job-categories";
 import { LogoBanner } from "@/components/LogoBanner";
 import { getBanner } from "@/lib/banner";
 import { getCompanies } from "@/lib/companies";
@@ -17,21 +19,24 @@ import {
   PinIcon,
   SearchIcon,
   TagIcon,
+  TruckIcon,
   UsersIcon,
   WrenchIcon,
 } from "@/components/Icons";
 import { getLiveJobs } from "@/lib/jobs";
 import { sortJobs } from "@/lib/sample-jobs";
 
+// Home page tiles: the 9 job groups (each opens its "jobs by role" page)
 const categories = [
-  { name: "Mechanic / Technician", slug: "technician", Icon: WrenchIcon },
-  { name: "Service Advisor / Writer", slug: "service-advisor", Icon: ClipboardIcon },
-  { name: "Parts & Accessories", slug: "parts-accessories", Icon: BoxIcon },
-  { name: "Dealership Sales", slug: "dealership-sales", Icon: TagIcon },
-  { name: "Finance & F&I", slug: "finance", Icon: DollarIcon },
-  { name: "Dealer Management", slug: "dealer-management", Icon: UsersIcon },
-  { name: "Engineering & Design", slug: "engineering-design", Icon: PenIcon },
-  { name: "Marketing & Brand", slug: "marketing-brand", Icon: MegaphoneIcon },
+  { name: GROUPS.technician, slug: "technician", Icon: WrenchIcon },
+  { name: GROUPS["service-advisor"], slug: "service-advisor", Icon: ClipboardIcon },
+  { name: GROUPS["parts-accessories"], slug: "parts-accessories", Icon: BoxIcon },
+  { name: GROUPS["dealership-sales"], slug: "dealership-sales", Icon: TagIcon },
+  { name: GROUPS["dealer-management"], slug: "dealer-management", Icon: UsersIcon },
+  { name: GROUPS.finance, slug: "finance", Icon: DollarIcon },
+  { name: GROUPS["engineering-design"], slug: "engineering-design", Icon: PenIcon },
+  { name: GROUPS["marketing-brand"], slug: "marketing-brand", Icon: MegaphoneIcon },
+  { name: GROUPS.operations, slug: "operations", Icon: TruckIcon },
 ];
 
 const popularSearches = ["Technician", "Service advisor", "Parts counter", "Remote"];
@@ -137,9 +142,7 @@ export default async function Home() {
               <span className="sr-only">Category</span>
               <select name="category" className="w-full bg-transparent outline-none" defaultValue="">
                 <option value="">All categories</option>
-                {categories.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.name}</option>
-                ))}
+                <CategoryOptions withGroupChoices />
               </select>
             </label>
             <button type="submit" className="rounded-full bg-navy px-6 py-3 font-bold text-lime hover:bg-navy/90 sm:col-span-2 lg:col-span-1">
@@ -253,7 +256,7 @@ export default async function Home() {
               View all categories →
             </Link>
           </div>
-          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-3">
             {categories.map(({ name, slug, Icon }) => (
               <li key={slug}>
                 <Link

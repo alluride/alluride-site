@@ -5,7 +5,8 @@ import { JobCard } from "@/components/JobCard";
 import { SearchTracker } from "@/components/SearchTracker";
 import { PinIcon, SearchIcon } from "@/components/Icons";
 import { getLiveJobs } from "@/lib/jobs";
-import { categoryNames, filterJobs, type JobFilters } from "@/lib/sample-jobs";
+import { filterJobs, type JobFilters } from "@/lib/sample-jobs";
+import { CategoryOptions } from "@/components/CategoryOptions";
 
 export const metadata: Metadata = {
   title: "Motorcycle & Powersports Jobs",
@@ -62,9 +63,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
             <span className="sr-only">Category</span>
             <select name="category" defaultValue={filters.category} className="w-full bg-transparent outline-none">
               <option value="">All categories</option>
-              {Object.entries(categoryNames).map(([slug, name]) => (
-                <option key={slug} value={slug}>{name}</option>
-              ))}
+              <CategoryOptions withGroupChoices />
             </select>
           </label>
           <label className="rounded-full bg-sand px-4 py-3">

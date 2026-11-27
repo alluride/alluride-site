@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatLocation, formatPay, type Job } from "@/lib/sample-jobs";
 import { CompanyLogo } from "./CompanyLogo";
+import { getJobCategory } from "@/lib/job-categories";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "./Icons";
 
 export function JobCard({ job }: { job: Job }) {
@@ -15,6 +16,9 @@ export function JobCard({ job }: { job: Job }) {
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
             {job.featured && (
               <span className="rounded-full bg-navy px-2 py-0.5 font-semibold text-lime">★ Featured</span>
+            )}
+            {getJobCategory(job.jobCategory) && (
+              <span className="rounded-full border border-navy/20 px-2 py-0.5 font-medium text-navy">{getJobCategory(job.jobCategory)!.name}</span>
             )}
             <span>{job.postedAgo}</span>
             {job.earlyApplicant && (

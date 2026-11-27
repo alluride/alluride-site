@@ -31,39 +31,43 @@ export function jobsInPlace(jobs: Job[], place: Place) {
   return place.code === null ? jobs.filter((j) => j.workplace === "Remote") : jobs.filter((j) => j.state === place.code);
 }
 
-/** Headline and intro for each role page. Plain, factual, no invented numbers. */
+/** Headline and intro for each group page. Plain, factual, no invented numbers. */
 export const ROLE_PAGES: Record<Category, { headline: string; intro: string }> = {
   technician: {
     headline: "Motorcycle & powersports technician jobs",
     intro: "Technicians diagnose, service and repair motorcycles, ATVs, side-by-sides, snowmobiles and personal watercraft. Find mechanic, setup, PDI and master technician jobs at dealerships and brands.",
   },
   "service-advisor": {
-    headline: "Service advisor & service writer jobs",
-    intro: "Service advisors are the link between riders and the shop: writing repair orders, explaining recommendations and keeping customers updated. Find service advisor and service writer jobs at powersports dealerships.",
+    headline: "Service advisor & customer service jobs",
+    intro: "Service advisors and customer service teams are the link between riders and the business: writing repair orders, answering questions and keeping customers updated. Find service writer and customer service jobs.",
   },
   "parts-accessories": {
-    headline: "Parts & accessories jobs",
-    intro: "Parts and accessories pros help riders find the right parts, gear and add-ons, and keep inventory running. Find parts counter, P&A, merchandising and warehouse jobs.",
+    headline: "Parts, accessories & retail jobs",
+    intro: "Parts, accessories and retail pros help riders find the right parts, gear and add-ons. Find parts counter, accessories sales, merchandising and retail store jobs.",
   },
   "dealership-sales": {
     headline: "Powersports & motorcycle sales jobs",
-    intro: "Sales roles cover the showroom floor, outside sales to dealers and brand territory management. Find motorcycle sales, powersports sales and sales manager jobs.",
-  },
-  finance: {
-    headline: "Finance & F&I jobs",
-    intro: "Finance and F&I managers structure financing, present protection products and keep deals compliant, while accounting roles keep the business running. Find F&I and finance jobs across the industry.",
+    intro: "Sales roles cover the showroom floor, inside sales and outside sales to dealers and territories. Find motorcycle sales, powersports sales and account manager jobs.",
   },
   "dealer-management": {
-    headline: "Dealership management & leadership jobs",
-    intro: "Managers lead service, parts, sales and whole dealerships. Find service manager, general manager and operations leadership jobs at dealerships and powersports companies.",
+    headline: "Dealership & powersports management jobs",
+    intro: "Managers lead service, parts, sales and whole dealerships. Find general manager, service manager, parts manager, sales manager and other leadership jobs.",
+  },
+  finance: {
+    headline: "Finance, F&I, HR & office jobs",
+    intro: "Finance and F&I managers structure deals and keep them compliant, while accounting, HR, IT, legal and office teams keep the business running. Find business and office jobs across the industry.",
   },
   "engineering-design": {
-    headline: "Engineering, design & product jobs",
-    intro: "Engineers and designers create the bikes, parts and riding gear the industry runs on. Find product design, engineering, testing and product management jobs at powersports brands.",
+    headline: "Product, design & engineering jobs",
+    intro: "Engineers and designers create the bikes, parts and riding gear the industry runs on. Find engineering, product design, apparel development, quality control and product management jobs.",
   },
   "marketing-brand": {
-    headline: "Marketing, content & brand jobs",
-    intro: "Marketing teams tell the stories of the brands riders love. Find marketing, social media, video, photography and graphic design jobs at powersports companies.",
+    headline: "Marketing, media & brand jobs",
+    intro: "Marketing teams tell the stories of the brands riders love. Find marketing, social media, PR, eCommerce, graphic design, publishing and athlete management jobs.",
+  },
+  operations: {
+    headline: "Operations, warehouse & logistics jobs",
+    intro: "Operations teams build, store and move the parts and machines riders depend on. Find warehouse, inventory, purchasing, supply chain, delivery, lot porter and manufacturing jobs.",
   },
 };
 

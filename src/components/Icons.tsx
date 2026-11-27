@@ -56,3 +56,6 @@ export const ArrowRightIcon = ({ className = "h-4 w-4" }: P) => (
 export const MenuIcon = ({ className = "h-6 w-6" }: P) => (
   <svg {...base} className={className}><path d="M4 7h16M4 12h16M4 17h16" /></svg>
 );
+export const TruckIcon = ({ className = "h-5 w-5" }: P) => (
+  <svg {...base} className={className}><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg>
+);

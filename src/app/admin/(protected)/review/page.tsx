@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
-import { categoryNames } from "@/lib/sample-jobs";
+import { CategoryOptions } from "@/components/CategoryOptions";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { publishJobs, rejectJobs, restoreJobs, unpublishJobs, deleteJobs } from "./actions";
@@ -21,6 +21,7 @@ type ReviewJob = {
   slug: string;
   title: string;
   category: string;
+  job_category: string | null;
   company_name: string;
   city: string | null;
   state: string | null;
@@ -77,7 +78,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
   );
   const { data, error } = await supabase
     .from("jobs")
-    .select("id, slug, title, category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, created_at")
+    .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, created_at")
     .eq("status", current.status)
     .not("slug", "like", "skipped-%")
     .order("created_at", { ascending: false });
@@ -173,8 +174,8 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
                     <>
                       <label className="text-sm font-semibold">
                         Category
-                        <select name={`cat-${j.id}`} defaultValue={j.category} className="mt-1 block rounded-full border-2 border-navy/15 bg-white px-4 py-2">
-                          {Object.entries(categoryNames).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                        <select name={`cat-${j.id}`} defaultValue={j.job_category ?? ""} className="mt-1 block rounded-full border-2 border-navy/15 bg-white px-4 py-2">
+                          <CategoryOptions />
                         </select>
                       </label>
                       <button type="submit" formAction={publishJobs} name="id" value={j.id} className={`${btn} bg-lime text-navy hover:brightness-95`}>
