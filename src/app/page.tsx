@@ -16,7 +16,7 @@ import {
   UsersIcon,
   WrenchIcon,
 } from "@/components/Icons";
-import { sampleJobs } from "@/lib/sample-jobs";
+import { sampleJobs, sortJobs } from "@/lib/sample-jobs";
 
 const categories = [
   { name: "Mechanic / Technician", slug: "technician", Icon: WrenchIcon },
@@ -215,7 +215,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
-            {sampleJobs.map((job) => (
+            {sortJobs(sampleJobs).slice(0, 6).map((job) => (
               <JobCard key={job.slug} job={job} />
             ))}
           </div>

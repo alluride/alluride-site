@@ -1,109 +1,334 @@
 // SAMPLE DATA for the design preview only (fictional companies from the mockups).
-// In Phase 1 these come from the database instead.
+// Later in Phase 1 these come from the database instead. Apply links point to example.com.
+
+export type Category =
+  | "technician"
+  | "service-advisor"
+  | "parts-accessories"
+  | "dealership-sales"
+  | "finance"
+  | "dealer-management"
+  | "engineering-design"
+  | "marketing-brand";
+
+export const categoryNames: Record<Category, string> = {
+  technician: "Mechanic / Technician",
+  "service-advisor": "Service Advisor / Writer",
+  "parts-accessories": "Parts & Accessories",
+  "dealership-sales": "Dealership Sales",
+  finance: "Finance & F&I",
+  "dealer-management": "Dealer Management",
+  "engineering-design": "Engineering & Design",
+  "marketing-brand": "Marketing & Brand",
+};
 
 export type Job = {
   slug: string;
   title: string;
+  category: Category;
   company: string;
   companyType: string;
-  location: string;
+  companyWebsite: string;
+  /** City and state (2-letter). Empty for fully remote roles. */
+  city?: string;
+  state?: string;
+  /** Label shown for remote roles, e.g. "West Coast" */
+  remoteRegion?: string;
   workplace: "On-site" | "Hybrid" | "Remote";
   type: "Full-time" | "Part-time" | "Seasonal";
-  pay: string;
+  salary: { min: number; max: number; unit: "HOUR" | "YEAR" };
   level: string;
+  levelKey: "entry" | "mid" | "senior";
   tags: string[];
+  /** ISO dates. Google requires datePosted; validThrough tells Google when to drop the job. */
+  datePosted: string;
+  validThrough: string;
   postedAgo: string;
   featured?: boolean;
   earlyApplicant?: boolean;
   logoColor: "navy" | "violet" | "lime" | "lavender";
+  /** Where candidates apply (the employer's own careers page or email). */
+  applyUrl: string;
+  summary: string;
+  responsibilities: string[];
+  requirements: string[];
+  benefits: string[];
 };
 
 export const sampleJobs: Job[] = [
   {
-    slug: "certified-motorcycle-technician-phoenix-az",
-    title: "Certified Motorcycle Technician",
-    company: "Redline Motorsports",
-    companyType: "Dealership · Multi-brand",
-    location: "Phoenix, AZ",
+    slug: "service-manager-denver-co",
+    title: "Service Manager",
+    category: "dealer-management",
+    company: "Ridgeline Powersports",
+    companyType: "Dealership · Motorcycle dealer",
+    companyWebsite: "https://example.com",
+    city: "Denver",
+    state: "CO",
     workplace: "On-site",
     type: "Full-time",
-    pay: "$28 – $42/hr",
+    salary: { min: 85000, max: 110000, unit: "YEAR" },
+    level: "5+ years",
+    levelKey: "senior",
+    tags: ["Sign-on bonus", "Health and dental", "Demo bike program"],
+    datePosted: "2026-11-26",
+    validThrough: "2026-12-26",
+    postedAgo: "1 hour ago",
+    featured: true,
+    logoColor: "lime",
+    applyUrl: "https://example.com/careers/service-manager",
+    summary:
+      "Lead the service lane at our flagship Denver store. You'll manage advisors and technicians, keep warranty work moving and make sure every rider leaves happy.",
+    responsibilities: [
+      "Lead a team of 4 service advisors and 12 technicians",
+      "Own shop efficiency, warranty claims and customer satisfaction scores",
+      "Schedule and dispatch work to hit flat-rate and turnaround targets",
+      "Work with parts and sales to keep new-unit prep on time",
+    ],
+    requirements: [
+      "5+ years in a powersports or automotive service department, 2+ in a lead role",
+      "Experience with dealer management software (Lightspeed, CDK or similar)",
+      "Strong warranty process knowledge for at least one major OEM",
+    ],
+    benefits: ["Sign-on bonus", "Health and dental insurance", "Demo bike program", "Riding gear discount"],
+  },
+  {
+    slug: "certified-motorcycle-technician-phoenix-az",
+    title: "Certified Motorcycle Technician",
+    category: "technician",
+    company: "Redline Motorsports",
+    companyType: "Dealership · Multi-brand",
+    companyWebsite: "https://example.com",
+    city: "Phoenix",
+    state: "AZ",
+    workplace: "On-site",
+    type: "Full-time",
+    salary: { min: 28, max: 42, unit: "HOUR" },
     level: "Mid level",
+    levelKey: "mid",
     tags: ["Diagnostics", "Flat rate", "Sign-on bonus"],
+    datePosted: "2026-11-26",
+    validThrough: "2026-12-26",
     postedAgo: "2 hours ago",
     earlyApplicant: true,
     logoColor: "navy",
+    applyUrl: "https://example.com/careers/technician",
+    summary:
+      "Redline Motorsports is hiring a certified technician for our busy multi-brand service department. Work on everything from cruisers to dirt bikes in a clean, modern shop.",
+    responsibilities: [
+      "Diagnose and repair engines, electrical and fuel systems",
+      "Perform scheduled maintenance, warranty and recall work",
+      "Complete new-unit setup and pre-delivery inspections",
+    ],
+    requirements: [
+      "MMI, UTI or equivalent certification, or 3+ years of shop experience",
+      "Own basic hand tools",
+      "Valid driver's license",
+    ],
+    benefits: ["Sign-on bonus", "Paid OEM training", "401(k) with match"],
   },
   {
     slug: "service-advisor-denver-co",
     title: "Service Advisor",
+    category: "service-advisor",
     company: "Summit Cycle Works",
     companyType: "Dealership · Adventure & touring",
-    location: "Denver, CO",
+    companyWebsite: "https://example.com",
+    city: "Denver",
+    state: "CO",
     workplace: "On-site",
     type: "Full-time",
-    pay: "$52K – $68K/yr",
+    salary: { min: 52000, max: 68000, unit: "YEAR" },
     level: "1–3 years",
+    levelKey: "mid",
     tags: ["Customer-facing", "Dealer software", "Commission"],
+    datePosted: "2026-11-26",
+    validThrough: "2026-12-26",
     postedAgo: "3 hours ago",
     earlyApplicant: true,
     logoColor: "violet",
+    applyUrl: "https://example.com/careers/service-advisor",
+    summary:
+      "Be the first person riders talk to when their bike needs work. You'll write up repair orders, explain recommendations and keep customers updated from drop-off to pickup.",
+    responsibilities: [
+      "Greet customers and write accurate repair orders",
+      "Present recommended services and estimates",
+      "Keep customers updated and coordinate with technicians",
+    ],
+    requirements: [
+      "1+ year in a service, parts or retail role",
+      "Comfortable with dealer software and a busy front counter",
+      "Passion for motorcycles; adventure and touring knowledge is a plus",
+    ],
+    benefits: ["Commission on top of base pay", "Health insurance", "Employee pricing"],
   },
   {
     slug: "parts-accessories-specialist-columbus-oh",
     title: "Parts & Accessories Specialist",
+    category: "parts-accessories",
     company: "Ironbridge Motorcycles",
     companyType: "Dealership · Cruisers",
-    location: "Columbus, OH",
+    companyWebsite: "https://example.com",
+    city: "Columbus",
+    state: "OH",
     workplace: "On-site",
     type: "Full-time",
-    pay: "$19 – $26/hr",
+    salary: { min: 19, max: 26, unit: "HOUR" },
     level: "Entry level",
+    levelKey: "entry",
     tags: ["Parts counter", "Inventory", "Apparel"],
+    datePosted: "2026-11-26",
+    validThrough: "2026-12-26",
     postedAgo: "5 hours ago",
     logoColor: "lime",
+    applyUrl: "https://example.com/careers/parts",
+    summary:
+      "Help riders find the right part, gear and accessories. Great first job in the industry, and we'll train you on our parts systems.",
+    responsibilities: [
+      "Look up and sell parts at the counter and over the phone",
+      "Receive shipments and keep inventory accurate",
+      "Merchandise apparel and accessories",
+    ],
+    requirements: ["Strong customer service skills", "Basic computer skills", "Motorcycle knowledge is a plus"],
+    benefits: ["Paid training", "Employee discount", "Paid time off"],
   },
   {
     slug: "regional-sales-manager-aftermarket-remote",
     title: "Regional Sales Manager, Aftermarket",
+    category: "dealership-sales",
     company: "Switchback Moto Supply",
     companyType: "Distributor · Growth stage",
-    location: "West Coast",
+    companyWebsite: "https://example.com",
+    remoteRegion: "West Coast",
     workplace: "Remote",
     type: "Full-time",
-    pay: "$95K – $120K/yr",
+    salary: { min: 95000, max: 120000, unit: "YEAR" },
     level: "5+ years",
+    levelKey: "senior",
     tags: ["Outside sales", "Dealer accounts", "Travel 50%"],
+    datePosted: "2026-11-25",
+    validThrough: "2026-12-25",
     postedAgo: "1 day ago",
     logoColor: "lavender",
+    applyUrl: "https://example.com/careers/regional-sales",
+    summary:
+      "Grow our aftermarket parts business with dealers across the West Coast. You'll own a territory, build relationships and hit quarterly targets.",
+    responsibilities: [
+      "Manage and grow 60+ dealer accounts",
+      "Visit dealers and attend industry events (about 50% travel)",
+      "Forecast sales and report on territory performance",
+    ],
+    requirements: [
+      "5+ years of B2B or outside sales, ideally in powersports or automotive aftermarket",
+      "Based on the West Coast",
+      "Valid driver's license",
+    ],
+    benefits: ["Company car allowance", "Bonus plan", "Remote work"],
   },
   {
     slug: "product-designer-riding-gear-costa-mesa-ca",
     title: "Product Designer, Riding Gear",
+    category: "engineering-design",
     company: "Tailwind Apparel Co.",
     companyType: "Apparel · Growth stage",
-    location: "Costa Mesa, CA",
+    companyWebsite: "https://example.com",
+    city: "Costa Mesa",
+    state: "CA",
     workplace: "Hybrid",
     type: "Full-time",
-    pay: "$85K – $110K/yr",
+    salary: { min: 85000, max: 110000, unit: "YEAR" },
     level: "3–5 years",
+    levelKey: "mid",
     tags: ["Protective gear", "CAD", "Materials"],
+    datePosted: "2026-11-25",
+    validThrough: "2026-12-25",
     postedAgo: "1 day ago",
     earlyApplicant: true,
     logoColor: "navy",
+    applyUrl: "https://example.com/careers/product-designer",
+    summary:
+      "Design jackets, pants and gloves that riders trust. Take products from sketch to sample, working with factories and test riders.",
+    responsibilities: [
+      "Create sketches, tech packs and CAD files",
+      "Select materials and armor that meet safety standards",
+      "Run fit sessions and rider testing",
+    ],
+    requirements: ["3+ years in apparel or soft-goods design", "Portfolio of shipped products", "Rider preferred"],
+    benefits: ["Hybrid schedule", "Gear allowance", "Health insurance"],
   },
   {
     slug: "finance-insurance-manager-austin-tx",
     title: "Finance & Insurance Manager",
+    category: "finance",
     company: "Apex Powersports",
     companyType: "Dealership · Multi-brand",
-    location: "Austin, TX",
+    companyWebsite: "https://example.com",
+    city: "Austin",
+    state: "TX",
     workplace: "On-site",
     type: "Full-time",
-    pay: "$70K – $110K/yr",
+    salary: { min: 70000, max: 110000, unit: "YEAR" },
     level: "2–4 years",
+    levelKey: "mid",
     tags: ["Compliance", "Lender relations", "Commission"],
+    datePosted: "2026-11-24",
+    validThrough: "2026-12-24",
     postedAgo: "2 days ago",
     logoColor: "violet",
+    applyUrl: "https://example.com/careers/f-and-i",
+    summary:
+      "Help riders get on the bike of their dreams. You'll structure financing, present protection products and keep every deal compliant.",
+    responsibilities: [
+      "Secure financing through lender partners",
+      "Present service contracts and protection products",
+      "Keep deal paperwork accurate and compliant",
+    ],
+    requirements: ["2+ years of F&I experience", "Strong lender relationships", "Attention to detail"],
+    benefits: ["Commission plan", "Health insurance", "Paid time off"],
   },
 ];
+
+// ---------- helpers ----------
+
+export function getJob(slug: string) {
+  return sampleJobs.find((j) => j.slug === slug);
+}
+
+export function formatLocation(job: Job) {
+  if (job.workplace === "Remote") return `Remote${job.remoteRegion ? ` · ${job.remoteRegion}` : ""}`;
+  return `${job.city}, ${job.state} · ${job.workplace}`;
+}
+
+export function formatPay(job: Job) {
+  const { min, max, unit } = job.salary;
+  if (unit === "HOUR") return `$${min} – $${max}/hr`;
+  const k = (n: number) => `$${Math.round(n / 1000)}K`;
+  return `${k(min)} – ${k(max)}/yr`;
+}
+
+/** Featured jobs first, then newest. */
+export function sortJobs(jobs: Job[]) {
+  return [...jobs].sort(
+    (a, b) => Number(!!b.featured) - Number(!!a.featured) || b.datePosted.localeCompare(a.datePosted),
+  );
+}
+
+export type JobFilters = { q?: string; location?: string; category?: string; level?: string; type?: string };
+
+export function filterJobs(filters: JobFilters) {
+  const q = filters.q?.trim().toLowerCase();
+  const loc = filters.location?.trim().toLowerCase();
+  return sortJobs(
+    sampleJobs.filter((j) => {
+      if (q) {
+        const hay = [j.title, j.company, j.companyType, categoryNames[j.category], ...j.tags].join(" ").toLowerCase();
+        if (!q.split(/\s+/).every((word) => hay.includes(word))) return false;
+      }
+      if (loc && !formatLocation(j).toLowerCase().includes(loc)) return false;
+      if (filters.category && j.category !== filters.category) return false;
+      if (filters.level && j.levelKey !== filters.level) return false;
+      if (filters.type && j.type.toLowerCase() !== filters.type.toLowerCase()) return false;
+      return true;
+    }),
+  );
+}

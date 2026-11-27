@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Job } from "@/lib/sample-jobs";
+import { formatLocation, formatPay, type Job } from "@/lib/sample-jobs";
 import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "./Icons";
 
 const logoStyles: Record<Job["logoColor"], string> = {
@@ -12,7 +12,9 @@ const logoStyles: Record<Job["logoColor"], string> = {
 export function JobCard({ job }: { job: Job }) {
   const href = `/jobs/${job.slug}`;
   return (
-    <article className="flex flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 sm:p-6">
+    <article
+      className={`flex flex-col rounded-3xl p-5 shadow-sm sm:p-6 ${job.featured ? "bg-white ring-4 ring-lime" : "bg-white ring-1 ring-navy/5"}`}
+    >
       <div className="flex items-start gap-4">
         <div
           aria-hidden="true"
@@ -22,6 +24,9 @@ export function JobCard({ job }: { job: Job }) {
         </div>
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+            {job.featured && (
+              <span className="rounded-full bg-navy px-2 py-0.5 font-semibold text-lime">★ Featured</span>
+            )}
             <span>{job.postedAgo}</span>
             {job.earlyApplicant && (
               <span className="rounded-full bg-lime px-2 py-0.5 font-semibold text-navy">Early applicant</span>
@@ -42,7 +47,7 @@ export function JobCard({ job }: { job: Job }) {
         <li className="flex items-center gap-1.5">
           <PinIcon className="h-4 w-4 text-violet-ink" />
           <span className="sr-only">Location: </span>
-          {job.location} · {job.workplace}
+          {formatLocation(job)}
         </li>
         <li className="flex items-center gap-1.5">
           <BriefcaseIcon className="h-4 w-4 text-violet-ink" />
@@ -52,7 +57,7 @@ export function JobCard({ job }: { job: Job }) {
         <li className="flex items-center gap-1.5">
           <DollarIcon className="h-4 w-4 text-violet-ink" />
           <span className="sr-only">Pay: </span>
-          {job.pay}
+          {formatPay(job)}
         </li>
         <li className="flex items-center gap-1.5">
           <LevelIcon className="h-4 w-4 text-violet-ink" />

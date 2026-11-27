@@ -1,0 +1,196 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { JobCard } from "@/components/JobCard";
+import { BriefcaseIcon, DollarIcon, LevelIcon, PinIcon } from "@/components/Icons";
+import { jobPostingJsonLd, toJsonLdScript } from "@/lib/job-schema";
+import { categoryNames, formatLocation, formatPay, getJob, sampleJobs, type Job } from "@/lib/sample-jobs";
+import { SITE_URL } from "@/lib/site";
+
+// Pre-build a page for every job (fast pages, easy for Google to crawl).
+export function generateStaticParams() {
+  return sampleJobs.map((job) => ({ slug: job.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const job = getJob(slug);
+  if (!job) return {};
+  const where = job.workplace === "Remote" ? "Remote" : `${job.city}, ${job.state}`;
+  const title = `${job.title} at ${job.company}, ${where}`;
+  const description = `${job.company} is hiring a ${job.title} in ${where}. ${formatPay(job)}, ${job.type.toLowerCase()}. ${job.summary}`.slice(0, 160);
+  return {
+    title,
+    description,
+    alternates: { canonical: `/jobs/${job.slug}` },
+    openGraph: { title, description, url: `/jobs/${job.slug}`, type: "website" },
+  };
+}
+
+const logoStyles: Record<Job["logoColor"], string> = {
+  navy: "bg-navy text-lime",
+  violet: "bg-violet text-navy",
+  lime: "bg-lime text-navy",
+  lavender: "bg-lavender text-navy",
+};
+
+function Section({ title, items }: { title: string; items: string[] }) {
+  return (
+    <section className="mt-8">
+      <h2 className="font-heading text-xl font-bold">{title}</h2>
+      <ul className="mt-3 list-disc space-y-2 pl-5 marker:text-violet-ink">
+        {items.map((i) => (
+          <li key={i}>{i}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function ApplyButton({ job, id }: { job: Job; id?: string }) {
+  return (
+    <a
+      id={id}
+      href={job.applyUrl}
+      target="_blank"
+      rel="noopener nofollow"
+      className="inline-flex items-center justify-center rounded-full bg-lime px-7 py-3.5 font-bold text-navy shadow-sm hover:brightness-95"
+    >
+      Apply on {job.company} site
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
+  );
+}
+
+export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
+  const { slug } = await params;
+  const job = getJob(slug);
+  if (!job) notFound();
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: "Jobs", item: `${SITE_URL}/jobs` },
+      { "@type": "ListItem", position: 3, name: job.title, item: `${SITE_URL}/jobs/${job.slug}` },
+    ],
+  };
+
+  const similar = sampleJobs.filter((j) => j.slug !== job.slug).slice(0, 2);
+  const postedLabel = new Date(`${job.datePosted}T12:00:00`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(jobPostingJsonLd(job))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(breadcrumbJsonLd)} />
+
+      <div className="bg-lavender">
+        <div className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="text-sm text-muted">
+            <ol className="flex flex-wrap items-center gap-1.5">
+              <li><Link href="/" className="hover:underline">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li><Link href="/jobs" className="hover:underline">Jobs</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="font-medium text-navy">{job.title}</li>
+            </ol>
+          </nav>
+
+          <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-start">
+            <div
+              aria-hidden="true"
+              className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl font-heading text-2xl font-extrabold ${logoStyles[job.logoColor]}`}
+            >
+              {job.company.charAt(0)}
+            </div>
+            <div className="flex-1">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-muted">
+                {job.featured && (
+                  <span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-lime">★ Featured</span>
+                )}
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-navy">
+                  {categoryNames[job.category]}
+                </span>
+                <span>Posted {postedLabel}</span>
+              </p>
+              <h1 className="mt-2 font-heading text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+                {job.title}
+              </h1>
+              <p className="mt-1 text-lg text-muted">
+                {job.company} · {job.companyType}
+              </p>
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+                <li className="flex items-center gap-1.5"><PinIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Location: </span>{formatLocation(job)}</li>
+                <li className="flex items-center gap-1.5"><BriefcaseIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Job type: </span>{job.type}</li>
+                <li className="flex items-center gap-1.5"><DollarIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Pay: </span>{formatPay(job)}</li>
+                <li className="flex items-center gap-1.5"><LevelIcon className="h-4 w-4 text-violet-ink" /><span className="sr-only">Experience: </span>{job.level}</li>
+              </ul>
+            </div>
+            <div className="sm:pt-8">
+              <ApplyButton job={job} id="apply" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_320px] lg:px-8">
+        <article className="text-[17px] leading-relaxed">
+          <h2 className="font-heading text-xl font-bold">About the role</h2>
+          <p className="mt-3">{job.summary}</p>
+          <Section title="What you'll do" items={job.responsibilities} />
+          <Section title="What you bring" items={job.requirements} />
+          <Section title="Benefits" items={job.benefits} />
+          <div className="mt-10 rounded-3xl bg-lavender p-6">
+            <p className="font-heading text-lg font-bold">Ready to ride?</p>
+            <p className="mt-1 text-muted">You&apos;ll finish your application on the employer&apos;s website.</p>
+            <div className="mt-4">
+              <ApplyButton job={job} />
+            </div>
+          </div>
+        </article>
+
+        <aside className="space-y-6">
+          <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+            <h2 className="font-heading text-lg font-bold">Job summary</h2>
+            <dl className="mt-4 space-y-3 text-sm">
+              {[
+                ["Pay", formatPay(job)],
+                ["Location", formatLocation(job)],
+                ["Job type", job.type],
+                ["Experience", job.level],
+                ["Category", categoryNames[job.category]],
+                ["Posted", postedLabel],
+              ].map(([k, v]) => (
+                <div key={k} className="flex justify-between gap-4 border-b border-navy/10 pb-3 last:border-0 last:pb-0">
+                  <dt className="text-muted">{k}</dt>
+                  <dd className="text-right font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <ul className="flex flex-wrap gap-2" aria-label="Skills">
+            {job.tags.map((t) => (
+              <li key={t} className="rounded-full bg-lavender px-3 py-1 text-sm font-medium">{t}</li>
+            ))}
+          </ul>
+        </aside>
+      </div>
+
+      <section aria-labelledby="similar-heading" className="bg-lavender py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 id="similar-heading" className="font-heading text-3xl font-extrabold tracking-tight">More jobs you might like</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            {similar.map((j) => (
+              <JobCard key={j.slug} job={j} />
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
