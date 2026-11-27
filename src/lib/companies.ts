@@ -9,6 +9,7 @@ export const COMPANY_CATEGORIES = {
   gear: { label: "Riding gear & apparel", single: "Riding gear & apparel" },
   distributor: { label: "Distributors & retailers", single: "Distributor & retailer" },
   racing: { label: "Racing & tracks", single: "Racing & tracks" },
+  nonprofit: { label: "Nonprofits & clubs", single: "Nonprofit" },
   other: { label: "Other", single: "Powersports company" },
 } as const;
 export type CompanyCategory = keyof typeof COMPANY_CATEGORIES;
@@ -30,6 +31,8 @@ export type Company = {
   size: "small" | "medium" | "large" | null;
   founded: number | null;
   careersUrl: string | null;
+  /** e.g. "501(c)(3)", only once Eric has verified it with the IRS. */
+  verifiedNonprofit: string | null;
   links: { label: string; href: string }[];
 };
 
@@ -49,7 +52,7 @@ export async function getCompanies(): Promise<Company[]> {
 
   const supabase = createAdminClient();
   const [{ data: sources, error }, { data: live }] = await Promise.all([
-    supabase.from("employer_sources").select("id, slug, company_name, category, company_type, description, location, website, logo_url, logo_color, careers_url, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url"),
+    supabase.from("employer_sources").select("id, slug, company_name, category, company_type, description, location, website, logo_url, logo_color, careers_url, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, nonprofit_type, nonprofit_verified"),
     supabase
       .from("jobs")
       .select("source_id")
@@ -81,6 +84,7 @@ export async function getCompanies(): Promise<Company[]> {
       size: (s.company_size && s.company_size in COMPANY_SIZES ? s.company_size : null) as Company["size"],
       founded: s.founded_year,
       careersUrl: s.careers_url,
+      verifiedNonprofit: s.nonprofit_verified ? (s.nonprofit_type ?? "501(c)") : null,
       links: [
         ["LinkedIn", s.linkedin_url],
         ["Instagram", s.instagram_url],

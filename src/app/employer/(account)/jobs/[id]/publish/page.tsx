@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getEmployerContext, hasUnlimited } from "@/lib/employer";
+import { canPostVolunteer, getEmployerContext, hasUnlimited } from "@/lib/employer";
 import { PLANS, type PlanKey } from "@/lib/plans";
 import { stripeReady } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -15,10 +15,39 @@ export default async function PublishPage({ params, searchParams }: PageProps<"/
   if (!ctx) redirect("/employer/sign-in");
   const { id } = await params;
   const sp = await searchParams;
-  const { data: job } = await createAdminClient().from("jobs").select("id, title, status").eq("id", id).eq("employer_id", ctx.employer.id).maybeSingle();
+  const { data: job } = await createAdminClient().from("jobs").select("id, title, status, employment_type").eq("id", id).eq("employer_id", ctx.employer.id).maybeSingle();
   if (!job) notFound();
   if (job.status === "active") redirect(`/employer/jobs/${id}`);
   const unlimited = hasUnlimited(ctx);
+
+  if (job.employment_type === "Volunteer") {
+    const ok = canPostVolunteer(ctx);
+    return (
+      <>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Post a volunteer role · Step 2 of 2</p>
+        <h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Publish your volunteer role</h1>
+        <p className="mt-2 text-muted">
+          &quot;{job.title}&quot; is saved. <Link href={`/employer/jobs/${id}/edit`} className="font-semibold underline">Edit it</Link> first if you need to.
+        </p>
+        {ok ? (
+          <form action={startPublish} className="mt-8 max-w-xl rounded-3xl bg-navy p-7 text-white">
+            <input type="hidden" name="job_id" value={id} />
+            <input type="hidden" name="plan" value="volunteer" />
+            <h2 className="font-heading text-2xl font-bold">{PLANS.volunteer.name}</h2>
+            <p className="mt-1 text-white/85">{PLANS.volunteer.blurb}</p>
+            <p className="mt-4 font-heading text-4xl font-extrabold text-lime">Free</p>
+            <ul className="mt-4 space-y-2 text-sm">{PLANS.volunteer.includes.map((i) => <li key={i}>✓ {i}</li>)}</ul>
+            <button type="submit" className="mt-6 rounded-full bg-lime px-6 py-3 font-bold text-navy">Publish for free</button>
+          </form>
+        ) : (
+          <p className="mt-8 max-w-xl rounded-3xl bg-lavender p-6">
+            Free volunteer posts are for verified 501(c) nonprofits. <Link href="/contact" className="font-semibold underline">Contact us</Link> with
+            your organization&apos;s EIN and we&apos;ll verify it, or <Link href={`/employer/jobs/${id}/edit`} className="font-semibold underline">change the job type</Link>.
+          </p>
+        )}
+      </>
+    );
+  }
 
   return (
     <>

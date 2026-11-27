@@ -1,6 +1,6 @@
 // Alluride's employer plans (from the pricing mockup). Change prices here; Stripe uses these numbers.
 
-export type PlanKey = "single" | "featured" | "extended" | "unlimited";
+export type PlanKey = "single" | "featured" | "extended" | "unlimited" | "volunteer";
 
 export const PLANS: Record<PlanKey, {
   name: string;
@@ -46,6 +46,17 @@ export const PLANS: Record<PlanKey, {
     blurb: "For teams that hire all year round.",
     includes: ["Unlimited listings, 30 days each", "Applications for every listing in your dashboard", "A views and applications report for each listing", "Plan covers one location"],
   },
+  volunteer: {
+    name: "Volunteer Post",
+    price: 0,
+    per: "for verified nonprofits",
+    days: 60,
+    blurb: "Free for verified motorcycle nonprofits.",
+    includes: ["One volunteer listing for 60 days", "Volunteer sign-ups delivered to your Alluride dashboard", "Listed in Google's job search as a volunteer role"],
+  },
 };
+
+/** Free volunteer posts: only verified nonprofits, only Volunteer job types. */
+export const VOLUNTEER_DAYS = 60;
 
 export const ONE_TIME_PLANS: PlanKey[] = ["single", "featured", "extended"];

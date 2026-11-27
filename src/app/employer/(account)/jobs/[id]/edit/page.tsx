@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getEmployerContext } from "@/lib/employer";
+import { canPostVolunteer, getEmployerContext } from "@/lib/employer";
 import { createAdminClient } from "@/lib/supabase/server";
 import { JobForm } from "../../JobForm";
 
@@ -20,6 +20,7 @@ export default async function EditJobPage({ params }: PageProps<"/employer/jobs/
       <div className="mt-8">
         <JobForm
           submitLabel="Save changes"
+          canVolunteer={canPostVolunteer(ctx)}
           initial={{
             id: j.id,
             title: j.title,

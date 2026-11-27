@@ -6,7 +6,7 @@ import { addSource, runCheck, saveCompanyDetails, saveGeneralApplication, upload
 
 const TYPES: [string, string][] = [
   ["dealership", "Dealership"], ["oem", "OEM brand"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
-  ["distributor", "Distributor & retailer"], ["racing", "Racing & tracks"], ["other", "Other"],
+  ["distributor", "Distributor & retailer"], ["racing", "Racing & tracks"], ["nonprofit", "Nonprofit & club"], ["other", "Other"],
 ];
 
 const input = "mt-1 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-2.5 outline-none focus:border-violet-ink";
@@ -91,6 +91,7 @@ export function LogoUploadForm({ id }: { id: string }) {
 export type CompanyDetails = {
   category: string; location: string | null; description: string | null;
   what_they_do: string | null; known_for: string | null; company_size: string | null; founded_year: number | null;
+  ein: string | null; nonprofit_type: string | null; nonprofit_verified: boolean;
   linkedin_url: string | null; instagram_url: string | null; facebook_url: string | null; youtube_url: string | null;
 };
 
@@ -135,6 +136,28 @@ export function CompanyDetailsForm({ id, d }: { id: string; d: CompanyDetails })
       {text("instagram_url", "Instagram link", "https://www.instagram.com/…", 300)}
       {text("facebook_url", "Facebook link", "https://www.facebook.com/…", 300)}
       {text("youtube_url", "YouTube link", "https://www.youtube.com/@…", 300)}
+      <fieldset className="rounded-2xl bg-lavender p-4 md:col-span-2">
+        <legend className="px-1 text-sm font-semibold">Nonprofit (only for 501(c) organizations)</legend>
+        <div className="grid gap-3 md:grid-cols-3">
+          {text("ein", "EIN (tax ID)", "12-3456789", 10)}
+          <label className="text-sm font-semibold">
+            Type
+            <select name="nonprofit_type" defaultValue={d.nonprofit_type ?? ""} className={input}>
+              <option value="">Not a nonprofit</option>
+              {["501(c)(3)", "501(c)(4)", "501(c)(6)", "501(c)(7)", "501(c)(19)"].map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </label>
+          <label className="flex items-end gap-2 pb-3 text-sm font-semibold">
+            <input type="checkbox" name="nonprofit_verified" defaultChecked={d.nonprofit_verified} className="h-5 w-5 accent-navy" />
+            Verified (free volunteer posts)
+          </label>
+        </div>
+        <p className="mt-2 text-xs text-muted">
+          Check the EIN at{" "}
+          <a href="https://apps.irs.gov/app/eos/" target="_blank" rel="noopener" className="underline">IRS Tax Exempt Organization Search</a>{" "}
+          before ticking Verified.
+        </p>
+      </fieldset>
       <div className="flex items-center gap-3 md:col-span-2">
         <button type="submit" disabled={pending} className="rounded-full bg-navy px-5 py-2 text-sm font-bold text-lime disabled:opacity-60">
           {pending ? "Saving…" : "Save details"}

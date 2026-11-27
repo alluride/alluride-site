@@ -5,6 +5,7 @@ const employmentTypeMap: Record<Job["type"], string> = {
   "Full-time": "FULL_TIME",
   "Part-time": "PART_TIME",
   Seasonal: "TEMPORARY",
+  Volunteer: "VOLUNTEER",
 };
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

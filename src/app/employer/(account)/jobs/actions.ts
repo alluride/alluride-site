@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
-import { getEmployerContext, hasUnlimited, ownsJob } from "@/lib/employer";
+import { getEmployerContext, hasUnlimited, ownsJob, canPostVolunteer } from "@/lib/employer";
 import { getJobCategory } from "@/lib/job-categories";
 import { STATUSES } from "@/lib/sample-applications";
 import { checkoutForJob, checkoutForUnlimited, publishJob } from "@/lib/stripe";
@@ -52,7 +52,15 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
   const cat = getJobCategory(v.job_category);
   if (v.title.length < 3) return fail("Enter a job title.");
   if (!cat) return fail("Choose a job category.");
-  if (!["Full-time", "Part-time", "Seasonal"].includes(v.employment_type)) return fail("Choose the job type.");
+  if (!["Full-time", "Part-time", "Seasonal", "Volunteer"].includes(v.employment_type)) return fail("Choose the job type.");
+  if (v.employment_type === "Volunteer" && !canPostVolunteer(ctx)) {
+    return fail("Volunteer roles are for verified nonprofits. Contact us if your organization is a 501(c) nonprofit.");
+  }
+  if (id && v.employment_type !== "Volunteer") {
+    // A free volunteer post can't be turned into a paid job
+    const { data: was } = await createAdminClient().from("jobs").select("plan").eq("id", id).maybeSingle();
+    if (was?.plan === "volunteer") return fail("This was a free volunteer post, so it has to stay a volunteer role. Post a new job for a paid position.");
+  }
   if (!["On-site", "Hybrid", "Remote"].includes(v.workplace)) return fail("Choose on-site, hybrid or remote.");
   if (v.workplace !== "Remote" && (v.city.length < 2 || !/^[A-Z]{2}$/.test(v.state))) return fail("Enter the city and 2-letter state (e.g. CO).");
   const min = v.salary_min ? Number(v.salary_min.replace(/[$,]/g, "")) : null;
@@ -131,6 +139,13 @@ export async function startPublish(fd: FormData) {
       redirect(`/employer/jobs/${jobId}?published=1`);
     }
     redirect(await checkoutForUnlimited(ctx, await origin(), jobId));
+  }
+  if (plan === "volunteer") {
+    const { data: job } = await createAdminClient().from("jobs").select("employment_type, status").eq("id", jobId).maybeSingle();
+    if (!canPostVolunteer(ctx) || job?.employment_type !== "Volunteer" || job.status !== "draft") redirect(`/employer/jobs/${jobId}/publish`);
+    await publishJob(jobId, "volunteer");
+    updateTag("jobs");
+    redirect(`/employer/jobs/${jobId}?published=1`);
   }
   if (!["single", "featured", "extended"].includes(plan)) redirect(`/employer/jobs/${jobId}/publish`);
   redirect(await checkoutForJob(ctx, jobId, plan as "single" | "featured" | "extended", await origin()));

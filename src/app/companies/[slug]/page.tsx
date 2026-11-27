@@ -79,6 +79,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
     ...(company.description ? { description: company.description } : {}),
     ...(company.founded ? { foundingDate: String(company.founded) } : {}),
     ...(company.location ? { address: { "@type": "PostalAddress", addressLocality: company.location } } : {}),
+    ...(company.verifiedNonprofit ? { nonprofitStatus: `Nonprofit${company.verifiedNonprofit.replace(/[()]/g, "")}` } : {}),
     ...(company.links.length ? { sameAs: company.links.map((l) => l.href) } : {}),
   };
 
@@ -104,6 +105,9 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
                 <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
                   {company.name} <span className="font-bold text-muted">jobs</span>
                 </h1>
+                {company.verifiedNonprofit && (
+                  <p className="mt-2 w-fit rounded-full bg-lavender px-3 py-1 text-sm font-bold">✓ Verified nonprofit · {company.verifiedNonprofit}</p>
+                )}
                 <p className="mt-1 text-lg text-muted">
                   <Link href={`/companies?show=all&type=${company.category}`} className="hover:underline">{kind.single}</Link>
                   {subline.map((t) => <span key={t as string}> · {t}</span>)}

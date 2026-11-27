@@ -33,6 +33,9 @@ type SourceRow = {
   instagram_url: string | null;
   facebook_url: string | null;
   youtube_url: string | null;
+  ein: string | null;
+  nonprofit_type: string | null;
+  nonprofit_verified: boolean;
   general_apply_url: string | null;
   general_departments: string[];
   general_suggested: boolean;
@@ -45,7 +48,7 @@ export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, general_apply_url, general_departments, general_suggested, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, ein, nonprofit_type, nonprofit_verified, general_apply_url, general_departments, general_suggested, last_checked_at, last_status, last_job_count")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as unknown as SourceRow[];

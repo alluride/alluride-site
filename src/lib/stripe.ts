@@ -27,7 +27,7 @@ export async function ensureCustomer(ctx: EmployerContext) {
 }
 
 /** Stripe Checkout for one job listing (Single, Featured or 120-day). */
-export async function checkoutForJob(ctx: EmployerContext, jobId: string, plan: Exclude<PlanKey, "unlimited">, origin: string) {
+export async function checkoutForJob(ctx: EmployerContext, jobId: string, plan: "single" | "featured" | "extended", origin: string) {
   const p = PLANS[plan];
   const session = await stripe().checkout.sessions.create({
     mode: "payment",

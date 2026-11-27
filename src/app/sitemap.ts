@@ -6,7 +6,7 @@ import { JOB_CATEGORIES } from "@/lib/job-categories";
 import { SITE_URL } from "@/lib/site";
 import { ARTICLES } from "@/lib/resources";
 
-const STATIC_PAGES = ["/about", "/contact", "/help", "/resources", "/privacy", "/terms", "/employer-terms", "/accessibility", "/remove-my-info"];
+const STATIC_PAGES = ["/volunteer", "/about", "/contact", "/help", "/resources", "/privacy", "/terms", "/employer-terms", "/accessibility", "/remove-my-info"];
 
 // Every live page Google should know about. Pages with no open jobs are left out (thin content).
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

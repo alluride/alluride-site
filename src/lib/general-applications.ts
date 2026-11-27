@@ -13,6 +13,7 @@ export const DEPARTMENTS = [
   "Warehouse & Shipping",
   "Marketing",
   "Management",
+  "Volunteer",
 ] as const;
 
 /** A general application stays live this long, then Eric renews it in admin Sources. */

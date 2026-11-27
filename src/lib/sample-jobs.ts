@@ -29,7 +29,8 @@ export type Job = {
   /** Label shown for remote roles, e.g. "West Coast" */
   remoteRegion?: string;
   workplace: "On-site" | "Hybrid" | "Remote";
-  type: "Full-time" | "Part-time" | "Seasonal";
+  /** "Volunteer" = unpaid role at a verified nonprofit (free to post). */
+  type: "Full-time" | "Part-time" | "Seasonal" | "Volunteer";
   /** Missing when the employer didn't list pay (common for imported jobs). */
   salary?: { min: number; max: number; unit: "HOUR" | "YEAR" };
   level: string;
@@ -293,6 +294,7 @@ export function formatLocation(job: Job) {
 }
 
 export function formatPay(job: Job) {
+  if (job.type === "Volunteer" && !job.salary) return "Volunteer (unpaid)";
   if (!job.salary) return "Pay not listed";
   const { min, max, unit } = job.salary;
   const range = (a: string, b: string) => (min === max ? a : `${a} – ${b}`);

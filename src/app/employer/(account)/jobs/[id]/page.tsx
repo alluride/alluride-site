@@ -7,7 +7,7 @@ import { closeJob } from "../actions";
 
 export const metadata = { title: "Job" };
 
-const PLAN_NAMES: Record<string, string> = { single: "Single Post", featured: "Featured Post", extended: "120-Day Post", unlimited: "Unlimited" };
+const PLAN_NAMES: Record<string, string> = { single: "Single Post", featured: "Featured Post", extended: "120-Day Post", unlimited: "Unlimited", volunteer: "Volunteer Post (free)" };
 
 export default async function EmployerJobPage({ params, searchParams }: PageProps<"/employer/jobs/[id]">) {
   const ctx = await getEmployerContext();

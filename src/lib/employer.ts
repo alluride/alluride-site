@@ -26,6 +26,7 @@ export type EmployerContext = {
     logo_url: string | null;
     logo_color: string;
     employer_verified: boolean;
+    nonprofit_verified: boolean;
   } | null;
 };
 
@@ -55,7 +56,7 @@ export async function getEmployerContext(): Promise<EmployerContext | null> {
   const { data: company } = employer.company_id
     ? await db
         .from("employer_sources")
-        .select("id, slug, company_name, company_type, category, website, location, description, logo_url, logo_color, employer_verified")
+        .select("id, slug, company_name, company_type, category, website, location, description, logo_url, logo_color, employer_verified, nonprofit_verified")
         .eq("id", employer.company_id)
         .maybeSingle()
     : { data: null };
@@ -74,3 +75,6 @@ export async function ownsJob(ctx: EmployerContext, jobId: string) {
 
 /** Current time (server pages render once per request, so this is safe to call while rendering). */
 export const nowMs = () => Date.now();
+
+/** Verified 501(c) nonprofits can post Volunteer roles for free. */
+export const canPostVolunteer = (ctx: EmployerContext | null) => !!ctx?.company?.nonprofit_verified;

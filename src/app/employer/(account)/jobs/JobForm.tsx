@@ -13,7 +13,7 @@ export type JobFormValues = Partial<Record<
   string
 >>;
 
-export function JobForm({ initial = {}, submitLabel }: { initial?: JobFormValues; submitLabel: string }) {
+export function JobForm({ initial = {}, submitLabel, canVolunteer = false }: { initial?: JobFormValues; submitLabel: string; canVolunteer?: boolean }) {
   const [state, action, pending] = useActionState<JobFormState, FormData>(saveJob, { status: "idle" });
   const v: JobFormValues = { ...initial, ...(state.values ?? {}) };
   const [workplace, setWorkplace] = useState(v.workplace ?? "On-site");
@@ -38,6 +38,7 @@ export function JobForm({ initial = {}, submitLabel }: { initial?: JobFormValues
             Job type
             <select name="employment_type" defaultValue={v.employment_type ?? "Full-time"} className={input}>
               <option>Full-time</option><option>Part-time</option><option>Seasonal</option>
+              {(canVolunteer || v.employment_type === "Volunteer") && <option value="Volunteer">Volunteer (unpaid, free to post)</option>}
             </select>
           </label>
         </div>

@@ -29,6 +29,7 @@ const types = [
   ["full-time", "Full-time"],
   ["part-time", "Part-time"],
   ["seasonal", "Seasonal"],
+  ["volunteer", "Volunteer"],
 ] as const;
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";

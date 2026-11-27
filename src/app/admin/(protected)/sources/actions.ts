@@ -113,7 +113,8 @@ export async function toggleActive(fd: FormData) {
   revalidatePath("/admin/sources");
 }
 
-const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "other"];
+const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "nonprofit", "other"];
+const NONPROFIT_TYPES = ["501(c)(3)", "501(c)(4)", "501(c)(6)", "501(c)(7)", "501(c)(19)"];
 
 /** What the public Companies directory shows for this employer. */
 export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -143,6 +144,10 @@ export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promis
       instagram_url: link("instagram_url"),
       facebook_url: link("facebook_url"),
       youtube_url: link("youtube_url"),
+      ein: /^\d{2}-?\d{7}$/.test(str("ein") ?? "") ? str("ein")!.replace(/^(\d{2})-?/, "$1-") : null,
+      nonprofit_type: NONPROFIT_TYPES.includes(str("nonprofit_type") ?? "") ? str("nonprofit_type") : null,
+      // Verified only with a valid EIN and type (checked by Eric in the IRS Tax Exempt Organization Search)
+      nonprofit_verified: fd.get("nonprofit_verified") === "on" && /^\d{2}-?\d{7}$/.test(str("ein") ?? "") && NONPROFIT_TYPES.includes(str("nonprofit_type") ?? ""),
     })
     .eq("id", String(fd.get("id")));
   if (error) return { status: "error", message: "Couldn't save. Try again." };
