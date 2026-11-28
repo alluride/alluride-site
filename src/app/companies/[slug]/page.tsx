@@ -109,7 +109,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
                   <p className="mt-2 w-fit rounded-full bg-lavender px-3 py-1 text-sm font-bold">✓ Verified nonprofit · {company.verifiedNonprofit}</p>
                 )}
                 <p className="mt-1 text-lg text-muted">
-                  <Link href={`/companies?show=all&type=${company.category}`} className="hover:underline">{kind.single}</Link>
+                  <Link href={`/companies?type=${company.category}`} className="hover:underline">{kind.single}</Link>
                   {subline.map((t) => <span key={t as string}> · {t}</span>)}
                 </p>
               </div>

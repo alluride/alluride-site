@@ -16,7 +16,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 function filterHref(show: string, type: string, q: string) {
   const p = new URLSearchParams();
-  if (show !== "hiring") p.set("show", show);
+  if (show !== "all") p.set("show", show);
   if (type) p.set("type", type);
   if (q) p.set("q", q);
   const s = p.toString();
@@ -29,9 +29,8 @@ const pill = (active: boolean) =>
 async function Directory({ searchParams }: { searchParams: PageProps<"/companies">["searchParams"] }) {
   const sp = await searchParams;
   const all = await getCompanies();
-  // Until companies have published jobs, "Hiring now" would be empty, so show everyone
-  const anyHiring = all.some((c) => c.openRoles > 0);
-  const show = one(sp.show) === "all" || !anyHiring ? "all" : "hiring";
+  // Every company is listed by default (hiring ones first); "Hiring now" narrows to companies with open jobs
+  const show = one(sp.show) === "hiring" ? "hiring" : "all";
   const type = one(sp.type) in COMPANY_CATEGORIES ? (one(sp.type) as CompanyCategory) : "";
   const q = one(sp.q).trim();
 
@@ -47,7 +46,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/companies
   return (
     <>
       <form action="/companies" method="get" role="search" aria-label="Search companies" className="flex max-w-xl gap-2 rounded-full bg-white p-1.5 shadow-sm ring-1 ring-navy/5">
-        {show === "all" && <input type="hidden" name="show" value="all" />}
+        {show === "hiring" && <input type="hidden" name="show" value="hiring" />}
         {type && <input type="hidden" name="type" value={type} />}
         <label className="flex flex-1 items-center gap-2 px-3">
           <SearchIcon className="h-4 w-4 shrink-0 text-violet-ink" />
@@ -58,8 +57,8 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/companies
       </form>
 
       <nav aria-label="Show companies" className="mt-5 flex flex-wrap gap-2">
-        <Link href={filterHref("hiring", type, q)} aria-current={show === "hiring" ? "page" : undefined} className={pill(show === "hiring")}>Hiring now</Link>
         <Link href={filterHref("all", type, q)} aria-current={show === "all" ? "page" : undefined} className={pill(show === "all")}>All companies</Link>
+        <Link href={filterHref("hiring", type, q)} aria-current={show === "hiring" ? "page" : undefined} className={pill(show === "hiring")}>Hiring now</Link>
       </nav>
       <nav aria-label="Company type" className="mt-3 flex flex-wrap gap-2">
         <Link href={filterHref(show, "", q)} aria-current={!type ? "page" : undefined} className={pill(!type)}>All types</Link>
@@ -81,7 +80,7 @@ async function Directory({ searchParams }: { searchParams: PageProps<"/companies
         <div className="mt-4 rounded-3xl bg-white p-10 text-center">
           <p className="font-heading text-xl font-bold">No companies match</p>
           <p className="mt-2 text-muted">
-            Try another type, or <Link href="/companies?show=all" className="font-semibold underline">see all companies</Link>.
+            Try another type, or <Link href="/companies" className="font-semibold underline">see all companies</Link>.
           </p>
         </div>
       )}
@@ -95,11 +94,11 @@ export default function CompaniesPage({ searchParams }: PageProps<"/companies">)
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Companies</p>
         <h1 className="mt-2 font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Powersports companies hiring now
+          Powersports &amp; motorcycle companies
         </h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">
           Dealerships, motorcycle and powersports brands, parts makers, riding gear companies, distributors and race
-          tracks. See who&apos;s hiring and browse their open jobs.
+          tracks. Companies hiring now are listed first.
         </p>
         <div className="mt-8">
           <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading companies…</p>}>

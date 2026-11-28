@@ -141,8 +141,8 @@ export const ARTICLES: Article[] = [
           <li><strong>Want to stay close to home?</strong> Dealerships are everywhere; factory jobs cluster in a few places.</li>
         </ol>
         <p>
-          Explore both on Alluride: browse <Link href="/companies?show=all&amp;type=dealership">dealerships</Link> and{" "}
-          <Link href="/companies?show=all&amp;type=oem">OEM brands</Link>, or see{" "}
+          Explore both on Alluride: browse <Link href="/companies?type=dealership">dealerships</Link> and{" "}
+          <Link href="/companies?type=oem">OEM brands</Link>, or see{" "}
           <Link href="/jobs">all open jobs</Link>.
         </p>
       </>
