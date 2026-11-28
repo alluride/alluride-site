@@ -15,7 +15,7 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: app } = await createAdminClient()
     .from("applications")
-    .select("id, job_id, name, email, phone, location, note, resume_filename, status, private_notes, created_at, job:jobs(title)")
+    .select("id, job_id, name, email, phone, location, note, resume_filename, status, private_notes, created_at, department, referred_by, profile_url, job:jobs(title)")
     .eq("id", id)
     .maybeSingle();
   // Only the employer who owns the job may see the application
@@ -34,6 +34,23 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
             <div><dt className="text-sm text-muted">Email</dt><dd className="break-all font-semibold"><a href={`mailto:${app.email}`} className="underline">{app.email}</a></dd></div>
             <div><dt className="text-sm text-muted">Phone</dt><dd className="font-semibold"><a href={`tel:${app.phone.replace(/[^\d+]/g, "")}`} className="underline">{app.phone}</a></dd></div>
             <div><dt className="text-sm text-muted">Location</dt><dd className="font-semibold">{app.location}</dd></div>
+            {app.department && (
+              <div><dt className="text-sm text-muted">Department</dt><dd className="font-semibold">{app.department}</dd></div>
+            )}
+            {app.profile_url && /^https?:\/\//.test(app.profile_url) && (
+              <div className="sm:col-span-2">
+                <dt className="text-sm text-muted">Link</dt>
+                <dd className="break-all font-semibold">
+                  <a href={app.profile_url} target="_blank" rel="noopener nofollow ugc" className="underline">{app.profile_url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+                </dd>
+              </div>
+            )}
+            {app.referred_by && (
+              <div>
+                <dt className="text-sm text-muted">Referred by</dt>
+                <dd className="font-semibold">{app.referred_by}</dd>
+              </div>
+            )}
           </dl>
           {app.note && (
             <section className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">

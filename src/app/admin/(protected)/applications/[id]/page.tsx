@@ -66,6 +66,20 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
               <dt className="text-sm text-muted">Location</dt>
               <dd className="font-semibold">{app.location}</dd>
             </div>
+            {app.profile_url && /^https?:\/\//.test(app.profile_url) && (
+              <div className="sm:col-span-2">
+                <dt className="text-sm text-muted">Link</dt>
+                <dd className="break-all font-semibold">
+                  <a href={app.profile_url} target="_blank" rel="noopener nofollow ugc" className="underline">{app.profile_url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+                </dd>
+              </div>
+            )}
+            {app.referred_by && (
+              <div>
+                <dt className="text-sm text-muted">Referred by</dt>
+                <dd className="font-semibold">{app.referred_by}</dd>
+              </div>
+            )}
           </dl>
 
           {app.note && (

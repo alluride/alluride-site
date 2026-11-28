@@ -22,7 +22,7 @@ function Field({
 }
 
 export function ApplyForm({
-  jobSlug, jobTitle, company, imported = false, externalApplyUrl, departments,
+  jobSlug, jobTitle, company, imported = false, departments,
 }: {
   jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string;
   /** Set for a general application: the departments the applicant can choose from. */
@@ -70,27 +70,6 @@ export function ApplyForm({
     <form action={action} onFocusCapture={onFirstInput} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
       <h2 className="font-heading text-2xl font-extrabold">{general ? `Send your resume to ${company}` : "Apply for this job"}</h2>
       <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
-      {imported && (
-        <div className="mt-4 rounded-2xl bg-lavender px-4 py-3 text-sm">
-          {general && (
-            <p className="mb-1">
-              <strong>This isn&apos;t a specific opening.</strong> {company} keeps resumes on file for future roles.
-            </p>
-          )}
-          <p>
-            <strong>{company} doesn&apos;t post on Alluride yet.</strong> We&apos;ll send your application directly to
-            their hiring team within 2 business days.
-          </p>
-          {externalApplyUrl && (
-            <p className="mt-1">
-              Prefer to apply yourself?{" "}
-              <a href={externalApplyUrl} target="_blank" rel="noopener nofollow" className="font-semibold underline">
-                Apply on their website<span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            </p>
-          )}
-        </div>
-      )}
 
       {state.status === "error" && (
         <p role="alert" className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">{state.message}</p>
@@ -140,6 +119,15 @@ export function ApplyForm({
             className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime"
             {...invalid("resume")}
           />
+        </Field>
+      </div>
+
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
+        <Field id="profile_url" label="Link (optional)" hint="LinkedIn, portfolio or social media" error={err.profile_url}>
+          <input id="profile_url" name="profile_url" defaultValue={v.profile_url} type="text" inputMode="url" autoComplete="url" placeholder="https://" maxLength={300} className={inputClass} {...invalid("profile_url")} />
+        </Field>
+        <Field id="referred_by" label="Referred by (optional)" hint="Who told you about this job?" error={err.referred_by}>
+          <input id="referred_by" name="referred_by" defaultValue={v.referred_by} maxLength={120} className={inputClass} {...invalid("referred_by")} />
         </Field>
       </div>
 

@@ -32,6 +32,10 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   const phone = str(formData, "phone");
   const location = str(formData, "location");
   const note = str(formData, "note");
+  const referredBy = str(formData, "referred_by");
+  const rawLink = str(formData, "profile_url");
+  // Accept "linkedin.com/in/name" as well as full links
+  const profileUrl = rawLink && !/^https?:\/\//i.test(rawLink) ? `https://${rawLink}` : rawLink;
   const general = job.kind === "general";
   const department = general ? str(formData, "department") : "";
   const consent = formData.get("consent") === "on";
@@ -44,6 +48,12 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   if (location.length < 2 || location.length > 120) fieldErrors.location = "Enter your city and state.";
   if (general && department !== ANY_DEPARTMENT && !(job.departments ?? []).includes(department)) {
     fieldErrors.department = "Pick the department you'd like to work in.";
+  }
+  if (referredBy.length > 120) fieldErrors.referred_by = "Keep this under 120 characters.";
+  if (profileUrl) {
+    let ok = false;
+    try { ok = profileUrl.length <= 300 && /^https?:$/.test(new URL(profileUrl).protocol) && new URL(profileUrl).hostname.includes("."); } catch {}
+    if (!ok) fieldErrors.profile_url = "Enter a full link, e.g. https://www.linkedin.com/in/yourname";
   }
   if (note.length > 2000) fieldErrors.note = "Keep your note under 2,000 characters.";
   if (!(resume instanceof File) || resume.size === 0) {
@@ -60,7 +70,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
       status: "error",
       message: "Please fix the highlighted fields.",
       fieldErrors,
-      values: { name, email, phone, location, note, department },
+      values: { name, email, phone, location, note, department, referred_by: referredBy, profile_url: rawLink },
     };
   }
 
@@ -69,7 +79,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     status: "error",
     message: "Something went wrong sending your application. Please try again in a minute.",
     fieldErrors: {},
-    values: { name, email, phone, location, note, department },
+    values: { name, email, phone, location, note, department, referred_by: referredBy, profile_url: rawLink },
   };
 
   // 1) Store the resume in the private bucket under a random name
@@ -91,6 +101,8 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     resume_path: path,
     resume_filename: resume.name.slice(0, 200),
     department: general ? department : null,
+    referred_by: referredBy || null,
+    profile_url: profileUrl || null,
     consent: true,
   });
   if (error) {
