@@ -317,12 +317,8 @@ export default async function Home() {
             </Link>
           </div>
 
-          <div className="allu-trigger relative mx-auto mt-28 w-full max-w-md">
-            {/* Allu peeks over the top of the chat card */}
-            <div className="absolute -top-28 left-1/2 z-10 -translate-x-1/2 sm:-top-32">
-              <AlluHelmet size={150} label="Allu, the Alluride job search copilot: a cartoon motorcycle helmet" />
-            </div>
-          <div className="rounded-3xl bg-white p-6 pt-12 shadow-2xl" aria-hidden="true">
+          <div className="allu-trigger relative mx-auto w-full max-w-md">
+          <div className="rounded-3xl bg-white p-6 shadow-2xl" aria-hidden="true">
             <div className="flex items-center gap-3 border-b border-navy/10 pb-4">
               <AlluHelmet size={44} float={false} />
               <div>
