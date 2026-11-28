@@ -32,6 +32,8 @@ export const metadata: Metadata = {
     title: "Alluride | Motorcycle & Powersports Jobs",
     description: SITE_DESCRIPTION,
   },
+  // Big image previews on X/Twitter (the image itself comes from opengraph-image.tsx files)
+  twitter: { card: "summary_large_image" },
   alternates: { canonical: "/" },
 };
 
