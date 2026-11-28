@@ -59,3 +59,15 @@ export const MenuIcon = ({ className = "h-6 w-6" }: P) => (
 export const TruckIcon = ({ className = "h-5 w-5" }: P) => (
   <svg {...base} className={className}><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg>
 );
+
+/** Nonprofit: two hands holding a heart (violet heart, navy lines). */
+export const NonprofitIcon = ({ className = "h-4 w-4" }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 7.4C10.9 5.2 7.5 5.5 7.5 8c0 1.9 2.6 3.7 4.5 5.1 1.9-1.4 4.5-3.2 4.5-5.1 0-2.5-3.4-2.8-4.5-.6z" fill="#B47AEA" />
+    <path d="M3 9.5v6.2c0 .9.4 1.7 1.1 2.2L8 21v2" />
+    <path d="M8 21l-2.4-3.6a1.4 1.4 0 0 1 2.2-1.7L10.3 18.5" />
+    <path d="M21 9.5v6.2c0 .9-.4 1.7-1.1 2.2L16 21v2" />
+    <path d="M16 21l2.4-3.6a1.4 1.4 0 0 0-2.2-1.7L13.7 18.5" />
+    <path d="M10.3 18.5c.9.9 1.7 1.6 1.7 4.5M13.7 18.5c-.9.9-1.7 1.6-1.7 4.5" />
+  </svg>
+);

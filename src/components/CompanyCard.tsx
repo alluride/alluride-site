@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { COMPANY_CATEGORIES, type Company } from "@/lib/companies";
 import { CompanyLogo } from "./CompanyLogo";
+import { NonprofitBadge } from "./NonprofitBadge";
 
 export function CompanyCard({ company }: { company: Company }) {
-  const meta = [COMPANY_CATEGORIES[company.category].single, company.location].filter(Boolean).join(" · ");
+  const nonprofit = company.category === "nonprofit";
+  // Nonprofits show the hands-and-heart badge instead of the word "Nonprofit"
+  const meta = [nonprofit ? "" : COMPANY_CATEGORIES[company.category].single, company.location].filter(Boolean).join(" · ");
   return (
     <Link
       href={`/companies/${company.slug}`}
@@ -13,7 +16,8 @@ export function CompanyCard({ company }: { company: Company }) {
         <CompanyLogo logoUrl={company.logoUrl} color={company.logoColor} />
         <div className="min-w-0">
           <h2 className="font-heading text-lg font-bold leading-snug">{company.name}</h2>
-          <p className="text-sm text-muted">{meta}</p>
+          {nonprofit && <p className="mt-1"><NonprofitBadge verified={company.verifiedNonprofit} /></p>}
+          {meta && <p className="text-sm text-muted">{meta}</p>}
         </div>
       </div>
       {company.description && <p className="mt-3 line-clamp-2 text-sm">{company.description}</p>}

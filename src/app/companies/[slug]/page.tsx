@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { NonprofitBadge } from "@/components/NonprofitBadge";
 import { JobCard } from "@/components/JobCard";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { COMPANY_CATEGORIES, COMPANY_SIZES, companySlug, getCompanies, getCompany } from "@/lib/companies";
@@ -105,13 +106,17 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
                 <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
                   {company.name} <span className="font-bold text-muted">jobs</span>
                 </h1>
-                {company.verifiedNonprofit && (
-                  <p className="mt-2 w-fit rounded-full bg-lavender px-3 py-1 text-sm font-bold">✓ Verified nonprofit · {company.verifiedNonprofit}</p>
+                {company.category === "nonprofit" && (
+                  <p className="mt-2"><NonprofitBadge verified={company.verifiedNonprofit} size="md" /></p>
                 )}
-                <p className="mt-1 text-lg text-muted">
-                  <Link href={`/companies?type=${company.category}`} className="hover:underline">{kind.single}</Link>
-                  {subline.map((t) => <span key={t as string}> · {t}</span>)}
-                </p>
+                {company.category === "nonprofit" ? (
+                  subline.length > 0 && <p className="mt-1 text-lg text-muted">{subline.join(" · ")}</p>
+                ) : (
+                  <p className="mt-1 text-lg text-muted">
+                    <Link href={`/companies?type=${company.category}`} className="hover:underline">{kind.single}</Link>
+                    {subline.map((t) => <span key={t as string}> · {t}</span>)}
+                  </p>
+                )}
               </div>
             </div>
 
