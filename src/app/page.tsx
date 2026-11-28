@@ -185,15 +185,24 @@ export default async function Home() {
 
       {/* BANNER */}
       <section className="px-4 py-16 sm:px-6 lg:px-8">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[2rem] bg-navy px-6 py-14 text-center text-white sm:px-12">
-          <LogoMark className="pointer-events-none absolute -bottom-10 -right-6 h-64 w-64 text-white/5" />
-          <p className="font-heading text-3xl font-extrabold leading-tight sm:text-5xl">
-            <span className="text-lime">Careers</span> for people who
-            <br className="hidden sm:block" /> live and breathe powersports
-          </p>
-          <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-white/85">
-            Twist the throttle on your career
-          </p>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-8 overflow-hidden rounded-[2rem] bg-navy px-6 py-10 text-white sm:px-10 lg:grid-cols-[1fr_1.1fr] lg:py-12">
+          <LogoMark className="pointer-events-none absolute -bottom-10 -left-6 h-64 w-64 text-white/5" />
+          <div className="relative text-center lg:text-left">
+            <p className="font-heading text-3xl font-extrabold leading-tight sm:text-5xl">
+              <span className="text-lime">Careers</span> for people who live and breathe powersports
+            </p>
+            <p className="mt-5 text-sm font-bold uppercase tracking-[0.2em] text-white/85">
+              Twist the throttle on your career
+            </p>
+          </div>
+          <Image
+            src="/images/employers-collage.webp"
+            alt="Collage of motorcycle and powersports workers: technicians at work, parts and sales staff in dealership showrooms, a racer in leathers and a designer reviewing a motorcycle drawing"
+            width={1152}
+            height={864}
+            sizes="(min-width: 1024px) 34rem, 100vw"
+            className="relative w-full rounded-3xl shadow-xl ring-1 ring-white/10"
+          />
         </div>
       </section>
 
