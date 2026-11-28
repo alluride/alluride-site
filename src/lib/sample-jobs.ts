@@ -298,7 +298,9 @@ export function formatPay(job: Job) {
   if (!job.salary) return "Pay not listed";
   const { min, max, unit } = job.salary;
   const range = (a: string, b: string) => (min === max ? a : `${a} – ${b}`);
-  if (unit === "HOUR") return `${range(`$${min}`, `$${max}`)}/hr`;
+  // $18.50, not $18.5 (whole dollars stay as $18)
+  const hr = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  if (unit === "HOUR") return `${range(hr(min), hr(max))}/hr`;
   const k = (n: number) => `$${Math.round(n / 1000)}K`;
   return `${range(k(min), k(max))}/yr`;
 }
