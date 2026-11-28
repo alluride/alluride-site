@@ -20,7 +20,9 @@ html {
 }
 
 body {
-  background: var(--color-sand);
+  /* Sand with faint topographic contour lines (made by scripts/make-contours.mjs).
+     White cards, lavender and navy sections sit on top and cover it. */
+  background: var(--color-sand) url("/images/contours.svg") repeat top center / 1200px 900px;
   color: var(--color-navy);
 }
 

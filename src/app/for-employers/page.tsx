@@ -72,7 +72,7 @@ export default function ForEmployersPage() {
         </div>
       </section>
 
-      <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 bg-sand pb-16">
+      <section id="pricing" aria-labelledby="pricing-heading" className="scroll-mt-20 pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center">
             <p className="inline-block rounded-full bg-lavender px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em]">Pricing</p>
