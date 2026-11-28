@@ -204,6 +204,7 @@ export async function saveGeneralApplication(_prev: FormState, fd: FormData): Pr
       departments,
       status: "active",
       valid_through: new Date(Date.now() + GENERAL_DAYS * 86_400_000).toISOString(),
+      reminder_sent_at: null, // next reminder comes 7 days before the new end date
     };
     const { error } = existing
       ? await db.from("jobs").update(row).eq("id", existing.id)

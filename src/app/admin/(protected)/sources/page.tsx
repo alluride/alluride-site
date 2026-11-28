@@ -64,6 +64,10 @@ export default async function SourcesPage() {
     (generalRows ?? []).map((g) => [g.source_id as string, g.status === "active" && new Date(g.valid_through).getTime() > now ? g.valid_through as string : null]),
   );
   const expired = (generalRows ?? []).filter((g) => g.status === "active" && new Date(g.valid_through).getTime() <= now).length;
+  const expiringSoon = (generalRows ?? []).filter((g) => {
+    const end = new Date(g.valid_through).getTime();
+    return g.status === "active" && end > now && end - now < 7 * 86_400_000;
+  }).length;
 
   return (
     <>
@@ -73,6 +77,11 @@ export default async function SourcesPage() {
         they appear on the site. Jobs that disappear from a careers page are taken down automatically.
       </p>
 
+      {expiringSoon > 0 && (
+        <p className="mt-4 rounded-2xl bg-lavender px-5 py-3 font-semibold text-navy">
+          {expiringSoon} general {expiringSoon === 1 ? "application expires" : "applications expire"} within 7 days. Open &ldquo;General application&rdquo; on {expiringSoon === 1 ? "that company" : "those companies"} and click Save &amp; renew.
+        </p>
+      )}
       {expired > 0 && (
         <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold text-navy">
           {expired} general {expired === 1 ? "application has" : "applications have"} expired. Open &ldquo;General application&rdquo; on {expired === 1 ? "that company" : "those companies"} and click Save &amp; renew.

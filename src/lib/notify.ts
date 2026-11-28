@@ -157,3 +157,42 @@ export async function notifyMessage(m: { kind: string; name: string | null; emai
 
 /** Link to a general application page from its job slug. */
 export const generalApplyUrl = (slug: string) => `${ORIGIN}/companies/${slug.replace(GENERAL_PREFIX, "")}/apply`;
+
+/**
+ * Daily: emails Eric once about general applications that expire within 7 days (or already expired
+ * without a reminder), so he can renew them in admin → Sources. Returns how many were included.
+ */
+export async function remindExpiringGeneralApplications() {
+  const db = createAdminClient();
+  const soon = new Date(Date.now() + 7 * 86_400_000).toISOString();
+  const { data } = await db
+    .from("jobs")
+    .select("id, company_name, valid_through")
+    .eq("kind", "general")
+    .eq("status", "active")
+    .lt("valid_through", soon)
+    .is("reminder_sent_at", null)
+    .order("valid_through");
+  const list = data ?? [];
+  const to = adminEmails();
+  if (!list.length || !to.length) return 0;
+
+  const now = Date.now();
+  const rows: [string, string][] = list.map((j) => {
+    const end = new Date(j.valid_through);
+    const days = Math.ceil((end.getTime() - now) / 86_400_000);
+    const when = end.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return [j.company_name, days <= 0 ? `expired ${when}` : `expires ${when} (${days} ${days === 1 ? "day" : "days"})`];
+  });
+  const ok = await send(
+    to,
+    `${list.length} general ${list.length === 1 ? "application expires" : "applications expire"} soon`,
+    h1("General applications to renew") +
+      p("These companies' \"Send your resume\" pages are about to come down from Alluride:") +
+      details(rows) +
+      p('To keep one up, open the company in Sources, then <strong>General application → Save &amp; renew 90 days</strong>. If they\'re no longer taking resumes, you can let it expire.') +
+      button(`${ORIGIN}/admin/sources`, "Open Sources"),
+  );
+  if (ok) await db.from("jobs").update({ reminder_sent_at: new Date().toISOString() }).in("id", list.map((j) => j.id));
+  return ok ? list.length : 0;
+}
