@@ -6,6 +6,9 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { getEmployerContext, getUser, hasUnlimited } from "@/lib/employer";
 import { createAuthClient } from "@/lib/supabase/auth";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata: Metadata = {
   title: { default: "Employer dashboard", template: "%s | Employer dashboard | Alluride" },
   robots: { index: false, follow: false },

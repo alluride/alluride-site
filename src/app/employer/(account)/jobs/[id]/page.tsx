@@ -5,6 +5,9 @@ import { statusStyles, STATUSES } from "@/lib/sample-applications";
 import { createAdminClient } from "@/lib/supabase/server";
 import { closeJob } from "../actions";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Job" };
 
 const PLAN_NAMES: Record<string, string> = { single: "Single Post", featured: "Featured Post", extended: "120-Day Post", unlimited: "Unlimited", volunteer: "Volunteer Post (free)" };

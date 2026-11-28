@@ -6,6 +6,9 @@ import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | Admin | Alluride" },
   robots: { index: false, follow: false },

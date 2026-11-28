@@ -6,6 +6,9 @@ import { getEmployerContext } from "@/lib/employer";
 import { prepareLogo } from "@/lib/logo-image";
 import { createAdminClient } from "@/lib/supabase/server";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Company profile" };
 
 const TYPES: [string, string][] = [

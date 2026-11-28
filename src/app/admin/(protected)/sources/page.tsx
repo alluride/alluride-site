@@ -6,6 +6,9 @@ import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./
 import { AddSourceForm, CheckNowButton, CompanyDetailsForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
 import { nowMs } from "@/lib/employer";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Sources" };
 
 type SourceRow = {

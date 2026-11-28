@@ -5,6 +5,9 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { LEAD_STATUSES } from "@/lib/leads";
 import { AddLeadForm, LeadCard, type Lead } from "./LeadForms";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Leads" };
 
 export default async function LeadsPage({ searchParams }: PageProps<"/admin/leads">) {

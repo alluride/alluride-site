@@ -4,6 +4,9 @@ import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Messages" };
 
 type Msg = {

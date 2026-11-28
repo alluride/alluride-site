@@ -4,6 +4,9 @@ import { getEmployerContext, nowMs } from "@/lib/employer";
 import { getJobCategory } from "@/lib/job-categories";
 import { createAdminClient } from "@/lib/supabase/server";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "My jobs" };
 
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {

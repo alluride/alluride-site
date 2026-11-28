@@ -1,6 +1,9 @@
 import { canPostVolunteer, getEmployerContext } from "@/lib/employer";
 import { JobForm } from "../JobForm";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Post a job" };
 
 export default async function NewJobPage() {

@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Subscribers" };
 
 const LABEL: Record<string, string> = { active: "Subscribed", pending: "Not confirmed yet", unsubscribed: "Unsubscribed" };

@@ -6,6 +6,9 @@ import { stripeReady } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 import { startPublish } from "../../actions";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Choose a plan" };
 
 const ORDER: PlanKey[] = ["single", "featured", "extended", "unlimited"];

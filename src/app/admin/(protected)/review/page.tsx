@@ -7,6 +7,9 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { publishJobs, rejectJobs, restoreJobs, unpublishJobs, deleteJobs } from "./actions";
 import { BulkBar, ConfirmButton } from "./BulkBar";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Jobs" };
 
 type Tab = "waiting" | "published" | "rejected";

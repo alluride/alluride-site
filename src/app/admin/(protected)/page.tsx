@@ -4,6 +4,9 @@ import { appliedFor, forwardDeadline, isOverdue, listApplications, needsForwardi
 import { statusStyles } from "@/lib/sample-applications";
 import { getAdmin } from "@/lib/supabase/auth";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Applications" };
 
 const views = [

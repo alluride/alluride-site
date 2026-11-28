@@ -5,6 +5,9 @@ import { PLANS } from "@/lib/plans";
 import { checkoutForUnlimited, stripe, stripeReady, syncSubscription } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Billing" };
 
 async function origin() {

@@ -5,6 +5,9 @@ import { STATUSES, statusStyles } from "@/lib/sample-applications";
 import { createAdminClient } from "@/lib/supabase/server";
 import { saveApplicant } from "../../jobs/actions";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Applicant" };
 
 export default async function EmployerApplicantPage({ params, searchParams }: PageProps<"/employer/applications/[id]">) {

@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { getEmployerContext, getUser } from "@/lib/employer";
 import { OnboardForm } from "./OnboardForm";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Set up your company", robots: { index: false, follow: false } };
 
 async function Gate() {

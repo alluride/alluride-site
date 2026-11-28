@@ -4,6 +4,9 @@ import { appliedFor, appliedForHref, forwardDeadline, getApplication, needsForwa
 import { getAdmin } from "@/lib/supabase/auth";
 import { ManageForm } from "./ManageForm";
 
+// Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
+export const instant = false;
+
 export const metadata = { title: "Application" };
 
 export default async function AdminApplicationPage({ params }: PageProps<"/admin/applications/[id]">) {
