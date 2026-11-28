@@ -164,7 +164,7 @@ export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
           appear first.
         </p>
         <div className="mt-8">
-          <Suspense fallback={<p className="py-10 text-center font-semibold">Loading jobs…</p>}>
+          <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading jobs…</p>}>
             <Results searchParams={searchParams} />
           </Suspense>
         </div>

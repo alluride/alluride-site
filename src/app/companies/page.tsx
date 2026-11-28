@@ -102,7 +102,7 @@ export default function CompaniesPage({ searchParams }: PageProps<"/companies">)
           tracks. See who&apos;s hiring and browse their open jobs.
         </p>
         <div className="mt-8">
-          <Suspense fallback={<p className="py-10 text-center font-semibold">Loading companies…</p>}>
+          <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading companies…</p>}>
             <Directory searchParams={searchParams} />
           </Suspense>
         </div>
