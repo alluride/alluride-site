@@ -406,7 +406,7 @@ export default async function Home() {
             <Link href="/post-a-job" className="rounded-full bg-navy px-7 py-3.5 font-bold text-lime hover:bg-navy/90">
               Post a job
             </Link>
-            <Link href="/pricing" className="rounded-full border-2 border-navy px-7 py-3.5 font-bold hover:bg-navy hover:text-lime">
+            <Link href="/for-employers#pricing" className="rounded-full border-2 border-navy px-7 py-3.5 font-bold hover:bg-navy hover:text-lime">
               See pricing
             </Link>
           </div>

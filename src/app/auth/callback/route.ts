@@ -13,6 +13,14 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
   }
+  // Links built from a token hash (custom email templates, e.g. sent through Resend later)
+  const tokenHash = url.searchParams.get("token_hash");
+  const type = url.searchParams.get("type");
+  if (tokenHash && (type === "magiclink" || type === "email" || type === "signup")) {
+    const supabase = await createAuthClient();
+    const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
+    if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
+  }
   const failPage = safeNext.startsWith("/employer") ? "/employer/sign-in?error=link" : "/admin/login?error=link";
   return NextResponse.redirect(new URL(failPage, url.origin));
 }
