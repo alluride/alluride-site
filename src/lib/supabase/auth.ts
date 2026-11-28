@@ -1,9 +1,13 @@
 import "server-only";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
 
 /** Supabase client that knows who is signed in (reads the login cookie). */
 export async function createAuthClient() {
+  // Signed-in pages are always built when they're requested, never pre-built: Supabase's sign-in
+  // code reads the current time (session expiry), which Next.js doesn't allow while pre-building.
+  await connection();
   const cookieStore = await cookies();
   return createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
