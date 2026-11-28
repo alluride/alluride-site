@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { sendLinkViaResend } from "@/lib/sign-in-link";
 import { createAuthClient, isAdminEmail } from "@/lib/supabase/auth";
 
 export type LoginState = { status: "idle" | "sent" | "error"; message?: string };
@@ -15,6 +16,8 @@ export async function sendLoginLink(_prev: LoginState, formData: FormData): Prom
 
   const h = await headers();
   const origin = h.get("origin") ?? `http://${h.get("host")}`;
+  const viaResend = await sendLinkViaResend({ email, origin, next: "/admin", createUser: false, forAdmin: true });
+  if (viaResend !== null) return sent;
   const supabase = await createAuthClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,

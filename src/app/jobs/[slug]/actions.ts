@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { getLivePosting } from "@/lib/jobs";
+import { notifyApplication } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type ApplyState =
@@ -91,7 +93,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   }
 
   // 2) Save the application
-  const { error } = await supabase.from("applications").insert({
+  const { data: saved, error } = await supabase.from("applications").insert({
     job_id: job.id,
     name,
     email,
@@ -104,13 +106,14 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     referred_by: referredBy || null,
     profile_url: profileUrl || null,
     consent: true,
-  });
+  }).select("id").single();
   if (error) {
     console.error("Saving application failed", error.message);
     await supabase.storage.from("resumes").remove([path]); // don't keep an orphaned resume
     return genericError;
   }
 
-  // TODO (email step): notify the employer (or Eric, for imported jobs) and send the candidate a confirmation.
+  // Confirmation to the applicant + alert to the employer (or Eric), sent in the background
+  if (saved?.id) after(() => notifyApplication(saved.id));
   return { status: "success", name: name.split(" ")[0], company: job.company };
 }

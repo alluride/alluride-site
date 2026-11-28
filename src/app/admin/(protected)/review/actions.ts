@@ -2,6 +2,8 @@
 
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { notifyJobLive } from "@/lib/notify";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -57,6 +59,8 @@ async function setStatus(fd: FormData, from: string[], to: string, action: strin
           .in("status", from);
       }),
     );
+    // Employer jobs Eric just approved: tell the employer it's live (imported jobs are skipped inside)
+    after(() => Promise.all(list.map((id) => notifyJobLive(id))));
   } else if (list.length) {
     await supabase.from("jobs").update({ status: to }).in("id", list).in("status", from);
   }

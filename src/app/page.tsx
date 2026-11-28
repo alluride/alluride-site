@@ -459,8 +459,9 @@ export default async function Home() {
             </h2>
             <p className="mt-2 text-muted">One short email a week with the best new roles in your lane.</p>
           </div>
-          {/* TODO Phase 1: connect to the email service (Resend) */}
-          <form action="/api/subscribe" method="post" className="flex w-full max-w-md gap-2 rounded-full bg-white p-1.5 shadow-sm">
+          <form action="/api/subscribe" method="post" className="relative flex w-full max-w-md gap-2 rounded-full bg-white p-1.5 shadow-sm">
+            {/* Spam trap: hidden from people, often filled in by bots */}
+            <div aria-hidden="true" className="absolute -left-[9999px]"><label>Website <input name="website" tabIndex={-1} autoComplete="off" /></label></div>
             <label htmlFor="newsletter-email" className="sr-only">Email address</label>
             <input
               id="newsletter-email"

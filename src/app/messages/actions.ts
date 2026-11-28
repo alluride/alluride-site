@@ -1,5 +1,7 @@
 "use server";
 
+import { after } from "next/server";
+import { notifyMessage } from "@/lib/notify";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type MessageState =
@@ -41,5 +43,6 @@ export async function sendMessage(_prev: MessageState, fd: FormData): Promise<Me
     console.error("Saving message failed", error.message);
     return { status: "error", message: "Couldn't send right now. Please try again in a minute.", values };
   }
+  after(() => notifyMessage({ kind, name: name || null, email, topic, message })); // email Eric in the background
   return { status: "sent" };
 }

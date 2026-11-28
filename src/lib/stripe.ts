@@ -1,5 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
+import { after } from "next/server";
+import { notifyJobLive } from "./notify";
 import { createAdminClient } from "./supabase/server";
 import { PLANS, type PlanKey } from "./plans";
 import type { EmployerContext } from "./employer";
@@ -34,6 +36,9 @@ export async function checkoutForJob(ctx: EmployerContext, jobId: string, plan: 
     customer: await ensureCustomer(ctx),
     line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: p.price * 100, product_data: { name: `Alluride ${p.name}` } } }],
     metadata: { kind: "job", plan, job_id: jobId, employer_id: ctx.employer.id },
+    // Stripe emails the receipt (live mode) and keeps an invoice in the employer's billing history
+    payment_intent_data: { receipt_email: ctx.email || undefined },
+    invoice_creation: { enabled: true },
     success_url: `${origin}/employer/checkout/done?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/employer/jobs/${jobId}/publish?canceled=1`,
   });
@@ -80,6 +85,8 @@ export async function publishJob(jobId: string, plan: PlanKey) {
       featured_until: p.featuredDays ? new Date(now + p.featuredDays * DAY).toISOString() : null,
     })
     .eq("id", jobId);
+  // "Your job is live" email (only sends if it went live, not if it's waiting for Eric's check)
+  after(() => notifyJobLive(jobId));
 }
 
 /** Copies a Stripe subscription's state onto the employer. */
