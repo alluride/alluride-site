@@ -50,7 +50,7 @@ export async function runCheck(_prev: FormState, fd: FormData): Promise<FormStat
   if (!(await getAdmin())) return NOT_SIGNED_IN;
   const result = await checkSource(String(fd.get("id")));
   revalidatePath("/admin/sources");
-  revalidatePath("/admin/review");
+  revalidatePath("/admin", "layout"); // refreshes the Jobs page and the waiting-jobs badge in the menu
   updateTag("jobs"); // removed jobs disappear from the site right away
   return { status: result.ok ? "ok" : "error", message: result.message };
 }

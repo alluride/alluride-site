@@ -24,7 +24,7 @@ const tabOf = (fd: FormData): Tab => {
 
 /** Go back to the same tab with a message saying what happened. */
 function done(tab: Tab, action: string, n: number, skipped = 0): never {
-  revalidatePath("/admin/review");
+  revalidatePath("/admin", "layout"); // refreshes the Jobs page and the waiting-jobs badge in the menu
   updateTag("jobs"); // the public site reflects the change right away
   const q = new URLSearchParams({ tab, done: action, n: String(n) });
   if (skipped) q.set("skipped", String(skipped));

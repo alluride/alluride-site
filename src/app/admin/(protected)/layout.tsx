@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getAdmin } from "@/lib/supabase/auth";
+import { createAdminClient } from "@/lib/supabase/server";
 import { signOut } from "../login/actions";
 
 export const metadata: Metadata = {
@@ -19,6 +20,14 @@ async function signOutAndLeave() {
 async function Gate({ children }: { children: React.ReactNode }) {
   const admin = await getAdmin();
   if (!admin) redirect("/admin/login");
+  // Imported or employer jobs waiting for Eric's review (same count as the Jobs page's Waiting tab)
+  const { count } = await createAdminClient()
+    .from("jobs")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "review")
+    .eq("kind", "opening")
+    .not("slug", "like", "skipped-%");
+  const waiting = count ?? 0;
   return (
     <>
       <div className="bg-navy text-white">
@@ -29,7 +38,15 @@ async function Gate({ children }: { children: React.ReactNode }) {
           </div>
           <nav aria-label="Admin" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             <Link href="/admin" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Applications</Link>
-            <Link href="/admin/review" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Jobs</Link>
+            <Link href="/admin/review" className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">
+              Jobs
+              {waiting > 0 && (
+                <span className="min-w-6 rounded-full bg-lime px-2 py-0.5 text-center text-xs font-extrabold text-navy">
+                  {waiting}
+                  <span className="sr-only"> waiting for review</span>
+                </span>
+              )}
+            </Link>
             <Link href="/admin/sources" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Sources</Link>
             <Link href="/admin/leads" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Leads</Link>
             <Link href="/admin/messages" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Messages</Link>
