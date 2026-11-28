@@ -10,6 +10,7 @@ import { ARTICLES } from "@/lib/resources";
 import { getCompanies } from "@/lib/companies";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { LogoMark } from "@/components/Logo";
+import { ArticleCover } from "@/components/ArticleCover";
 import {
   ArrowRightIcon,
   BoxIcon,
@@ -430,12 +431,7 @@ export default async function Home() {
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {guides.map((g) => (
               <article key={g.title} className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-navy/5">
-                <div
-                  aria-hidden="true"
-                  className={`flex h-44 items-end justify-center overflow-hidden ${g.tone === "navy" ? "bg-navy text-violet" : g.tone === "violet" ? "bg-violet text-navy" : "bg-lime text-violet-ink"}`}
-                >
-                  <LogoMark className="h-40 w-40 translate-y-6" />
-                </div>
+                <ArticleCover slug={g.slug} tone={g.tone} className="h-44" sizes="(min-width: 768px) 33vw, 100vw" />
                 <div className="p-6">
                   <p className="text-xs font-bold uppercase tracking-wider text-violet-ink">{g.tag}</p>
                   <h3 className="mt-2 font-heading text-lg font-bold leading-snug">

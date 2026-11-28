@@ -18,6 +18,391 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "how-to-become-a-motorcycle-technician",
+    title: "How to become a motorcycle technician",
+    tag: "Career path",
+    tone: "lime",
+    description:
+      "The two main paths into motorcycle tech work, school or on the job, plus manufacturer training, building a tool kit and landing your first shop job.",
+    published: "2026-11-28",
+    readMinutes: 5,
+    answer:
+      "Most people become motorcycle technicians in one of two ways: they finish a motorcycle or powersports technician program at a technical school, or they start at a dealership as a lot porter, setup tech or apprentice and learn on the job. Either way, you keep growing through manufacturer training, build your own hand tool kit over time, and work up from basic service to diagnostics.",
+    Body: () => (
+      <>
+        <h2>What does a motorcycle technician do?</h2>
+        <p>
+          A motorcycle technician (or powersports tech) keeps machines running: street bikes, dirt bikes, ATVs,
+          side-by-sides, and at many dealers, watercraft and snowmobiles too. The work runs from simple to seriously
+          technical.
+        </p>
+        <ul>
+          <li><strong>Service:</strong> oil changes, tires, chains and sprockets, brakes, valve adjustments and scheduled maintenance.</li>
+          <li><strong>Setup and predelivery:</strong> uncrating new units, assembling them and checking everything before a customer rides away.</li>
+          <li><strong>Diagnostics:</strong> tracking down electrical faults, fuel injection problems and warning lights, often with the manufacturer&apos;s software.</li>
+          <li><strong>Repairs and warranty work:</strong> engine, transmission, suspension and electrical jobs, documented the way the manufacturer requires.</li>
+          <li><strong>Accessory installs:</strong> exhausts, lighting, luggage, winches, plows and more.</li>
+        </ul>
+        <p>
+          Most techs work at dealerships or independent shops, usually paid hourly or on flat rate. If flat rate is new
+          to you, read{" "}
+          <Link href="/resources/what-a-flat-rate-technician-really-earns-and-how-to-earn-more">
+            what a flat-rate technician really earns
+          </Link>{" "}
+          before your first interview.
+        </p>
+
+        <h2>Path 1: Technical school</h2>
+        <p>
+          Many techs start with a motorcycle or powersports technician program at a technical school or community
+          college. The U.S. Bureau of Labor Statistics notes that motorcycle mechanics typically complete a
+          postsecondary program in motorcycle repair, and that employers tend to prefer these graduates because they
+          usually need less on-the-job training.
+        </p>
+        <p>School can make sense if you:</p>
+        <ul>
+          <li>Want a structured start, with theory, shop time and electrical basics covered in order.</li>
+          <li>Have little hands-on experience and want something on paper that shows employers you&apos;re serious.</li>
+          <li>Want exposure to several brands and types of machines before you pick a direction.</li>
+        </ul>
+        <p>
+          Programs differ a lot in length, cost and what they include, so compare a few. Ask how much time is spent in
+          the shop versus the classroom, which brands&apos; training is built in, and where recent graduates work now.
+        </p>
+
+        <h2>Path 2: Learning on the job</h2>
+        <p>
+          The other classic route starts in the dealership itself. Plenty of techs began as a{" "}
+          <Link href="/jobs/category/dealer-lot-porter">lot porter</Link>, a setup tech or a shop helper: washing bikes,
+          moving units, assembling new machines and helping the techs. Show up, learn fast and ask questions, and a good
+          service manager will start handing you real work.
+        </p>
+        <p>This route can suit you if you:</p>
+        <ul>
+          <li>Already wrench on your own bikes and learn best by doing.</li>
+          <li>Want to earn a paycheck from day one instead of paying tuition first.</li>
+          <li>Have a dealer nearby willing to train someone with the right attitude.</li>
+        </ul>
+        <p>
+          Be honest with the manager that you want to become a tech. Ask whether they offer an apprenticeship, pair new
+          people with a senior tech, or pay for training. Some people combine both paths: they work at a dealer while
+          taking classes.
+        </p>
+
+        <h2>Manufacturer training and certifications</h2>
+        <p>
+          Once you&apos;re in a shop, the learning keeps going. Brands run their own technician training, online and in
+          person, on their models, systems and diagnostic tools. According to the Bureau of Labor Statistics, employers
+          often send mechanics to courses run by manufacturers or dealers, and those courses are often required before a
+          tech can do warranty and manufacturer-specific work.
+        </p>
+        <p>
+          Training levels and names differ by brand, so ask any dealer you talk to which brands they carry and how they
+          handle training. Certifications aren&apos;t always required to get hired, but they show what you can do and can
+          open the door to higher-value work.
+        </p>
+        <p>
+          One more practical point: the BLS also notes motorcycle mechanics usually need a driver&apos;s license with a
+          motorcycle endorsement, since you&apos;ll be test riding customers&apos; bikes. If you don&apos;t have yours yet, put it on
+          the list.
+        </p>
+
+        <h2>Building your tool kit</h2>
+        <p>
+          In most shops the dealer provides the big, expensive equipment (lifts, diagnostic tools, tire machines), while
+          techs bring their own hand tools. The BLS describes the same split. Your kit grows over your whole career, so
+          you don&apos;t need everything on day one.
+        </p>
+        <ol>
+          <li><strong>Start with the basics:</strong> quality metric sockets and wrenches, screwdrivers, pliers, hex and Torx bits, a torque wrench and a decent multimeter.</li>
+          <li><strong>Buy for the work you actually do.</strong> Let real jobs tell you what&apos;s missing instead of buying a giant set up front.</li>
+          <li><strong>Be careful with tool truck credit.</strong> Weekly payments add up fast. Know the total cost before you sign.</li>
+          <li><strong>Ask about help.</strong> Some employers and schools offer tool allowances or student discounts. It never hurts to ask.</li>
+        </ol>
+
+        <h2>What your first tech job looks like</h2>
+        <p>
+          Expect to start with the simpler work: setups, predelivery inspections, tires, oil services and basic
+          maintenance. That&apos;s normal, and it&apos;s where you build speed and the shop&apos;s trust. As you prove yourself,
+          you&apos;ll get more diagnostic and repair work.
+        </p>
+        <p>
+          Spring and summer are the busy season in most regions, so many shops hire ahead of it. Winter can be slower, which
+          is a good time to finish training modules.
+        </p>
+
+        <h2>How to stand out when you apply</h2>
+        <ul>
+          <li><strong>Show your hands-on experience.</strong> Your own bikes, race support, friends&apos; machines and small engine work all count. Photos of projects help.</li>
+          <li><strong>List training and licenses</strong>, including your motorcycle endorsement and any manufacturer modules you&apos;ve finished.</li>
+          <li><strong>Be clean and careful.</strong> Service managers care about techs who treat customers&apos; machines with respect and keep a tidy bay.</li>
+          <li><strong>Ask good questions</strong> about training, how work is dispatched and how pay works. It shows you&apos;re thinking long term.</li>
+          <li><strong>Follow up.</strong> A short, polite message a few days after applying keeps you on the manager&apos;s radar.</li>
+        </ul>
+
+        <h2>Find technician jobs on Alluride</h2>
+        <p>
+          Ready to start? Browse{" "}
+          <Link href="/jobs/category/mechanic-technician">mechanic and technician jobs</Link>, or see everything in{" "}
+          <Link href="/jobs/role/technician">mechanics and technicians</Link>, including entry-level and setup roles.
+          Many listings show pay, so you can compare offers near you.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "parts-counter-jobs-at-powersports-dealerships",
+    title: "Parts counter jobs at powersports dealerships: what they are and how to get hired",
+    tag: "Getting started",
+    tone: "navy",
+    description:
+      "What a powersports parts counter job involves, the skills dealers look for, the path to parts manager, and how to get hired with little experience.",
+    published: "2026-11-28",
+    readMinutes: 4,
+    answer:
+      "A parts counter job at a powersports dealership means finding the right part for each customer and technician: looking up OEM parts by VIN or model in the manufacturer's catalog, ordering and tracking special orders, selling accessories and gear, and keeping the service department supplied. Dealers hire for organization, attention to detail and friendly customer service, so it's a common entry point into the industry.",
+    Body: () => (
+      <>
+        <h2>What does a parts counter person do?</h2>
+        <p>
+          The parts department keeps the whole dealership moving. Riders come to the counter for parts and accessories,
+          and technicians come for what they need to finish the jobs on their lifts. A parts specialist (also called parts
+          counter person, parts associate or parts sales) makes sure both get the right thing, fast.
+        </p>
+        <p>A typical day might include:</p>
+        <ul>
+          <li><strong>Looking up OEM parts.</strong> Using the VIN or the year, make and model to find the exact part in the manufacturer&apos;s parts catalog and diagrams.</li>
+          <li><strong>Ordering and receiving.</strong> Placing stock and special orders, checking in shipments and putting parts away in the right bin.</li>
+          <li><strong>Special orders.</strong> Taking deposits, tracking orders and calling customers when their parts arrive.</li>
+          <li><strong>Selling accessories and gear.</strong> Helmets, riding gear, luggage, exhausts and other add-ons, often alongside the accessories team.</li>
+          <li><strong>Supporting service.</strong> Pulling parts for repair orders, quoting parts for estimates and helping with warranty part returns.</li>
+          <li><strong>Phones and online orders.</strong> Answering &quot;do you have it in stock?&quot; calls and handling orders that come in by email or online.</li>
+        </ul>
+
+        <h2>Skills that matter most</h2>
+        <p>
+          You don&apos;t need to be a mechanic, but knowing your way around a motorcycle or ATV helps a lot. Beyond that,
+          dealers usually look for:
+        </p>
+        <ul>
+          <li><strong>Attention to detail.</strong> One wrong digit in a part number means the wrong part, a delayed repair and an unhappy rider.</li>
+          <li><strong>Organization.</strong> Bins, special orders, returns and back orders all need tracking.</li>
+          <li><strong>Customer service.</strong> Some customers know exactly what they want; others describe &quot;that little round thing near the brake.&quot; Patience wins.</li>
+          <li><strong>Computer comfort.</strong> Parts catalogs, the dealer management system and point-of-sale software are part of every shift.</li>
+          <li><strong>Teamwork with the shop.</strong> Techs on flat rate lose money waiting for parts, so a fast, accurate counter earns real respect.</li>
+        </ul>
+
+        <h2>Parts counter vs. accessories sales</h2>
+        <p>
+          At some dealers the same person handles both; at bigger stores they&apos;re separate jobs. Parts work leans toward
+          lookups, ordering and supporting service. Accessories and apparel roles lean toward retail selling, merchandising
+          and helping riders choose gear. If you love talking gear, look at{" "}
+          <Link href="/jobs/category/dealer-accessories-sales">accessories sales jobs</Link> too.
+        </p>
+
+        <h2>Where can a parts job lead?</h2>
+        <p>
+          Parts is a solid long-term career, not just a first job. A common path looks something like this:
+        </p>
+        <ol>
+          <li><strong>Parts associate or counter person:</strong> learning catalogs, customers and the store&apos;s systems.</li>
+          <li><strong>Senior parts specialist:</strong> handling the tricky lookups, big special orders and service support.</li>
+          <li><strong>Assistant parts manager:</strong> helping with ordering, inventory counts and scheduling.</li>
+          <li>
+            <strong>Parts manager:</strong> running the department, inventory levels and supplier relationships. See{" "}
+            <Link href="/jobs/category/dealer-parts-manager">parts manager jobs</Link>.
+          </li>
+        </ol>
+        <p>
+          Parts experience also carries over well to other roles: service advisor, inventory control, purchasing, and jobs
+          at brands and distributors that support dealers.
+        </p>
+
+        <h2>How to get hired with little experience</h2>
+        <p>
+          Many dealers are willing to train the right person on their systems. What they can&apos;t easily train is
+          reliability and a good attitude. Here&apos;s how to show both:
+        </p>
+        <ul>
+          <li><strong>Lead with relevant experience.</strong> Retail, auto parts stores, warehouse work and any customer-facing job all count.</li>
+          <li><strong>Mention your riding.</strong> Owning, riding or working on your own machines shows you know the products and speak the language.</li>
+          <li><strong>Show you&apos;re detail-minded.</strong> Give an example: inventory counts, handling cash, or keeping orders straight.</li>
+          <li><strong>Visit the counter.</strong> Stop by at a quiet time (weekday mornings are usually calmer than Saturdays), introduce yourself and ask whether they&apos;re hiring.</li>
+          <li><strong>Be ready for weekends.</strong> Dealerships are often busiest on Saturdays and in riding season. Flexibility helps.</li>
+        </ul>
+
+        <h2>What to expect in your first few weeks</h2>
+        <p>
+          Nobody expects you to know every part number on day one. Most new counter people start by learning where
+          everything lives: the bins, the special-order shelf, the receiving area and the returns process. You&apos;ll
+          shadow experienced staff on lookups, then start helping customers on your own once you&apos;re comfortable.
+        </p>
+        <p>
+          The fastest way to get good is to study the parts diagrams for the models your store sells most, and to ask the
+          techs questions when things are quiet. Learn what a part does, not just its number, and you&apos;ll catch mistakes
+          before they reach the customer. Keep a small notebook of common lookups and the part numbers that come up again
+          and again.
+        </p>
+
+        <h2>Questions to ask in the interview</h2>
+        <ul>
+          <li>How is the role paid: hourly, commission on parts sales, bonus, or a mix?</li>
+          <li>Which brands does the store carry, and how will I learn their parts catalogs?</li>
+          <li>Does the parts team also handle accessories and apparel, or is that separate?</li>
+          <li>What does a busy day at the counter look like in season?</li>
+          <li>Is there a path to senior parts or parts manager here?</li>
+        </ul>
+
+        <h2>Find parts jobs on Alluride</h2>
+        <p>
+          Browse <Link href="/jobs/category/dealer-parts-sales">dealer parts sales jobs</Link>, or see the whole{" "}
+          <Link href="/jobs/role/parts-accessories">parts, accessories and retail</Link> group to find counter, accessories
+          and apparel roles near you.
+        </p>
+      </>
+    ),
+  },
+  {
+    slug: "how-to-write-a-powersports-job-post-that-gets-applicants",
+    title: "How to write a powersports job post that gets applicants",
+    tag: "For employers",
+    tone: "violet",
+    description:
+      "A practical guide for dealers and brands: the title, pay, duties, perks and apply steps that make a motorcycle or powersports job post clear and easy to find.",
+    published: "2026-11-28",
+    readMinutes: 5,
+    answer:
+      "A powersports job post that gets applicants is clear and complete: a plain job title people actually search for, the exact location, a real pay range, the main duties, must-have requirements kept separate from nice-to-haves, the perks riders care about, and simple steps to apply. Complete posts with pay and location also give Google's job search the details it looks for.",
+    Body: () => (
+      <>
+        <p>
+          Good techs, advisors and parts people usually have options. Your job post is often the first thing they see
+          about your dealership or brand, and they decide in seconds whether to read on. Here&apos;s how to write one that
+          answers their questions and makes applying easy.
+        </p>
+
+        <h2>1. Use a job title people actually search for</h2>
+        <p>
+          Candidates search with ordinary words: &quot;motorcycle technician,&quot; &quot;service advisor,&quot; &quot;parts
+          counter,&quot; &quot;powersports sales.&quot; Clever titles like &quot;Wrench Wizard&quot; or internal ones like &quot;Tech
+          II&quot; are harder to find.
+        </p>
+        <ul>
+          <li>Keep it short: the role, plus a level or specialty if it matters (&quot;Motorcycle Technician, Harley-Davidson experience&quot;).</li>
+          <li>Leave pay, slogans and exclamation points out of the title. Put them in the post.</li>
+          <li>Post one role per listing. A single &quot;Techs, porters and advisors wanted&quot; post is harder to search and harder to read.</li>
+        </ul>
+
+        <h2>2. Give the exact location</h2>
+        <p>
+          Location is one of the first filters job seekers use. Include the city, state and street address or area. If you
+          have several stores, say which one the job is at. For remote or hybrid roles at a brand or distributor, say so
+          plainly, and note any states or regions where the person must live.
+        </p>
+
+        <h2>3. Why should you list the pay range?</h2>
+        <p>
+          Pay is usually the first question a candidate has. A clear range saves everyone time and helps people who are
+          a good fit decide to apply instead of scrolling past.
+        </p>
+        <ul>
+          <li><strong>Be specific about how pay works.</strong> Hourly, salary, flat rate, commission, bonus or a mix. For flat-rate techs, give the rate range and whether there&apos;s a guaranteed minimum.</li>
+          <li><strong>Use a real range.</strong> A range so wide it says nothing doesn&apos;t help candidates.</li>
+          <li><strong>Mention extras.</strong> Sign-on bonuses, spiffs, tool allowances or seasonal bonuses belong here too.</li>
+        </ul>
+        <p>
+          Pay rules matter, too. A growing number of states and cities require employers to include a pay range in job
+          postings, and the rules differ on who is covered and what must be listed. Check the rules where you hire (and
+          where remote candidates may live), or ask an employment attorney or your HR provider.
+        </p>
+
+        <h2>4. Describe the job the way it really is</h2>
+        <p>
+          List the main duties in a short bulleted list, then add a sentence or two about the day. Be honest: if
+          Saturdays are required or summer is slammed, say so. The right people will appreciate it, and you&apos;ll get fewer
+          early quits.
+        </p>
+        <p>Helpful details to include:</p>
+        <ul>
+          <li>Brands and machine types you carry or make (street, dirt, ATV, side-by-side, watercraft).</li>
+          <li>Schedule and hours, including weekends and seasonal changes.</li>
+          <li>Team size: how many techs, advisors or parts staff they&apos;ll work with.</li>
+          <li>Who they report to.</li>
+        </ul>
+
+        <h2>5. Separate requirements from nice-to-haves</h2>
+        <p>
+          A long list of &quot;requirements&quot; can scare off good people who are one item short. Split it in two:
+        </p>
+        <ul>
+          <li><strong>Must have:</strong> only the true dealbreakers, such as a valid driver&apos;s license with motorcycle endorsement for test rides, or your own basic hand tools.</li>
+          <li><strong>Nice to have:</strong> manufacturer certifications, years of experience, specific dealer software, tech school training.</li>
+        </ul>
+        <p>
+          If you&apos;re willing to train the right person, say so. It widens your pool, especially for entry-level, porter,
+          setup and parts roles.
+        </p>
+
+        <h2>6. Include the perks riders care about</h2>
+        <p>
+          Standard benefits (health insurance, retirement plan, paid time off) belong in every post that offers them. Then
+          add the things that matter to people who ride:
+        </p>
+        <ul>
+          <li>Employee pricing on parts, accessories, gear or units.</li>
+          <li>Demo rides, ride days or company events.</li>
+          <li>Paid manufacturer training and certifications.</li>
+          <li>Tool allowances, tool programs or shop-provided specialty tools.</li>
+          <li>Climate-controlled shop, modern lifts and equipment, or a clean, well-organized workspace.</li>
+          <li>A clear path to grow, for example from setup tech to technician, or parts associate to parts manager.</li>
+        </ul>
+        <p>Only list perks you actually offer. Candidates will ask about them in the interview.</p>
+
+        <h2>7. Make applying simple</h2>
+        <p>
+          Every extra step loses applicants. Say exactly how to apply, what to send (a resume, or just a short form), and
+          what happens next, for example &quot;we reply to every applicant within a week.&quot; Then make sure someone
+          actually checks for new applications and responds quickly.
+        </p>
+
+        <h2>Complete posts show up better in Google&apos;s job search</h2>
+        <p>
+          Google&apos;s job search reads structured information from job pages. Its guidelines for job postings require
+          details such as the title, the hiring company, the location and a full description, and recommend including
+          the employer&apos;s actual base pay. Google also says the job description should be a complete picture of the role,
+          and that what&apos;s in the markup must appear on the page.
+        </p>
+        <p>
+          In plain terms: a listing with a clear title, real location, pay range and full description gives Google what
+          it looks for. A thin post with no pay or location has less to work with. Google decides what to show, so no one
+          can promise placement, but a complete post gives you the best chance.
+        </p>
+        <p>
+          Alluride adds Google&apos;s job markup to every listing automatically, using the details you enter, so the more
+          complete your post, the more Google has to read.
+        </p>
+
+        <h2>A quick checklist before you post</h2>
+        <ol>
+          <li>Plain, searchable job title</li>
+          <li>Exact location (or remote details)</li>
+          <li>Pay range and how pay works</li>
+          <li>Main duties and schedule</li>
+          <li>Must-haves separated from nice-to-haves</li>
+          <li>Benefits and rider perks you really offer</li>
+          <li>Clear steps to apply</li>
+        </ol>
+
+        <h2>Post your job on Alluride</h2>
+        <p>
+          Alluride is built for the motorcycle and powersports industry, so your post reaches people who know the
+          machines. See plans and pricing on the <Link href="/for-employers">For employers</Link> page, or{" "}
+          <Link href="/post-a-job">post a job</Link> now. Applications come straight to your Alluride dashboard.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: "what-a-flat-rate-technician-really-earns-and-how-to-earn-more",
     title: "What a flat-rate technician really earns, and how to earn more",
     tag: "Pay guide",

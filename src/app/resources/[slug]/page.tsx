@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ArticleCover } from "@/components/ArticleCover";
 import { ContentPage } from "@/components/ContentPage";
+import { ARTICLE_IMAGES } from "@/lib/resource-images";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { ARTICLES, getArticle } from "@/lib/resources";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -19,7 +21,10 @@ export async function generateMetadata({ params }: PageProps<"/resources/[slug]"
     title: a.title,
     description: a.description,
     alternates: { canonical: `/resources/${a.slug}` },
-    openGraph: { type: "article", title: a.title, description: a.description, publishedTime: a.published },
+    openGraph: {
+      type: "article", title: a.title, description: a.description, publishedTime: a.published,
+      ...(ARTICLE_IMAGES[a.slug] ? { images: [{ url: ARTICLE_IMAGES[a.slug].src, alt: ARTICLE_IMAGES[a.slug].alt }] } : {}),
+    },
   };
 }
 
@@ -48,10 +53,17 @@ export default async function ArticlePage({ params }: PageProps<"/resources/[slu
       title={a.title}
       updated={longDate(a.published)}
       crumbs={[{ href: "/resources", label: "Resources" }]}
+      white
     >
       <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(articleJsonLd)} />
+      {ARTICLE_IMAGES[a.slug] && (
+        <figure className="mb-8">
+          <ArticleCover slug={a.slug} tone={a.tone} className="aspect-[3/2] rounded-3xl" sizes="(min-width: 768px) 768px, 100vw" priority />
+          {ARTICLE_IMAGES[a.slug].credit && <figcaption className="mt-2 text-xs text-muted">{ARTICLE_IMAGES[a.slug].credit}</figcaption>}
+        </figure>
+      )}
       {/* Short direct answer first (helps readers, Google and AI answers) */}
-      <p className="rounded-3xl bg-white p-6 text-lg shadow-sm ring-1 ring-navy/5">
+      <p className="rounded-3xl bg-lavender p-6 text-lg">
         <strong className="block text-xs font-bold uppercase tracking-wider text-violet-ink">The short answer</strong>
         {a.answer}
       </p>

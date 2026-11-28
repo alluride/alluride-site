@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /** Standard layout for text pages: About, Help, Resources articles and legal pages. */
 export function ContentPage({
-  eyebrow, title, intro, updated, draftForLawyer = false, crumbs = [], children, wide = false,
+  eyebrow, title, intro, updated, draftForLawyer = false, crumbs = [], children, wide = false, white = false,
 }: {
   eyebrow?: string;
   title: string;
@@ -14,6 +14,8 @@ export function ContentPage({
   crumbs?: { href: string; label: string }[];
   children: React.ReactNode;
   wide?: boolean;
+  /** White body background for long reading (articles). */
+  white?: boolean;
 }) {
   const showDraft = draftForLawyer && process.env.NODE_ENV !== "production";
   const width = wide ? "max-w-6xl" : "max-w-3xl";
@@ -45,7 +47,13 @@ export function ContentPage({
           )}
         </div>
       </div>
-      <div className={`mx-auto px-4 py-12 sm:px-6 lg:px-8 ${width}`}>{children}</div>
+      {white ? (
+        <div className="bg-white">
+          <div className={`mx-auto px-4 py-12 sm:px-6 lg:px-8 ${width}`}>{children}</div>
+        </div>
+      ) : (
+        <div className={`mx-auto px-4 py-12 sm:px-6 lg:px-8 ${width}`}>{children}</div>
+      )}
     </>
   );
 }
