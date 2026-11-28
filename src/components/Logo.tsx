@@ -13,12 +13,12 @@ export function LogoMark({ className = "h-7 w-7" }: { className?: string }) {
 }
 
 export function Logo({ tone = "dark" }: { tone?: "dark" | "light" }) {
-  const markColor = tone === "dark" ? "text-violet-ink" : "text-lime";
+  const markColor = "text-violet";
   const textColor = tone === "dark" ? "text-navy" : "text-white";
   return (
     <Link href="/" className="inline-flex items-center gap-2" aria-label="Alluride home">
-      <LogoMark className={`h-7 w-8 ${markColor}`} />
-      <span className={`font-heading text-lg font-extrabold max-[359px]:hidden tracking-[0.1em] sm:text-xl sm:tracking-[0.12em] ${textColor}`}>
+      <LogoMark className={`h-8 w-9 ${markColor}`} />
+      <span className={`font-heading text-xl max-[359px]:hidden tracking-[0.08em] sm:text-2xl ${textColor}`}>
         ALLURIDE
       </span>
     </Link>

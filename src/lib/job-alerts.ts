@@ -103,7 +103,7 @@ export async function sendWeeklyAlerts() {
   const jobsHtml = list
     .map(
       (j) =>
-        `<p style="margin:0 0 14px;font-size:16px;line-height:1.45"><a href="${ORIGIN}/jobs/${esc(j.slug)}" style="color:#220F4F;font-weight:700">${esc(j.title)}</a><br><span style="color:#5b5470;font-size:14px">${esc(j.company_name)} · ${esc(j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", "))}${esc(pay(j))}</span></p>`,
+        `<p style="margin:0 0 14px;font-size:16px;line-height:1.45"><a href="${ORIGIN}/jobs/${esc(j.slug)}" style="color:#161616;font-weight:700">${esc(j.title)}</a><br><span style="color:#55555F;font-size:14px">${esc(j.company_name)} · ${esc(j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", "))}${esc(pay(j))}</span></p>`,
     )
     .join("");
   const subject = `${list.length} new motorcycle & powersports ${list.length === 1 ? "job" : "jobs"} this week`;
@@ -112,7 +112,7 @@ export async function sendWeeklyAlerts() {
     const unsub = `${ORIGIN}/alerts?unsubscribe=${s.token}`;
     const html = layout(
       h1("New jobs on Alluride this week") + jobsHtml + button(`${ORIGIN}/jobs`, "See all jobs"),
-      small(`You're getting this because you signed up for Alluride job alerts. <a href="${unsub}" style="color:#5b5470">Unsubscribe</a>`) +
+      small(`You're getting this because you signed up for Alluride job alerts. <a href="${unsub}" style="color:#55555F">Unsubscribe</a>`) +
         small(esc(address)),
     );
     return {

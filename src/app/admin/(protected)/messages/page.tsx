@@ -23,7 +23,7 @@ type Msg = {
 
 const KIND = {
   contact: { label: "Contact", cls: "bg-lavender" },
-  removal: { label: "Remove my info", cls: "bg-violet" },
+  removal: { label: "Remove my info", cls: "bg-violet text-white" },
   report: { label: "Job report", cls: "bg-lime" },
 };
 

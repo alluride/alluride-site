@@ -82,10 +82,10 @@ export async function sendBatch(list: Email[]): Promise<number> {
 export const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const NAVY = "#220F4F";
-const LIME = "#EEFF41";
-const SAND = "#F0EDE4";
-const MUTED = "#5b5470";
+const NAVY = "#161616";
+const LIME = "#CDFC58";
+const SAND = "#F6F6F7";
+const MUTED = "#55555F";
 
 export const button = (href: string, label: string) =>
   `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0"><tr><td style="background:${LIME};border-radius:999px"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-weight:700;color:${NAVY};text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;

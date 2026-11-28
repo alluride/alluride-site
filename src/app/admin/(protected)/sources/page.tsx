@@ -159,7 +159,7 @@ export default async function SourcesPage() {
                   General application
                   {general.get(s.id) ? <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">On</span>
                     : general.has(s.id) ? <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Off / expired</span>
-                    : s.general_suggested ? <span className="ml-2 rounded-full bg-violet px-2 py-0.5 text-xs">Suggested</span> : null}
+                    : s.general_suggested ? <span className="ml-2 rounded-full bg-violet px-2 py-0.5 text-xs text-white">Suggested</span> : null}
                 </summary>
                 <GeneralApplicationForm
                   id={s.id}

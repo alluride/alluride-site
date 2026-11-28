@@ -27,6 +27,6 @@ for (let i = -2; i <= N + 2; i++) {
   lines.push(`<path d="${d}"/>`);
 }
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g fill="none" stroke="#220F4F" stroke-opacity="0.11" stroke-width="1.2">${lines.join("")}</g></svg>`;
+const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><g fill="none" stroke="#161616" stroke-opacity="0.08" stroke-width="1.2">${lines.join("")}</g></svg>`;
 writeFileSync(new URL("../public/images/contours.svg", import.meta.url), svg);
 console.log(`contours.svg: ${(svg.length / 1024).toFixed(1)} KB`);

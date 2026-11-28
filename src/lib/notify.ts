@@ -113,7 +113,7 @@ export async function notifyJobLive(jobId: string) {
         p(`Your listing is now on the Alluride job board and in matching category and location pages. It runs until <strong>${esc(until)}</strong>.`) +
         p("We'll email you each time someone applies.") +
         button(`${ORIGIN}/jobs/${j.slug}`, "View your listing") +
-        small(`Manage it any time in your <a href="${ORIGIN}/employer" style="color:#5b5470">employer dashboard</a>.`),
+        small(`Manage it any time in your <a href="${ORIGIN}/employer" style="color:#55555F">employer dashboard</a>.`),
     );
   } catch (err) {
     console.error("notifyJobLive failed:", (err as Error).message);

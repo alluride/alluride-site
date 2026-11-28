@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Plus_Jakarta_Sans, Urbanist } from "next/font/google";
+import { Anton, Urbanist } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -7,16 +7,8 @@ import { Analytics } from "@/components/Analytics";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 const urbanist = Urbanist({ variable: "--font-urbanist", subsets: ["latin"] });
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["700", "800"],
-});
-const barlow = Barlow_Condensed({
-  variable: "--font-barlow",
-  subsets: ["latin"],
-  weight: ["700"],
-});
+// Anton: the tall, heavy display font for headlines (Alluride Colors V3 look)
+const anton = Anton({ variable: "--font-anton", subsets: ["latin"], weight: "400" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -38,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#220f4f",
+  themeColor: "#161616",
 };
 
 // Organization + WebSite structured data: tells Google and AI tools who Alluride is.
@@ -69,7 +61,7 @@ const orgJsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${jakarta.variable} ${barlow.variable} antialiased`}>
+    <html lang="en" className={`${urbanist.variable} ${anton.variable} antialiased`}>
       <body className="flex min-h-screen flex-col font-sans">
         <script
           type="application/ld+json"

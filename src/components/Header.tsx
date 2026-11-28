@@ -5,15 +5,15 @@ import { mainNav } from "@/lib/site";
 
 export function Header() {
   return (
-    <header className="sticky top-0 z-40 border-b border-navy/10 bg-sand/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-navy/95 text-white backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6 lg:px-8">
         <div className="flex items-center gap-8">
-          <Logo />
+          <Logo tone="light" />
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-6 text-[15px] font-medium">
               {mainNav.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="hover:text-violet-ink">
+                  <Link href={item.href} className="hover:text-lime">
                     {item.label}
                   </Link>
                 </li>
@@ -23,7 +23,7 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <Link href="/employer/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-violet-ink sm:inline">
+          <Link href="/employer/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-lime sm:inline">
             Sign in
           </Link>
           <Link
@@ -35,13 +35,13 @@ export function Header() {
 
           {/* Mobile menu: works without JavaScript */}
           <details className="group relative lg:hidden">
-            <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-lavender [&::-webkit-details-marker]:hidden">
+            <summary className="flex h-11 w-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-white/10 [&::-webkit-details-marker]:hidden">
               <MenuIcon />
               <span className="sr-only">Open menu</span>
             </summary>
             <nav
               aria-label="Mobile"
-              className="absolute right-0 mt-2 w-64 rounded-2xl border border-navy/10 bg-white p-2 shadow-xl"
+              className="absolute right-0 mt-2 w-64 rounded-2xl border border-navy/10 bg-white p-2 text-navy shadow-xl"
             >
               <ul className="flex flex-col">
                 {mainNav.map((item) => (

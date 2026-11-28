@@ -80,11 +80,11 @@ export default async function PublishPage({ params, searchParams }: PageProps<"/
           const p = PLANS[key];
           const highlight = key === "featured";
           return (
-            <form key={key} action={startPublish} className={`flex flex-col rounded-3xl p-6 shadow-sm ${highlight ? "bg-navy text-white" : key === "unlimited" ? "bg-violet" : "bg-white ring-1 ring-navy/5"}`}>
+            <form key={key} action={startPublish} className={`flex flex-col rounded-3xl p-6 shadow-sm ${highlight ? "bg-navy text-white" : key === "unlimited" ? "bg-violet text-white" : "bg-white ring-1 ring-navy/5"}`}>
               <input type="hidden" name="job_id" value={id} />
               <input type="hidden" name="plan" value={key} />
               <h2 className="font-heading text-xl font-bold">{p.name}</h2>
-              <p className={`mt-1 text-sm ${highlight ? "text-white/80" : key === "unlimited" ? "text-navy" : "text-muted"}`}>{p.blurb}</p>
+              <p className={`mt-1 text-sm ${highlight ? "text-white/80" : key === "unlimited" ? "text-white/90" : "text-muted"}`}>{p.blurb}</p>
               <p className="mt-4"><span className={`font-heading text-4xl font-extrabold ${highlight ? "text-lime" : ""}`}>${p.price}</span> <span className="text-sm">{p.per}</span></p>
               <ul className="mt-4 flex-1 space-y-2 text-sm">
                 {p.includes.map((i) => <li key={i}>✓ {i}</li>)}

@@ -3,9 +3,9 @@ import { ImageResponse } from "next/og";
 // Branded share-image card (1200×630) used for link previews on Facebook, LinkedIn, X, texts and Slack.
 export const OG_SIZE = { width: 1200, height: 630 };
 
-const NAVY = "#220F4F";
-const LIME = "#EEFF41";
-const VIOLET = "#B47AEA";
+const NAVY = "#161616";
+const LIME = "#CDFC58";
+const VIOLET = "#8C26F3";
 
 /** Urbanist (the site's font) from Google Fonts; falls back to the default font if it can't be fetched. */
 let fontCache: Promise<{ name: string; data: ArrayBuffer; weight: 500 | 800; style: "normal" }[]> | null = null;

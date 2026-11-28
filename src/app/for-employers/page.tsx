@@ -85,15 +85,15 @@ export default function ForEmployersPage() {
               const dark = key === "featured";
               const violet = key === "unlimited";
               return (
-                <div key={key} className={`flex flex-col rounded-3xl p-7 shadow-sm ${dark ? "bg-navy text-white shadow-xl" : violet ? "bg-violet" : "bg-white ring-1 ring-navy/5"}`}>
+                <div key={key} className={`flex flex-col rounded-3xl p-7 shadow-sm ${dark ? "bg-navy text-white shadow-xl" : violet ? "bg-violet text-white" : "bg-white ring-1 ring-navy/5"}`}>
                   <h3 className="font-heading text-2xl font-bold">{p.name}</h3>
                   {dark && <p className="mt-2 w-fit rounded-full bg-lime px-3 py-1 text-xs font-bold uppercase text-navy">Includes promotion</p>}
-                  <p className={`mt-2 ${dark ? "text-white/85" : violet ? "text-navy" : "text-muted"}`}>{p.blurb}</p>
+                  <p className={`mt-2 ${dark ? "text-white/85" : violet ? "text-white/90" : "text-muted"}`}>{p.blurb}</p>
                   <p className="mt-6">
                     <span className={`font-heading text-5xl font-extrabold ${dark ? "text-lime" : ""}`}>${p.price}</span>{" "}
                     <span className="text-sm">{p.per}</span>
                   </p>
-                  <p className={`text-sm ${dark ? "text-white/80" : violet ? "text-navy" : "text-muted"}`}>{p.recurring ? "Billed monthly. Cancel any time." : "One-time payment."}</p>
+                  <p className={`text-sm ${dark ? "text-white/80" : violet ? "text-white/90" : "text-muted"}`}>{p.recurring ? "Billed monthly. Cancel any time." : "One-time payment."}</p>
                   <Link href="/post-a-job" className={`mt-6 rounded-full px-6 py-3 text-center font-bold ${dark ? "bg-lime text-navy" : violet ? "bg-navy text-white" : "border-2 border-navy"}`}>
                     {violet ? "Start Unlimited" : dark ? "Post a featured job" : "Post a job"}
                   </Link>

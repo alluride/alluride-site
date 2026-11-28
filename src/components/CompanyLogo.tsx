@@ -5,10 +5,10 @@ const A_PATH =
   "M242 663 L440 270 Q452 247 475 239 L610 183 L573 253 L872 837 L697 768 Q640 650 520 642 Q400 640 330 775 L152 840 Q300 580 580 570 L603 570 L512 375 L428 553 Q320 590 242 663 Z";
 
 // Two placeholder versions from the brand kit:
-//  navy tile, violet A with lime outline  |  lime tile, navy A with violet outline
+//  near-black tile, violet A with lime outline  |  lime tile, near-black A with violet outline
 const variants = {
-  navy: { tile: "#220f4f", fill: "#b47aea", outline: "#eeff41" },
-  lime: { tile: "#eeff41", fill: "#220f4f", outline: "#b47aea" },
+  navy: { tile: "#161616", fill: "#8c26f3", outline: "#cdfc58" },
+  lime: { tile: "#cdfc58", fill: "#161616", outline: "#8c26f3" },
 } as const;
 
 const sizes = {

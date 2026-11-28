@@ -63,7 +63,7 @@ export const TruckIcon = ({ className = "h-5 w-5" }: P) => (
 /** Nonprofit: two hands holding a heart (violet heart, navy lines). */
 export const NonprofitIcon = ({ className = "h-4 w-4" }: P) => (
   <svg {...base} className={className}>
-    <path d="M12 7.4C10.9 5.2 7.5 5.5 7.5 8c0 1.9 2.6 3.7 4.5 5.1 1.9-1.4 4.5-3.2 4.5-5.1 0-2.5-3.4-2.8-4.5-.6z" fill="#B47AEA" />
+    <path d="M12 7.4C10.9 5.2 7.5 5.5 7.5 8c0 1.9 2.6 3.7 4.5 5.1 1.9-1.4 4.5-3.2 4.5-5.1 0-2.5-3.4-2.8-4.5-.6z" fill="#8C26F3" />
     <path d="M3 9.5v6.2c0 .9.4 1.7 1.1 2.2L8 21v2" />
     <path d="M8 21l-2.4-3.6a1.4 1.4 0 0 1 2.2-1.7L10.3 18.5" />
     <path d="M21 9.5v6.2c0 .9-.4 1.7-1.1 2.2L16 21v2" />

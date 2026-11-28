@@ -13,7 +13,7 @@ export function LogoBanner({ heading, logos }: { heading: string; logos: BannerL
       <Link
         href={`/jobs?q=${encodeURIComponent(l.name)}`}
         tabIndex={hidden ? -1 : undefined}
-        className="flex h-16 w-36 items-center justify-center rounded-2xl bg-white px-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:h-20 sm:w-44"
+        className="flex h-16 w-36 items-center justify-center rounded-2xl bg-white px-4 transition hover:-translate-y-0.5 hover:shadow-md sm:h-20 sm:w-44"
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- small logos from our own storage */}
         <img src={l.logoUrl} alt={hidden ? "" : `${l.name} jobs`} className="max-h-10 max-w-full object-contain sm:max-h-12" loading="lazy" />
@@ -22,11 +22,11 @@ export function LogoBanner({ heading, logos }: { heading: string; logos: BannerL
   );
 
   return (
-    <section aria-labelledby="logo-banner-heading" className="border-t border-white/10 bg-navy py-10 text-white">
-      <h2 id="logo-banner-heading" className="px-4 text-center text-xs font-bold uppercase tracking-[0.14em] text-white/85">
+    <section aria-labelledby="logo-banner-heading" className="bg-lime py-7 text-navy">
+      <h2 id="logo-banner-heading" className="px-4 text-center text-xs font-extrabold uppercase tracking-[0.2em]">
         {heading}
       </h2>
-      <div className="logo-marquee group mt-6 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+      <div className="logo-marquee group mt-5 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
         <div className="logo-marquee-track flex w-max group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
           <ul className="logo-marquee-list flex gap-4 pr-4">{base.map((l, i) => tile(l, i, false))}</ul>
           {/* second copy makes the loop seamless; hidden from screen readers and keyboard */}

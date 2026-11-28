@@ -1,36 +1,42 @@
 @import "tailwindcss";
 
-/* Alluride brand tokens (from Brand_Kit.jpg) */
+/* Alluride brand tokens (Alluride Colors V3, 2026-11-28).
+   Token names kept from V1 so every page picks up the new look:
+   navy = near-black, violet = electric violet, lime = lime, sand = off-white. */
 @theme {
-  --color-navy: #220f4f;
-  --color-violet: #b47aea;
-  --color-violet-ink: #6a3da5; /* darker violet for small text: passes WCAG AA on light backgrounds */
-  --color-lavender: #e0ddf0;
-  --color-sand: #f0ede4;
-  --color-lime: #eeff41;
-  --color-muted: #4b4268; /* secondary text on light backgrounds */
+  --color-navy: #161616;
+  --color-violet: #8c26f3;
+  --color-violet-ink: #6b1bc0; /* darker violet for small text on light backgrounds (WCAG AA) */
+  --color-violet-soft: #c98bff; /* lighter violet for text on dark backgrounds (WCAG AA) */
+  --color-lavender: #f1e6fe;
+  --color-sand: #f6f6f7;
+  --color-lime: #cdfc58;
+  --color-muted: #55555f; /* secondary text on light backgrounds */
 
   --font-sans: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-barlow), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-anton), Impact, ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anton), Impact, ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Anton has one weight: never fake-bold it */
+.font-heading, .font-display { font-weight: 400 !important; letter-spacing: 0.01em; }
+/* Page and section headlines are uppercase, like the home page */
+h1.font-heading, h2.font-heading, h1 .font-heading { text-transform: uppercase; }
 
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  /* Sand with faint topographic contour lines (made by scripts/make-contours.mjs).
-     White cards, lavender and navy sections sit on top and cover it. */
-  background: var(--color-sand) url("/images/contours.svg") repeat top center / 1200px 900px;
+  background: var(--color-sand);
   color: var(--color-navy);
 }
 
 /* ---------- Long-form text (articles, legal pages, help) ---------- */
 .prose-a { font-size: 1.0625rem; line-height: 1.75; }
 .prose-a > * + * { margin-top: 1rem; }
-.prose-a h2 { margin-top: 2.5rem; font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
-.prose-a h3 { margin-top: 1.75rem; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; }
+.prose-a h2 { margin-top: 2.5rem; font-family: var(--font-sans); font-size: 1.6rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.prose-a h3 { margin-top: 1.75rem; font-family: var(--font-sans); font-size: 1.2rem; font-weight: 800; }
 .prose-a ul { list-style: disc; padding-left: 1.4rem; }
 .prose-a ol { list-style: decimal; padding-left: 1.4rem; }
 .prose-a li + li { margin-top: 0.4rem; }
@@ -39,7 +45,7 @@ body {
 .prose-a a:hover { color: var(--color-violet-ink); }
 .prose-a strong { font-weight: 700; }
 .prose-a table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-.prose-a th, .prose-a td { border: 1px solid rgb(34 15 79 / 0.15); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
+.prose-a th, .prose-a td { border: 1px solid rgb(22 22 22 / 0.15); padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; }
 .prose-a th { background: var(--color-lavender); }
 .prose-a blockquote { border-left: 4px solid var(--color-violet); padding-left: 1rem; color: var(--color-muted); }
 
@@ -84,6 +90,15 @@ body {
   animation: allu-shine 0.8s ease-out 0.1s;
 }
 
+/* ---------- Home page motion ---------- */
+@keyframes hero-push { from { transform: scale(1); } to { transform: scale(1.08) translateX(-1.5%); } }
+.hero-photo { animation: hero-push 18s ease-in-out infinite alternate; transform-origin: 70% 60%; }
+@keyframes mega-shake { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-4deg); } 20% { transform: rotate(3deg); } 30% { transform: rotate(-2deg); } 40% { transform: rotate(0); } }
+.mega { animation: mega-shake 3s ease-in-out infinite; transform-origin: 70% 60%; }
+@keyframes mega-wave { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.mega-wave { animation: mega-wave 1.2s ease-in-out infinite; }
+.mega-wave-2 { animation-delay: 0.3s; }
+
 /* ---------- Scrolling logo banner ---------- */
 @keyframes logo-marquee {
   from { transform: translateX(0); }
@@ -95,6 +110,7 @@ body {
   html {
     scroll-behavior: auto;
   }
+  .hero-photo, .mega, .mega-wave { animation: none; }
   .logo-marquee-track { animation: none; width: auto; justify-content: center; }
   .logo-marquee-list { flex-wrap: wrap; justify-content: center; padding-inline: 1rem; }
   .logo-marquee-copy { display: none; }

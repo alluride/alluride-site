@@ -4,7 +4,7 @@ import { ARTICLE_IMAGES } from "@/lib/resource-images";
 
 const tones = {
   navy: "bg-navy text-violet",
-  violet: "bg-violet text-navy",
+  violet: "bg-violet text-white",
   lime: "bg-lime text-violet-ink",
 } as const;
 

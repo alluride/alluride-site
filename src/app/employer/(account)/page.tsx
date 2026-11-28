@@ -12,7 +12,7 @@ export const metadata = { title: "My jobs" };
 const STATUS_LABEL: Record<string, { label: string; cls: string }> = {
   active: { label: "Live", cls: "bg-lime text-navy" },
   draft: { label: "Not published", cls: "bg-lavender text-navy" },
-  review: { label: "Being checked", cls: "bg-violet text-navy" },
+  review: { label: "Being checked", cls: "bg-violet text-white" },
   removed: { label: "Closed", cls: "bg-navy/10 text-muted" },
   rejected: { label: "Not approved", cls: "bg-red-100 text-red-800" },
 };
