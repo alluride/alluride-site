@@ -313,7 +313,7 @@ export default async function Home() {
             </p>
           </div>
           <div className="flex flex-col items-start gap-6 lg:items-end">
-            <Megaphone className="hidden w-[300px] sm:block" />
+            <Megaphone className="mb-12 hidden w-[300px] sm:block" />
             <div className="flex flex-wrap gap-3">
               <Link href="/post-a-job" className="rounded-full bg-lime px-7 py-4 font-extrabold text-navy hover:brightness-95">
                 Post a job
