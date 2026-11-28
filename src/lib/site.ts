@@ -2,7 +2,14 @@
 export const SITE_URL = "https://alluride.com";
 export const SITE_NAME = "Alluride";
 export const SITE_DESCRIPTION =
-  "Alluride is the job board for the motorcycle and powersports industry. Find technician, service advisor, parts, sales and management jobs at dealerships, brands and shops.";
+  "Alluride is the job board built for the powersports and motorcycle industry, connecting skilled people with dealerships, manufacturers and aftermarket brands.";
+
+/** Eric's brand summary (2026-11-28). Used on About and in llms.txt so every place says the same thing. */
+export const SITE_SUMMARY = [
+  "Alluride is the job board built for the powersports and motorcycle industry. We connect skilled people with the dealerships, manufacturers, and aftermarket brands that keep riders moving.",
+  "Our listings cover jobs across the industry, including certified technicians, service managers, district sales reps, and corporate roles nationwide. Employers can reach candidates who already know the industry. Job seekers can find careers that match their skills and their love of riding.",
+  "Whether you're hiring your next lead tech or looking for your next job, Alluride is where the motorcycle and powersports industry hires.",
+];
 
 export const mainNav = [
   { label: "Find jobs", href: "/jobs" },

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AlluHelmet } from "@/components/AlluHelmet";
 import { ContentPage } from "@/components/ContentPage";
+import { SITE_SUMMARY } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About Alluride",
   description:
-    "Alluride is the job board built for the motorcycle and powersports industry, connecting riders and industry pros with dealerships, brands, shops and race teams.",
+    "Alluride is the job board built for the powersports and motorcycle industry, connecting skilled people with dealerships, manufacturers and aftermarket brands.",
   alternates: { canonical: "/about" },
 };
 
@@ -15,9 +16,12 @@ export default function AboutPage() {
     <ContentPage
       eyebrow="About"
       title="Built for the people who keep the industry rolling"
-      intro="Alluride is the job board for the motorcycle and powersports industry. We connect technicians, service advisors, parts pros, salespeople and brand teams with the dealerships, OEMs, gear makers and shops that need them."
+      intro={SITE_SUMMARY[0]}
     >
       <div className="prose-a">
+        <p>{SITE_SUMMARY[1]}</p>
+        <p><strong>{SITE_SUMMARY[2]}</strong></p>
+
         <h2>Why Alluride exists</h2>
         <p>
           The powersports world runs on people who know the difference between a valve adjustment and a carb sync, who
