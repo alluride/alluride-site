@@ -6,7 +6,7 @@ export const SITE_DESCRIPTION =
 
 /** Eric's brand summary (2026-11-28). Used on About and in llms.txt so every place says the same thing. */
 export const SITE_SUMMARY = [
-  "Alluride is the job board built for the powersports and motorcycle industry. We connect skilled people with the dealerships, manufacturers, and aftermarket brands that keep riders moving.",
+  "Alluride is the #1 job board built for the powersports and motorcycle industry. We connect skilled people with the dealerships, manufacturers, and aftermarket brands that keep riders moving.",
   "Our listings cover jobs across the industry, including certified technicians, service managers, district sales reps, and corporate roles nationwide. Employers can reach candidates who already know the industry. Job seekers can find careers that match their skills and their love of riding.",
   "Whether you're hiring your next lead tech or looking for your next job, Alluride is where the motorcycle and powersports industry hires.",
 ];
