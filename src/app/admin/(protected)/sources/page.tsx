@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./actions";
 import { AddSourceForm, CheckNowButton, CompanyDetailsForm, DeleteSourceForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
 import { nowMs } from "@/lib/employer";
+import { SourceSearch } from "./SourceSearch";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -72,6 +73,7 @@ export default async function SourcesPage() {
   return (
     <>
       <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Sources</h1>
+      {sources.length > 0 && <SourceSearch total={sources.length} />}
       <p className="mt-2 max-w-2xl text-muted">
         Employers whose own careers pages Alluride imports jobs from. New jobs go to <strong>Review</strong> before
         they appear on the site. Jobs that disappear from a careers page are taken down automatically.
@@ -97,7 +99,11 @@ export default async function SourcesPage() {
       ) : (
         <ul className="mt-4 space-y-4">
           {sources.map((s) => (
-            <li key={s.id} className={`rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 ${s.active ? "" : "opacity-60"}`}>
+            <li
+              key={s.id}
+              data-source-search={[s.company_name, s.company_type, s.website, s.careers_url, s.location, s.slug].filter(Boolean).join(" ").toLowerCase()}
+              className={`scroll-mt-36 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 ${s.active ? "" : "opacity-60"}`}
+            >
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex min-w-0 gap-4">
                   <CompanyLogo logoUrl={s.logo_url} color={s.logo_color} />
