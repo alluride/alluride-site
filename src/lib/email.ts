@@ -86,6 +86,7 @@ const NAVY = "#161616";
 const LIME = "#CDFC58";
 const SAND = "#F6F6F7";
 const MUTED = "#55555F";
+const VIOLET = "#8C26F3";
 
 export const button = (href: string, label: string) =>
   `<table role="presentation" cellspacing="0" cellpadding="0" style="margin:24px 0"><tr><td style="background:${LIME};border-radius:999px"><a href="${esc(href)}" style="display:inline-block;padding:14px 28px;font-weight:700;color:${NAVY};text-decoration:none;font-size:16px">${esc(label)}</a></td></tr></table>`;
@@ -106,8 +107,9 @@ export function layout(content: string, footer = "") {
 <body style="margin:0;padding:0;background:${SAND};font-family:Urbanist,Segoe UI,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:${SAND}"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px">
-<tr><td style="background:${NAVY};border-radius:20px 20px 0 0;padding:18px 24px">
-<a href="${ORIGIN}" style="color:#ffffff;text-decoration:none;font-weight:800;letter-spacing:3px;font-size:18px">ALLU<span style="color:${LIME}">RIDE</span></a></td></tr>
+<tr><td style="background:${NAVY};border-radius:20px 20px 0 0;padding:20px 24px">
+<a href="${ORIGIN}" style="color:#ffffff;text-decoration:none;font-weight:800;letter-spacing:3px;font-size:18px"><img src="${SITE_URL}/images/email-logo.png" width="174" height="31" alt="ALLURIDE" style="display:block;border:0;height:31px;width:174px;color:#ffffff;font-weight:800;letter-spacing:3px;font-size:18px"></a></td></tr>
+<tr><td style="padding:0;font-size:0;line-height:0"><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td width="70%" height="5" style="background:${VIOLET};font-size:0;line-height:0">&nbsp;</td><td width="30%" height="5" style="background:${LIME};font-size:0;line-height:0">&nbsp;</td></tr></table></td></tr>
 <tr><td style="background:#ffffff;border-radius:0 0 20px 20px;padding:28px 24px">${content}</td></tr>
 <tr><td style="padding:16px 8px;text-align:center">${small(`Alluride · Motorcycle &amp; powersports jobs · <a href="${ORIGIN}" style="color:${MUTED}">alluride.com</a>`)}${footer}</td></tr>
 </table></td></tr></table></body></html>`;
