@@ -302,7 +302,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     // (Bot walls such as "Just a moment..." can't be judged this way, so those go on to Firecrawl.)
     const look = await freeLook(source.careers_url);
     if (look && (look.status === 404 || look.status === 410)) {
-      return finish(false, `Careers page not found (${look.status}). Update the link in Sources. No credits used.`);
+      return finish(false, `Careers page not found (${look.status}). Update the link in admin Companies. No credits used.`);
     }
     const botWall = !look || look.status >= 400 || /just a moment|attention required|enable javascript and cookies/i.test(look.text.slice(0, 400));
     if (!botWall && look.text.length > 500 && !/(jobs?|careers?|positions?|hiring|employment|apply|openings?|resumes?|join (our|the) (team|crew))/i.test(look.text)) {
@@ -345,7 +345,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const list = await firecrawl(source.careers_url, [{ type: "json", schema: listSchema }]);
     spent += COST.ai;
     const listed = (list.json as { jobs?: ListedJob[]; accepts_general_applications?: boolean }) ?? {};
-    // Flag companies whose careers page takes general applications (shown in admin Sources and Review)
+    // Flag companies whose careers page takes general applications (shown in admin Companies and Review)
     if (listed.accepts_general_applications) {
       await supabase.from("employer_sources").update({ general_suggested: true }).eq("id", source.id);
     }
@@ -482,7 +482,7 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
       skipped ? `${skipped} non-job links skipped` : "",
       gone.length ? `${gone.length} removed` : "",
       fresh.length > processed ? `${fresh.length - processed} more next check` : "",
-      jobs.length === 0 && listed.accepts_general_applications ? "looks like a general application page: turn it on in Sources" : "",
+      jobs.length === 0 && listed.accepts_general_applications ? "looks like a general application page: turn it on in admin Companies" : "",
       `~${spent} credits used`,
       problems.length ? `${problems.length} couldn't be read` : "",
     ].filter(Boolean);

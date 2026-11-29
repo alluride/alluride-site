@@ -10,7 +10,7 @@ import { SourceSearch } from "./SourceSearch";
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
 
-export const metadata = { title: "Sources" };
+export const metadata = { title: "Companies" };
 
 type SourceRow = {
   id: string;
@@ -72,7 +72,7 @@ export default async function SourcesPage() {
 
   return (
     <>
-      <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Sources</h1>
+      <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Companies</h1>
       {sources.length > 0 && <SourceSearch total={sources.length} />}
       <p className="mt-2 max-w-2xl text-muted">
         Employers whose own careers pages Alluride imports jobs from. New jobs go to <strong>Review</strong> before

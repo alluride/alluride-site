@@ -50,7 +50,7 @@ async function Gate({ children }: { children: React.ReactNode }) {
                 </span>
               )}
             </Link>
-            <Link href="/admin/sources" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Sources</Link>
+            <Link href="/admin/companies" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Companies</Link>
             <Link href="/admin/leads" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Leads</Link>
             <Link href="/admin/messages" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Messages</Link>
             <Link href="/admin/subscribers" className="rounded-full bg-white/10 px-4 py-2 hover:bg-white/20">Subscribers</Link>

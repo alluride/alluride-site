@@ -16,5 +16,5 @@ export const DEPARTMENTS = [
   "Volunteer",
 ] as const;
 
-/** A general application stays live this long, then Eric renews it in admin Sources. */
+/** A general application stays live this long, then Eric renews it in admin Companies. */
 export const GENERAL_DAYS = 90;

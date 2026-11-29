@@ -109,7 +109,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
       {suggested > 0 && (
         <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold text-navy">
           {suggested} {suggested === 1 ? "company looks like it takes" : "companies look like they take"} general applications.{" "}
-          <Link href="/admin/sources" className="underline">Check them in Sources</Link>.
+          <Link href="/admin/companies" className="underline">Check them in Companies</Link>.
         </p>
       )}
       <p className="mt-2 max-w-2xl text-muted">
@@ -146,7 +146,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
           </p>
           {tab === "waiting" && (
             <p className="mt-2 text-muted">
-              New imported jobs appear here. Add employers and run checks on the <Link href="/admin/sources" className="underline">Sources</Link> page.
+              New imported jobs appear here. Add employers and run checks on the <Link href="/admin/companies" className="underline">Companies</Link> page.
             </p>
           )}
         </div>

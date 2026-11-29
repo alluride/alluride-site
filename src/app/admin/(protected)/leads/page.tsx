@@ -34,7 +34,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
       <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Leads</h1>
       <p className="mt-2 max-w-2xl text-muted">
         Companies to pitch Alluride to: a free first job post in exchange for a testimonial. When one says yes, add
-        their careers page on <Link href="/admin/sources" className="underline">Sources</Link> and mark them as a partner.
+        their careers page on <Link href="/admin/companies" className="underline">Companies</Link> and mark them as a partner.
       </p>
 
       <div className="mt-8"><AddLeadForm /></div>

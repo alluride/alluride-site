@@ -42,14 +42,14 @@ export async function addSource(_prev: FormState, fd: FormData): Promise<FormSta
   if (error) {
     return { status: "error", message: error.code === "23505" ? "That careers page is already on your list." : "Couldn't save. Try again." };
   }
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   return { status: "ok", message: `${company_name} added. Click "Check now" to import its jobs.` };
 }
 
 export async function runCheck(_prev: FormState, fd: FormData): Promise<FormState> {
   if (!(await getAdmin())) return NOT_SIGNED_IN;
   const result = await checkSource(String(fd.get("id")));
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   revalidatePath("/admin", "layout"); // refreshes the Jobs page and the waiting-jobs badge in the menu
   updateTag("jobs"); // removed jobs disappear from the site right away
   return { status: result.ok ? "ok" : "error", message: result.message };
@@ -71,7 +71,7 @@ export async function uploadLogo(_prev: FormState, fd: FormData): Promise<FormSt
   if (error) return { status: "error", message: "Upload failed. Try again." };
   await setSourceLogo(id, supabase.storage.from("logos").getPublicUrl(path).data.publicUrl);
 
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   updateTag("jobs");
   return { status: "ok", message: "Logo updated on all this company's jobs." };
 }
@@ -79,7 +79,7 @@ export async function uploadLogo(_prev: FormState, fd: FormData): Promise<FormSt
 export async function removeLogo(fd: FormData) {
   if (!(await getAdmin())) return;
   await setSourceLogo(String(fd.get("id")), null);
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   updateTag("jobs");
 }
 
@@ -90,7 +90,7 @@ export async function togglePartner(fd: FormData) {
     .from("employer_sources")
     .update({ is_partner: fd.get("is_partner") === "true" })
     .eq("id", String(fd.get("id")));
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   updateTag("jobs"); // refresh the home page banner
 }
 
@@ -101,7 +101,7 @@ export async function setEmployerVerified(fd: FormData) {
     .from("employer_sources")
     .update({ employer_verified: fd.get("verified") === "true" })
     .eq("id", String(fd.get("id")));
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
 }
 
 export async function toggleActive(fd: FormData) {
@@ -110,7 +110,7 @@ export async function toggleActive(fd: FormData) {
     .from("employer_sources")
     .update({ active: fd.get("active") === "true" })
     .eq("id", String(fd.get("id")));
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
 }
 
 /**
@@ -207,7 +207,7 @@ export async function saveCompanyDetails(_prev: FormState, fd: FormData): Promis
     })
     .eq("id", String(fd.get("id")));
   if (error) return { status: "error", message: "Couldn't save. Try again." };
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   updateTag("jobs"); // refresh the public Companies pages
   return { status: "ok", message: "Saved" };
 }
@@ -267,7 +267,7 @@ export async function saveGeneralApplication(_prev: FormState, fd: FormData): Pr
       : await db.from("jobs").insert({ ...row, source_id: id, slug: `${GENERAL_PREFIX}${s.slug ?? id}` });
     if (error) return { status: "error", message: `Couldn't save: ${error.message}` };
   }
-  revalidatePath("/admin/sources");
+  revalidatePath("/admin/companies");
   updateTag("jobs");
   return { status: "ok", message: on ? `Live for ${GENERAL_DAYS} days` : "Turned off" };
 }
