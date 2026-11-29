@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const ORDER: PlanKey[] = ["single", "featured", "unlimited"];
 
 const faqs = [
-  ["Where will my job appear?", "On the Alluride job board, on your company page, in matching category and location pages, and in Google's job search. Featured posts are also pinned to the top for seven days and included in one jobs newsletter while the listing is live."],
+  ["Where will my job appear?", "On the Alluride job board, on your company page, in matching category and location pages, and in Google's job search. It's also ready to be cited by AI tools like Claude, ChatGPT and Copilot. Featured posts are also pinned to the top for seven days and included in one jobs newsletter while the listing is live."],
   ["Do applicants apply on my site?", "Candidates apply on Alluride, and every application lands in your employer dashboard with their resume, contact details and a note. You also get an email for each new applicant."],
   ["What will I be able to measure?", "A views and applications report for every listing: how many people saw it and how many applied."],
   ["Can a listing run longer than 30 days?", `Yes. A 120-day listing is $${PLANS.extended.price}, and you'll see that option before checkout.`],
