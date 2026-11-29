@@ -53,6 +53,8 @@ export type Job = {
   departments?: string[];
   /** Company this posting belongs to (employer_sources id). */
   sourceId?: string;
+  /** The employer chose to hide its name, logo and website. */
+  confidential?: boolean;
 };
 
 export const sampleJobs: Job[] = [

@@ -38,7 +38,12 @@ type JobRow = {
   kind: "opening" | "general";
   departments: string[] | null;
   source_id: string | null;
+  confidential: boolean;
 };
+
+// The public job columns (employer_id and other private fields can't be read with the public key).
+const PUBLIC_COLUMNS =
+  "id, slug, title, category, job_category, company_name, company_type, company_website, logo_color, city, state, remote_region, workplace, employment_type, salary_min, salary_max, salary_unit, level, level_key, logo_url, tags, summary, responsibilities, requirements, benefits, featured_until, early_applicant, source, external_apply_url, date_posted, valid_through, kind, departments, source_id, confidential";
 
 function timeAgo(iso: string, now: number) {
   const mins = Math.max(1, Math.round((now - new Date(iso).getTime()) / 60_000));
@@ -87,6 +92,7 @@ function toJob(r: JobRow, now: number): Job {
     kind: r.kind ?? "opening",
     departments: r.departments ?? [],
     sourceId: r.source_id ?? undefined,
+    confidential: !!r.confidential,
   };
 }
 
@@ -101,11 +107,11 @@ async function getLivePostings(): Promise<Job[]> {
 
   const { data, error } = await createPublicClient()
     .from("jobs")
-    .select("*")
+    .select(PUBLIC_COLUMNS)
     .order("date_posted", { ascending: false });
   if (error) throw new Error(`Could not load jobs: ${error.message}`);
   const now = Date.now();
-  return (data as JobRow[]).map((r) => toJob(r, now));
+  return (data as unknown as JobRow[]).map((r) => toJob(r, now));
 }
 
 /** Real job openings only. General applications are never counted or marked up as jobs. */
