@@ -40,7 +40,7 @@ export default function ForEmployersPage() {
             <p className="mt-4 max-w-2xl text-lg text-white/90">
               Post your technician, service, parts, sales and management roles where the industry looks for work.
               Applications land in your dashboard, and every listing shows up in Google&apos;s job search and is ready to be
-              cited by AI tools like ChatGPT and Copilot.
+              cited by AI tools like Claude, ChatGPT and Copilot.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/post-a-job" className="rounded-full bg-lime px-7 py-3.5 font-bold text-navy hover:brightness-95">Post a job</Link>
