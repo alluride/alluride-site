@@ -309,7 +309,8 @@ export default async function Home() {
             </h2>
             <p className="mt-5 max-w-2xl text-lg sm:text-xl">
               Post a role in minutes and get in front of technicians, advisors and sales pros who already speak
-              powersports. Every listing also appears in Google&apos;s job search.
+              powersports. Every listing shows up in Google&apos;s job search and is ready to be cited by AI tools like
+              Claude, ChatGPT and Copilot.
             </p>
           </div>
           <div className="flex flex-col items-start gap-6 lg:items-end">
