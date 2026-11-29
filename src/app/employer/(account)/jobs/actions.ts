@@ -9,7 +9,9 @@ import { STATUSES } from "@/lib/sample-applications";
 import { checkoutForJob, checkoutForUnlimited, publishJob } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { PlanKey } from "@/lib/plans";
-import { CONFIDENTIAL_NAME } from "@/lib/site";
+import { CONFIDENTIAL_NAME, SITE_URL } from "@/lib/site";
+import { after } from "next/server";
+import { jobUrls, pingIndexNow, pingJobs } from "@/lib/indexnow";
 
 export type JobFormState = { status: "idle" | "error"; message?: string; values?: Record<string, string> };
 
@@ -109,7 +111,7 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
   const newSlug = () => `${slugify(`${v.title} ${confidential ? "confidential" : c.company_name} ${place}`)}-${crypto.randomUUID().slice(0, 4)}`;
   if (id) {
     // Switching to confidential: give it a new web address without the company name in it
-    const { data: was } = await db.from("jobs").select("confidential").eq("id", id).maybeSingle();
+    const { data: was } = await db.from("jobs").select("confidential, slug, status").eq("id", id).maybeSingle();
     const { error } = await db
       .from("jobs")
       .update(confidential && !was?.confidential ? { ...row, slug: newSlug() } : row)
@@ -117,6 +119,11 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
       .eq("employer_id", ctx.employer.id);
     if (error) return fail("Couldn't save. Please try again.");
     updateTag("jobs");
+    if (was?.status === "active") {
+      // A live listing changed: tell Bing & co. (old address too, in case it moved)
+      const oldUrl = `${SITE_URL}/jobs/${was.slug}`;
+      after(async () => pingIndexNow([oldUrl, ...(await jobUrls([id]))]));
+    }
     redirect(`/employer/jobs/${id}?saved=1`);
   }
 
@@ -171,6 +178,7 @@ export async function closeJob(fd: FormData) {
   if (!(await ownsJob(ctx, id))) redirect("/employer");
   await createAdminClient().from("jobs").update({ status: "removed" }).eq("id", id).eq("employer_id", ctx.employer.id);
   updateTag("jobs");
+  after(() => pingJobs([id])); // taken down: tell Bing & co.
   redirect(`/employer/jobs/${id}?closed=1`);
 }
 

@@ -2,6 +2,7 @@ import "server-only";
 import Stripe from "stripe";
 import { after } from "next/server";
 import { notifyJobLive } from "./notify";
+import { pingJobs } from "./indexnow";
 import { createAdminClient } from "./supabase/server";
 import { PLANS, type PlanKey } from "./plans";
 import type { EmployerContext } from "./employer";
@@ -95,6 +96,7 @@ export async function publishJob(jobId: string, plan: PlanKey) {
     .eq("id", jobId);
   // "Your job is live" email (only sends if it went live, not if it's waiting for Eric's check)
   after(() => notifyJobLive(jobId));
+  if (company?.employer_verified) after(() => pingJobs([jobId])); // live now: tell Bing & co.
 }
 
 /** Copies a Stripe subscription's state onto the employer. */

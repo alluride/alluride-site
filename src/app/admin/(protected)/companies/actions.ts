@@ -5,6 +5,7 @@ import { checkSource, setSourceLogo } from "@/lib/importer";
 import { DEPARTMENTS, GENERAL_DAYS, GENERAL_PREFIX } from "@/lib/general-applications";
 import { prepareLogo } from "@/lib/logo-image";
 import { getAdmin } from "@/lib/supabase/auth";
+import { jobUrls, pingIndexNow } from "@/lib/indexnow";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type FormState = { status: "idle" | "ok" | "error"; message?: string };
@@ -154,8 +155,10 @@ export async function deleteSource(_prev: FormState, fd: FormData): Promise<Form
         message: `Not deleted: ${count} ${count === 1 ? "person has" : "people have"} applied to this company's jobs. Pause imports instead so their applications are kept.`,
       };
     }
+    const urls = await jobUrls(jobIds); // before they're gone
     const { error } = await db.from("jobs").delete().in("id", jobIds);
     if (error) return { status: "error", message: "Couldn't delete its jobs. Try again." };
+    await pingIndexNow(urls);
   }
   if (employerIds.length) {
     const { error } = await db.from("employers").delete().in("id", employerIds);

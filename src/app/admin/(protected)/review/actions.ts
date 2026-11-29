@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { notifyJobLive } from "@/lib/notify";
+import { jobUrls, pingIndexNow, pingJobs } from "@/lib/indexnow";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -61,8 +62,10 @@ async function setStatus(fd: FormData, from: string[], to: string, action: strin
     );
     // Employer jobs Eric just approved: tell the employer it's live (imported jobs are skipped inside)
     after(() => Promise.all(list.map((id) => notifyJobLive(id))));
+    after(() => pingJobs(list)); // tell Bing & co. right away
   } else if (list.length) {
     await supabase.from("jobs").update({ status: to }).in("id", list).in("status", from);
+    if (from.includes("active")) after(() => pingJobs(list)); // taken down
   }
   done(tabOf(fd), action, list.length);
 }
@@ -90,6 +93,10 @@ export async function deleteJobs(fd: FormData) {
     : { data: [] };
   const protectedIds = new Set((withApps ?? []).map((a) => a.job_id));
   const deletable = list.filter((id) => !protectedIds.has(id));
-  if (deletable.length) await supabase.from("jobs").delete().in("id", deletable);
+  if (deletable.length) {
+    const urls = await jobUrls(deletable); // before they're gone
+    await supabase.from("jobs").delete().in("id", deletable);
+    after(() => pingIndexNow(urls));
+  }
   done(tabOf(fd), "deleted", deletable.length, list.length - deletable.length);
 }

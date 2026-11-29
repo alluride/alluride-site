@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { prepareLogo } from "./logo-image";
 import { JOB_CATEGORIES } from "./job-categories";
 import { createAdminClient } from "./supabase/server";
+import { pingJobs } from "./indexnow";
 
 /*
  * Job importer: reads an employer's own careers page with Firecrawl and turns its jobs into
@@ -374,6 +375,8 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
     const gone = (existing ?? []).filter((j) => !currentUrls.has(j.external_url) && ["active", "review"].includes(j.status));
     if (gone.length) {
       await supabase.from("jobs").update({ status: "removed" }).in("id", gone.map((j) => j.id));
+      // Live ones came down: tell Bing & co. (never fails the check)
+      await pingJobs(gone.filter((j) => j.status === "active").map((j) => j.id));
     }
     // Jobs still listed: keep them from expiring
     const stillThere = (existing ?? []).filter((j) => currentUrls.has(j.external_url) && ["active", "review"].includes(j.status));
