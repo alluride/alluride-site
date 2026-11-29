@@ -11,6 +11,8 @@ export type ApplyState =
   | { status: "success"; name: string; company: string };
 
 const MAX_RESUME_BYTES = 4 * 1024 * 1024;
+// Vercel caps one upload request at ~4.5 MB, so the resume and cover letter together stay under 4 MB.
+const MAX_FILES_BYTES = 4 * 1024 * 1024;
 const RESUME_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
   "application/msword": "doc",
@@ -42,6 +44,9 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   const department = general ? str(formData, "department") : "";
   const consent = formData.get("consent") === "on";
   const resume = formData.get("resume");
+  const coverFile = formData.get("cover_letter");
+  // Optional: an empty file input arrives as a 0-byte file
+  const cover = coverFile instanceof File && coverFile.size > 0 ? coverFile : null;
 
   const fieldErrors: Record<string, string> = {};
   if (name.length < 2 || name.length > 120) fieldErrors.name = "Enter your full name.";
@@ -64,6 +69,11 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     fieldErrors.resume = "Resume must be 4 MB or smaller.";
   } else if (!RESUME_TYPES[resume.type]) {
     fieldErrors.resume = "Upload a PDF or Word document.";
+  }
+  if (cover && !RESUME_TYPES[cover.type]) {
+    fieldErrors.cover_letter = "Upload your cover letter as a PDF or Word document.";
+  } else if (cover && resume instanceof File && resume.size + cover.size > MAX_FILES_BYTES) {
+    fieldErrors.cover_letter = "Your resume and cover letter together must be 4 MB or smaller.";
   }
   if (!consent) fieldErrors.consent = "Please agree so we can share your application with the employer.";
 
@@ -91,6 +101,18 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     console.error("Resume upload failed", upload.error.message);
     return genericError;
   }
+  const stored = [path];
+  let coverPath: string | null = null;
+  if (cover) {
+    coverPath = `${job.id}/${crypto.randomUUID()}-cover.${RESUME_TYPES[cover.type]}`;
+    const up = await supabase.storage.from("resumes").upload(coverPath, cover, { contentType: cover.type });
+    if (up.error) {
+      console.error("Cover letter upload failed", up.error.message);
+      await supabase.storage.from("resumes").remove(stored);
+      return genericError;
+    }
+    stored.push(coverPath);
+  }
 
   // 2) Save the application
   const { data: saved, error } = await supabase.from("applications").insert({
@@ -102,6 +124,8 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     note: note || null,
     resume_path: path,
     resume_filename: resume.name.slice(0, 200),
+    cover_letter_path: coverPath,
+    cover_letter_filename: cover ? cover.name.slice(0, 200) : null,
     department: general ? department : null,
     referred_by: referredBy || null,
     profile_url: profileUrl || null,
@@ -109,7 +133,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   }).select("id").single();
   if (error) {
     console.error("Saving application failed", error.message);
-    await supabase.storage.from("resumes").remove([path]); // don't keep an orphaned resume
+    await supabase.storage.from("resumes").remove(stored); // don't keep orphaned files
     return genericError;
   }
 

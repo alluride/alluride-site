@@ -18,7 +18,7 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: app } = await createAdminClient()
     .from("applications")
-    .select("id, job_id, name, email, phone, location, note, resume_filename, status, private_notes, created_at, department, referred_by, profile_url, job:jobs(title)")
+    .select("id, job_id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, created_at, department, referred_by, profile_url, job:jobs(title)")
     .eq("id", id)
     .maybeSingle();
   // Only the employer who owns the job may see the application
@@ -65,6 +65,12 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
             <div><h2 className="font-heading text-lg font-bold">Resume</h2><p className="text-sm text-muted">{app.resume_filename}</p></div>
             <a href={`/employer/resume/${app.id}`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime">Download resume</a>
           </section>
+          {app.cover_letter_filename && (
+            <section className="mt-4 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div><h2 className="font-heading text-lg font-bold">Cover letter</h2><p className="text-sm text-muted">{app.cover_letter_filename}</p></div>
+              <a href={`/employer/resume/${app.id}?file=cover`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime">Download cover letter</a>
+            </section>
+          )}
         </div>
         <form action={saveApplicant} className="space-y-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
           <input type="hidden" name="id" value={app.id} />

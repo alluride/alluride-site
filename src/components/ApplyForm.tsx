@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import Link from "next/link";
 import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
@@ -31,6 +31,13 @@ export function ApplyForm({
   const general = !!departments;
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
   const started = useRef(false);
+  // Resume + cover letter must fit in one upload (about 4 MB), so warn before sending
+  const [tooBig, setTooBig] = useState(false);
+  const checkSize = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const form = e.currentTarget.form;
+    const size = (n: string) => ((form?.elements.namedItem(n) as HTMLInputElement | null)?.files?.[0]?.size ?? 0);
+    setTooBig(size("resume") + size("cover_letter") > 4 * 1024 * 1024);
+  };
   const jobParams = { job_id: jobSlug, job_title: jobTitle, company, imported, general };
   // Key event in Google Analytics: a completed application (no personal details are sent)
   useEffect(() => {
@@ -116,8 +123,28 @@ export function ApplyForm({
             type="file"
             accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             required
+            onChange={checkSize}
             className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime"
             {...invalid("resume")}
+          />
+        </Field>
+      </div>
+
+      <div className="mt-5">
+        <Field
+          id="cover_letter"
+          label="Cover letter (optional)"
+          hint="PDF or Word. Resume and cover letter together up to 4 MB."
+          error={err.cover_letter ?? (tooBig ? "Your resume and cover letter together are over 4 MB. Try saving them as PDFs." : undefined)}
+        >
+          <input
+            id="cover_letter"
+            name="cover_letter"
+            type="file"
+            accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={checkSize}
+            className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime"
+            {...(err.cover_letter || tooBig ? { "aria-invalid": true, "aria-describedby": "cover_letter-error" } : {})}
           />
         </Field>
       </div>
@@ -150,7 +177,7 @@ export function ApplyForm({
 
       <button
         type="submit"
-        disabled={pending}
+        disabled={pending || tooBig}
         className="mt-6 w-full rounded-full bg-lime px-7 py-4 text-lg font-bold text-navy hover:brightness-95 disabled:opacity-60 sm:w-auto"
       >
         {pending ? "Sending…" : general ? "Send my resume" : "Submit application"}

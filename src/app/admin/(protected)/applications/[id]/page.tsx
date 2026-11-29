@@ -101,6 +101,17 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
               Download resume
             </a>
           </section>
+          {app.cover_letter_filename && (
+            <section className="mt-4 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h2 className="font-heading text-lg font-bold">Cover letter</h2>
+                <p className="text-sm text-muted">{app.cover_letter_filename}</p>
+              </div>
+              <a href={`/admin/resume/${app.id}?file=cover`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime hover:bg-navy/90">
+                Download cover letter
+              </a>
+            </section>
+          )}
         </div>
 
         <ManageForm

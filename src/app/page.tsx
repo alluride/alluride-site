@@ -229,7 +229,7 @@ export default async function Home() {
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-6 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.1fr_1fr] lg:px-8">
           <div>
             <h2 id="statement-heading" className="font-display text-5xl uppercase leading-[0.95] sm:text-7xl lg:text-[88px]">
-              Careers for people who <span className="text-violet-ink">live and breathe</span> powersports.
+              Careers for people who <span className="text-violet">live</span> and breathe <span className="text-violet">powersports.</span>
             </h2>
             <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.2em]">Twist the throttle on your career</p>
           </div>

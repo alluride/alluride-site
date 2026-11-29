@@ -10,6 +10,7 @@ export type AdminApplication = {
   location: string;
   note: string | null;
   resume_filename: string;
+  cover_letter_filename: string | null;
   status: "New" | "Reviewing" | "Interview" | "Hired" | "Not a fit";
   private_notes: string | null;
   forwarded_at: string | null;
@@ -31,7 +32,7 @@ export type AdminApplication = {
 };
 
 const SELECT =
-  "id, name, email, phone, location, note, resume_filename, status, private_notes, forwarded_at, forwarded_note, created_at, department, referred_by, profile_url, job:jobs!inner(kind, slug, title, company_name, company_website, source, external_apply_url, employer_id)";
+  "id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, forwarded_at, forwarded_note, created_at, department, referred_by, profile_url, job:jobs!inner(kind, slug, title, company_name, company_website, source, external_apply_url, employer_id)";
 
 /** "Service Writer" for a job, or "General application · Sales" for a general application. */
 export const appliedFor = (a: AdminApplication) =>
