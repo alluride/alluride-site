@@ -3,7 +3,7 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./actions";
-import { AddSourceForm, CheckNowButton, CompanyDetailsForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
+import { AddSourceForm, CheckNowButton, CompanyDetailsForm, DeleteSourceForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
 import { nowMs } from "@/lib/employer";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -146,6 +146,7 @@ export default async function SourcesPage() {
                       {s.active ? "Pause imports" : "Resume imports"}
                     </button>
                   </form>
+                  <DeleteSourceForm id={s.id} name={s.company_name} />
                 </div>
               </div>
               <details className="mt-4 border-t border-navy/10 pt-4">

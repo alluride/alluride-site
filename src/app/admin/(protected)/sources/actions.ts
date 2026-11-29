@@ -113,6 +113,62 @@ export async function toggleActive(fd: FormData) {
   revalidatePath("/admin/sources");
 }
 
+/**
+ * Permanently deletes a company: its jobs (and their view counts), its employer account (sign-in link,
+ * team members and Alluride payment history; Stripe keeps its own receipts) and the company itself.
+ * Refuses when real data would be lost: jobs with applications, or an active Unlimited plan.
+ */
+export async function deleteSource(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (!(await getAdmin())) return NOT_SIGNED_IN;
+  const id = String(fd.get("id"));
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return { status: "error", message: "Company not found. Refresh the page." };
+  if (fd.get("confirm") !== "on") return { status: "error", message: "Tick the box to confirm." };
+  const db = createAdminClient();
+  const { data: source } = await db.from("employer_sources").select("id, company_name, employer_id").eq("id", id).maybeSingle();
+  if (!source) return { status: "error", message: "Company not found. Refresh the page." };
+
+  // The employer account behind this company (linked either way round)
+  const { data: employers } = await db
+    .from("employers")
+    .select("id, subscription_status, subscription_period_end")
+    .or(`company_id.eq.${id}${source.employer_id ? `,id.eq.${source.employer_id}` : ""}`);
+  const employerIds = (employers ?? []).map((e) => e.id as string);
+  const now = Date.now();
+  const paying = (employers ?? []).some(
+    (e) => ["active", "trialing", "past_due"].includes(e.subscription_status ?? "") &&
+      (!e.subscription_period_end || new Date(e.subscription_period_end).getTime() > now),
+  );
+  if (paying) {
+    return { status: "error", message: "This company has an active Unlimited plan. Cancel it in Stripe first, then delete." };
+  }
+
+  // Every job tied to the company: imported ones, its general application, and its employer's own posts
+  const jobFilter = `source_id.eq.${id}${employerIds.length ? `,employer_id.in.(${employerIds.join(",")})` : ""}`;
+  const { data: jobs } = await db.from("jobs").select("id").or(jobFilter);
+  const jobIds = (jobs ?? []).map((j) => j.id as string);
+  if (jobIds.length) {
+    const { count } = await db.from("applications").select("id", { count: "exact", head: true }).in("job_id", jobIds);
+    if (count) {
+      return {
+        status: "error",
+        message: `Not deleted: ${count} ${count === 1 ? "person has" : "people have"} applied to this company's jobs. Pause imports instead so their applications are kept.`,
+      };
+    }
+    const { error } = await db.from("jobs").delete().in("id", jobIds);
+    if (error) return { status: "error", message: "Couldn't delete its jobs. Try again." };
+  }
+  if (employerIds.length) {
+    const { error } = await db.from("employers").delete().in("id", employerIds);
+    if (error) return { status: "error", message: "Couldn't delete the employer account. Try again." };
+  }
+  const { error } = await db.from("employer_sources").delete().eq("id", id);
+  if (error) return { status: "error", message: "Couldn't delete the company. Try again." };
+
+  revalidatePath("/admin", "layout");
+  updateTag("jobs");
+  return { status: "ok", message: `${source.company_name} was deleted.` };
+}
+
 const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "nonprofit", "other"];
 const NONPROFIT_TYPES = ["501(c)(3)", "501(c)(4)", "501(c)(6)", "501(c)(7)", "501(c)(19)"];
 

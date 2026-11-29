@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { DEPARTMENTS } from "@/lib/general-applications";
-import { addSource, runCheck, saveCompanyDetails, saveGeneralApplication, uploadLogo, type FormState } from "./actions";
+import { addSource, deleteSource, runCheck, saveCompanyDetails, saveGeneralApplication, uploadLogo, type FormState } from "./actions";
 
 const TYPES: [string, string][] = [
   ["dealership", "Dealership"], ["oem", "OEM brand"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
@@ -85,6 +85,33 @@ export function LogoUploadForm({ id }: { id: string }) {
       </button>
       <Message state={state} />
     </form>
+  );
+}
+
+/** "Delete company" with a confirm box; the server refuses if applicants or a paid plan would be lost. */
+export function DeleteSourceForm({ id, name }: { id: string; name: string }) {
+  const [state, action, pending] = useActionState<FormState, FormData>(deleteSource, { status: "idle" });
+  if (state.status === "ok") return <Message state={state} />;
+  return (
+    <details className="text-right">
+      <summary className="cursor-pointer list-none text-sm font-semibold text-red-700 underline [&::-webkit-details-marker]:hidden">
+        Delete company
+      </summary>
+      <form action={action} className="mt-2 w-64 space-y-2 rounded-2xl border-2 border-red-200 bg-red-50 p-3 text-left text-sm">
+        <input type="hidden" name="id" value={id} />
+        <p>
+          Permanently removes <strong>{name}</strong>, its jobs and any employer account linked to it. This can&apos;t be undone.
+        </p>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" name="confirm" required className="mt-0.5 h-4 w-4 accent-red-700" />
+          <span>Yes, delete {name}</span>
+        </label>
+        <button type="submit" disabled={pending} className="rounded-full bg-red-700 px-4 py-1.5 font-bold text-white disabled:opacity-60">
+          {pending ? "Deleting…" : "Delete permanently"}
+        </button>
+        <Message state={state} />
+      </form>
+    </details>
   );
 }
 
