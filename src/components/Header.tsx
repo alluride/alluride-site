@@ -2,6 +2,11 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { MenuIcon } from "./Icons";
 import { mainNav } from "@/lib/site";
+import { Suspense } from "react";
+import { AccountLink } from "./AccountLink";
+
+const desktopLink = "hidden px-2 py-2 text-[15px] font-medium hover:text-lime sm:inline";
+const mobileLink = "block rounded-xl px-4 py-3 font-medium hover:bg-lavender";
 
 export function Header() {
   return (
@@ -23,9 +28,9 @@ export function Header() {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3">
-          <Link href="/employer/sign-in" className="hidden px-2 py-2 text-[15px] font-medium hover:text-lime sm:inline">
-            Sign in
-          </Link>
+          <Suspense fallback={<Link href="/employer/sign-in" className={desktopLink}>Sign in</Link>}>
+            <AccountLink className={desktopLink} />
+          </Suspense>
           <Link
             href="/post-a-job"
             className="whitespace-nowrap rounded-full bg-lime px-4 py-2.5 text-sm font-bold text-navy shadow-sm transition hover:brightness-95 sm:px-5 sm:text-[15px]"
@@ -52,9 +57,9 @@ export function Header() {
                   </li>
                 ))}
                 <li>
-                  <Link href="/employer/sign-in" className="block rounded-xl px-4 py-3 font-medium hover:bg-lavender">
-                    Sign in
-                  </Link>
+                  <Suspense fallback={<Link href="/employer/sign-in" className={mobileLink}>Sign in</Link>}>
+                    <AccountLink className={mobileLink} />
+                  </Suspense>
                 </li>
               </ul>
             </nav>

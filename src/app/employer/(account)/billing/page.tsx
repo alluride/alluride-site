@@ -107,7 +107,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/employer
                     <td className="px-5 py-3">{new Date(p.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</td>
                     <td className="px-5 py-3">{PLAN_NAMES[p.plan]}</td>
                     <td className="px-5 py-3">{(p.job as unknown as { title: string } | null)?.title ?? "—"}</td>
-                    <td className="px-5 py-3 text-right">${(p.amount_cents / 100).toFixed(2)}</td>
+                    <td className="px-5 py-3 text-right">${(p.amount_cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                   </tr>
                 ))}
               </tbody>
