@@ -362,7 +362,7 @@ export default async function Home() {
           <div>
             <h2 id="newsletter-heading" className="font-display text-4xl uppercase leading-none sm:text-5xl">
               Get new moto jobs in your inbox{" "}
-              <span aria-hidden="true" className="relative -top-[0.06em] inline-block align-middle text-[0.8em]">📬</span>
+              <span aria-hidden="true" className="relative -top-[0.1em] inline-block align-middle text-[1em]">📬</span>
             </h2>
             <p className="mt-2">One short email a week with the best new roles in your lane.</p>
           </div>
