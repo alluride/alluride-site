@@ -29,7 +29,7 @@ export const PLANS: Record<PlanKey, {
     days: 30,
     featuredDays: 7,
     blurb: "Put your listing in front of more candidates.",
-    includes: ["Everything in Single Post", "Seven days pinned and highlighted at the top", "One placement in the jobs newsletter while it's live"],
+    includes: ["Everything in Single Post", "Seven days pinned and highlighted at the top", "Placement in the Alluride jobs newsletter"],
   },
   extended: {
     name: "120-Day Post",
