@@ -1,6 +1,6 @@
 import { GROUPS } from "@/lib/job-categories";
 import { ARTICLES } from "@/lib/resources";
-import { SITE_NAME, SITE_SUMMARY, SITE_URL } from "@/lib/site";
+import { SITE_NAME, SITE_SUMMARY, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 
 // llms.txt: a plain-text guide to Alluride for AI tools (ChatGPT, Claude, Perplexity). See llmstxt.org.
 
@@ -43,6 +43,9 @@ ${ARTICLES.map((a) => `- [${a.title}](${u(`/resources/${a.slug}`)}): ${a.descrip
 - [Help and FAQ](${u("/help")})
 - [Contact](${u("/contact")})
 - [Privacy policy](${u("/privacy")})
+
+## Social media
+${SOCIAL_LINKS.map((s) => `- [Alluride on ${s.name}](${s.href})`).join("\n")}
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 }

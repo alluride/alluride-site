@@ -20,3 +20,9 @@ export const mainNav = [
 
 /** Shown instead of the company name on confidential job postings. */
 export const CONFIDENTIAL_NAME = "Confidential company";
+
+/** Alluride on social media (footer icons, Organization schema sameAs, llms.txt). */
+export const SOCIAL_LINKS = [
+  { name: "Instagram", href: "https://www.instagram.com/alluridejobs/" },
+  { name: "YouTube", href: "https://www.youtube.com/@AlluRideJobs" },
+] as const;
