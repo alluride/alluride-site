@@ -42,7 +42,7 @@ export function JobLanding({
               <p>No open jobs here right now. New jobs are added every day.</p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link href="/#newsletter" className="rounded-full bg-lime px-6 py-3 font-bold text-navy">Get job alerts</Link>
-                <Link href="/jobs" className="rounded-full border-2 border-navy px-6 py-3 font-bold hover:bg-navy hover:text-white">Browse all jobs</Link>
+                <Link href="/jobs" className="rounded-full border-2 border-navy px-6 py-3 font-bold hover:bg-navy hover:text-white">All motorcycle industry jobs</Link>
               </div>
             </div>
           )}
@@ -60,6 +60,10 @@ export function JobLanding({
               </li>
             ))}
           </ul>
+          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2 font-bold">
+            <Link href="/jobs" className="underline decoration-violet decoration-2 underline-offset-4">All motorcycle industry jobs →</Link>
+            <Link href="/pay-guide" className="underline decoration-violet decoration-2 underline-offset-4">Motorcycle industry pay guide →</Link>
+          </p>
         </section>
       )}
     </>

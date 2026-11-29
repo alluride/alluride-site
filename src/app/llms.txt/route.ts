@@ -22,7 +22,8 @@ Key facts:
 - Website: ${SITE_URL}
 
 ## Find jobs
-- [All jobs](${u("/jobs")}): search by title, skill, brand, location, category, experience and job type
+- [All motorcycle industry jobs](${u("/jobs")}): search by title, skill, brand, location, category, experience and job type
+- [Motorcycle industry pay guide](${u("/pay-guide")}): pay ranges calculated from live Alluride listings that state their pay
 - [Remote jobs](${u("/jobs/location/remote")})
 ${Object.entries(GROUPS).map(([slug, name]) => `- [${name} jobs](${u(`/jobs/role/${slug}`)})`).join("\n")}
 - [Volunteer opportunities](${u("/volunteer")}): roles at verified motorcycle nonprofits

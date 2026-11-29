@@ -18,6 +18,199 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "motorcycle-industry-jobs-guide",
+    title: "Motorcycle Industry Jobs: Roles, Pay and How to Get Hired",
+    tag: "Getting started",
+    tone: "violet",
+    description:
+      "The main kinds of motorcycle industry jobs, from techs and service advisors to sales, marketing and warehouse roles, how pay works and how to get hired.",
+    published: "2026-11-29",
+    readMinutes: 6,
+    answer:
+      "Motorcycle industry jobs fall into nine main families: mechanics and technicians, service and customer service, parts and retail, sales, management, finance and office, product and engineering, marketing and media, and operations and warehouse. You'll find them at dealerships, OEM brands, aftermarket parts and gear makers, distributors and racing teams, and many have entry-level doors that don't require a degree.",
+    Body: () => (
+      <>
+        <p>
+          If you ride, there&apos;s a good chance you&apos;ve wondered what it would be like to work around bikes all day.
+          The good news: the industry is bigger than the service bay. Here&apos;s a plain map of the main roles, how pay
+          usually works, and how people actually get their first job.
+        </p>
+
+        <h2>Where motorcycle industry jobs are</h2>
+        <p>
+          Most jobs sit in one of a few kinds of companies. Knowing them helps you search smarter.
+        </p>
+        <ul>
+          <li><strong>Dealerships:</strong> sell and service street bikes, dirt bikes, ATVs, side-by-sides and often watercraft and snowmobiles. They&apos;re in almost every region.</li>
+          <li><strong>OEM brands (manufacturers):</strong> design, build and market the machines, and support their dealer networks.</li>
+          <li><strong>Aftermarket parts and gear makers:</strong> exhausts, suspension, helmets, riding apparel, luggage and accessories.</li>
+          <li><strong>Distributors:</strong> move parts and accessories from makers to dealers and shops, with big warehouse and sales teams.</li>
+          <li><strong>Racing and events:</strong> race teams, series, tracks and event companies, plus media that covers them.</li>
+        </ul>
+        <p>
+          You can explore employers by type in the <Link href="/companies">companies directory</Link>. For a closer look at
+          the two biggest sides, read{" "}
+          <Link href="/resources/dealership-or-factory-choosing-your-first-move-in-the-industry">
+            dealership or factory? Choosing your first move
+          </Link>
+          .
+        </p>
+
+        <h2>What jobs are in the motorcycle industry?</h2>
+        <p>
+          Alluride sorts every job into nine groups. Here&apos;s what the work looks like in each, and where you&apos;ll usually
+          find it.
+        </p>
+
+        <h3>Mechanics &amp; Technicians</h3>
+        <p>
+          Techs service, set up, diagnose and repair machines, mostly at dealerships and independent shops, and also on race
+          teams and at brands in testing and tech support. Start with{" "}
+          <Link href="/resources/how-to-become-a-motorcycle-technician">how to become a motorcycle technician</Link>, then
+          browse <Link href="/jobs/role/technician">mechanic and technician jobs</Link>.
+        </p>
+
+        <h3>Service &amp; Customer Service</h3>
+        <p>
+          Service advisors (service writers) are the link between riders and the shop: they write repair orders, explain
+          work and keep jobs on schedule. Brands and gear companies also hire customer service teams for orders, warranty
+          and tech questions. See{" "}
+          <Link href="/jobs/role/service-advisor">service and customer service jobs</Link>.
+        </p>
+
+        <h3>Parts, Accessories &amp; Retail</h3>
+        <p>
+          Parts staff look up and order the right parts for riders and techs, while accessories and apparel staff help
+          riders choose gear. You&apos;ll find these roles at dealers and in gear company retail stores. More in{" "}
+          <Link href="/resources/parts-counter-jobs-at-powersports-dealerships">parts counter jobs explained</Link> and{" "}
+          <Link href="/jobs/role/parts-accessories">parts, accessories and retail jobs</Link>.
+        </p>
+
+        <h3>Sales</h3>
+        <p>
+          Dealership sales staff help riders find and buy the right machine. On the brand and distributor side, inside and
+          outside sales reps sell to dealers and shops, often across a territory. See{" "}
+          <Link href="/jobs/role/dealership-sales">sales jobs</Link>.
+        </p>
+
+        <h3>Management</h3>
+        <p>
+          Service, parts, sales and general managers run departments and whole stores. Most got there by working up from the
+          floor, the counter or the bay. Browse <Link href="/jobs/role/dealer-management">management jobs</Link>.
+        </p>
+
+        <h3>Finance, HR &amp; Office</h3>
+        <p>
+          This covers dealership F&amp;I (finance and insurance) managers who arrange loans and protection plans, plus
+          accounting, HR, IT, legal and office admin at dealers and brands. See{" "}
+          <Link href="/jobs/role/finance">finance, HR and office jobs</Link>.
+        </p>
+
+        <h3>Product, Design &amp; Engineering</h3>
+        <p>
+          Engineers, product managers, designers and quality staff create and test the machines, parts and gear. These jobs
+          are mostly at OEM brands and aftermarket and apparel companies. Browse{" "}
+          <Link href="/jobs/role/engineering-design">product, design and engineering jobs</Link>.
+        </p>
+
+        <h3>Marketing &amp; Media</h3>
+        <p>
+          Brand managers, social media and eCommerce staff, designers, writers and athlete managers tell the story of a
+          brand or dealer. Look at brands, gear companies, race teams and industry media. See{" "}
+          <Link href="/jobs/role/marketing-brand">marketing and media jobs</Link>.
+        </p>
+
+        <h3>Operations, Warehouse &amp; Logistics</h3>
+        <p>
+          Lot porters, delivery drivers, warehouse, inventory, purchasing, supply chain and production staff keep machines and
+          parts moving. Distributors and manufacturers hire many of these, and dealers hire porters. Browse{" "}
+          <Link href="/jobs/role/operations">operations, warehouse and logistics jobs</Link>.
+        </p>
+
+        <h2>What do motorcycle industry jobs pay?</h2>
+        <p>
+          It depends on the role, the region, the employer and, a lot, on the <strong>pay plan</strong>. Two jobs with the
+          same title can pay very differently depending on how pay is built.
+        </p>
+        <ul>
+          <li><strong>Hourly or salary:</strong> common for office, warehouse, customer service and most brand-side roles.</li>
+          <li>
+            <strong>Flat rate:</strong> many dealership technicians are paid for the labor hours a job is booked at, not the
+            hours on the clock. Here&apos;s{" "}
+            <Link href="/resources/what-a-flat-rate-technician-really-earns-and-how-to-earn-more">
+              how flat-rate pay really works
+            </Link>
+            .
+          </li>
+          <li><strong>Commission:</strong> sales roles often include commission on top of (or instead of) a base, and some service and parts roles add bonuses.</li>
+        </ul>
+        <p>
+          For current ranges, see the{" "}
+          <Link href="/pay-guide">motorcycle industry pay guide, built from real Alluride listings</Link>. When you talk to
+          an employer, always ask how pay is calculated, whether there&apos;s a guaranteed minimum, and how busy and slow
+          seasons affect it.
+        </p>
+
+        <h2>How to get hired in the motorcycle industry</h2>
+        <p>
+          You don&apos;t need to know someone or have a degree to get in. These are the most common doors:
+        </p>
+        <ol>
+          <li>
+            <strong>Start as a lot porter or setup helper.</strong> Moving, washing and prepping units gets you inside a
+            dealership, and many techs and managers started there. See{" "}
+            <Link href="/jobs/category/dealer-lot-porter">lot porter jobs</Link>.
+          </li>
+          <li><strong>Work the parts counter.</strong> It teaches you products, customers and how the shop runs, and it leads to parts manager, service advisor and brand-side roles.</li>
+          <li><strong>Go to tech school.</strong> A motorcycle or powersports technician program gives you a structured start in the shop.</li>
+          <li><strong>Bring transferable skills.</strong> Car dealership, retail, warehouse, customer service, marketing and engineering experience all carry over. Explain how in your application.</li>
+        </ol>
+        <p>A few tips that help in any role:</p>
+        <ul>
+          <li><strong>Mention your riding.</strong> Knowing the machines and the culture is a real plus.</li>
+          <li><strong>Be ready for the season.</strong> Spring and summer are busy at dealers in most regions, and weekends are common.</li>
+          <li><strong>Prepare for the interview.</strong> For front-of-shop roles, our <Link href="/resources/service-advisor-interview-questions-answered">service advisor interview questions</Link> are a good warm-up.</li>
+          <li><strong>Follow up</strong> a few days after you apply with a short, polite message.</li>
+        </ul>
+
+        <h2>Where to find motorcycle industry jobs</h2>
+        <p>
+          General job sites bury powersports roles under car and retail listings. Alluride is built only for this industry,
+          so every listing is from a dealership, brand, parts or gear company, distributor or racing business.
+        </p>
+        <ul>
+          <li>Browse all <Link href="/jobs">motorcycle industry jobs</Link> and filter by role or location.</li>
+          <li>Look up employers you&apos;d like to work for in the <Link href="/companies">companies directory</Link>. Some take general applications even without an opening.</li>
+          <li>Get new jobs by email with <Link href="/alerts">weekly job alerts</Link>.</li>
+          <li>Check employers&apos; own careers pages and stop by local dealers at a quiet time to introduce yourself.</li>
+        </ul>
+
+        <h2>Common questions</h2>
+        <h3>Do I need experience to work in the motorcycle industry?</h3>
+        <p>
+          Not always. Lot porter, setup, parts counter, warehouse and retail roles are often open to people the employer is
+          willing to train. Riding experience and a good attitude go a long way.
+        </p>
+        <h3>Do I need to ride to work in the industry?</h3>
+        <p>
+          It isn&apos;t required for every job, but it helps. Techs usually need a motorcycle endorsement for test rides, and
+          riders tend to connect more easily with customers and products.
+        </p>
+        <h3>Can I work for a motorcycle brand without being a mechanic?</h3>
+        <p>
+          Yes. Brands hire for engineering, design, marketing, customer service, sales, finance, IT and warehouse roles,
+          alongside technical training and support jobs.
+        </p>
+
+        <h2>Find your next ride</h2>
+        <p>
+          Ready to look? Browse all <Link href="/jobs">motorcycle industry jobs</Link> on Alluride, or set up{" "}
+          <Link href="/alerts">job alerts</Link> so new openings come to you.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: "how-to-become-a-motorcycle-technician",
     title: "How to become a motorcycle technician",
     tag: "Career path",

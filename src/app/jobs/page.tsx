@@ -7,15 +7,29 @@ import { PinIcon, SearchIcon } from "@/components/Icons";
 import { getGeneralApplications, getLiveJobs } from "@/lib/jobs";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { GENERAL_PREFIX } from "@/lib/general-applications";
-import { filterJobs, type JobFilters } from "@/lib/sample-jobs";
+import { filterJobs, type Job, type JobFilters } from "@/lib/sample-jobs";
+import { formatAmount, payByRole } from "@/lib/pay-stats";
+import { toJsonLdScript } from "@/lib/job-schema";
 import { CategoryOptions } from "@/components/CategoryOptions";
 
-export const metadata: Metadata = {
-  title: "Motorcycle & Powersports Jobs",
-  description:
-    "Browse motorcycle and powersports jobs: technicians, service advisors, parts, sales, F&I and management roles at dealerships, brands and shops.",
-  alternates: { canonical: "/jobs" },
-};
+// /jobs is the page that answers the search "motorcycle industry jobs" (see seo/motorcycle-industry-jobs).
+export async function generateMetadata(): Promise<Metadata> {
+  const count = (await getLiveJobs()).length;
+  return {
+    title: "Motorcycle Industry Jobs: Powersports & Dealership Jobs",
+    description: `Browse ${count > 0 ? `${count} ` : ""}motorcycle industry jobs: technicians, service advisors, parts, sales and management at dealerships and brands. Apply on Alluride in minutes.`,
+    alternates: { canonical: "/jobs" },
+  };
+}
+
+function jobFacts(jobs: Job[]) {
+  const companies = new Set(jobs.filter((j) => !j.confidential).map((j) => j.company)).size;
+  const states = new Set(jobs.map((j) => j.state).filter(Boolean)).size;
+  const tech = payByRole(jobs).find((r) => r.key === "mechanic-technician" && r.unit === "HOUR");
+  return { count: jobs.length, companies, states, tech };
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const levels = [
   ["", "Any experience"],
@@ -151,23 +165,83 @@ async function Results({ searchParams }: { searchParams: PageProps<"/jobs">["sea
   );
 }
 
-export default function JobsPage({ searchParams }: PageProps<"/jobs">) {
+export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
+  const { count, companies, states, tech } = jobFacts(await getLiveJobs());
+  const faqs: { q: string; a: string; links: { href: string; label: string }[] }[] = [
+    {
+      q: "What jobs are in the motorcycle industry?",
+      a: "Motorcycle industry jobs cover mechanics and technicians, service advisors and customer service, parts and accessories, sales, management, finance and office roles, product design and engineering, marketing and media, and operations, warehouse and logistics. They're at dealerships, OEM brands, aftermarket parts and riding gear companies, distributors and racing teams.",
+      links: [
+        { href: "/jobs/role/technician", label: "Technician jobs" },
+        { href: "/jobs/role/service-advisor", label: "Service jobs" },
+        { href: "/jobs/role/dealership-sales", label: "Sales jobs" },
+        { href: "/jobs/role/parts-accessories", label: "Parts jobs" },
+      ],
+    },
+    {
+      q: "Where can I find motorcycle industry jobs?",
+      a: `Alluride is a job board only for the motorcycle and powersports industry. It lists ${plural(count, "open job", "open jobs")} from ${plural(companies, "company", "companies")} in ${plural(states, "state", "states")}, and you can get new jobs by email with free job alerts.`,
+      links: [
+        { href: "/companies", label: "Companies hiring" },
+        { href: "/alerts", label: "Job alerts" },
+      ],
+    },
+    {
+      q: "What do motorcycle technicians make?",
+      a: tech
+        ? `On Alluride, motorcycle and powersports technician jobs are posted at a typical ${formatAmount(Math.round(tech.typical), "HOUR")} an hour, from ${formatAmount(tech.low, "HOUR")} to ${formatAmount(tech.high, "HOUR")} across ${tech.listings} live listings that state their pay. Many shops also pay flat rate, so experienced technicians can earn more.`
+        : "Technician pay depends on experience, certifications, region and whether the shop pays hourly or flat rate. The Alluride pay guide shows current ranges from real listings.",
+      links: [{ href: "/pay-guide", label: "Motorcycle industry pay guide" }],
+    },
+    {
+      q: "Do I need an account to apply?",
+      a: "No. Applying on Alluride is free and takes a couple of minutes: fill in the form and upload your resume. No account or password needed.",
+      links: [],
+    },
+  ];
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+  };
+
   return (
     <div className="bg-lavender">
+      <script type="application/ld+json" dangerouslySetInnerHTML={toJsonLdScript(faqJsonLd)} />
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Find jobs</p>
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Motorcycle &amp; powersports</p>
         <h1 className="mt-2 font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">
-          Motorcycle &amp; powersports jobs
+          Motorcycle industry jobs
         </h1>
-        <p className="mt-3 max-w-2xl text-lg text-muted">
-          Technician, service, parts, sales and management roles at dealerships, brands and shops. Featured jobs
-          appear first.
+        <p className="mt-3 max-w-3xl text-lg text-muted">
+          {count > 0 ? `${plural(count, "open job", "open jobs")} from ${plural(companies, "company", "companies")} in ${plural(states, "state", "states")}: ` : ""}
+          technician, service, parts, sales and management roles at motorcycle and powersports dealerships, brands and
+          shops. Applying is free, and featured jobs appear first.
         </p>
         <div className="mt-8">
           <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading jobs…</p>}>
             <Results searchParams={searchParams} />
           </Suspense>
         </div>
+
+        <section aria-labelledby="jobs-faq-heading" className="mt-16 rounded-3xl bg-white p-7 shadow-sm ring-1 ring-navy/5">
+          <h2 id="jobs-faq-heading" className="font-heading text-2xl font-extrabold sm:text-3xl">Motorcycle industry jobs: common questions</h2>
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            {faqs.map(({ q, a, links }) => (
+              <div key={q}>
+                <h3 className="text-lg font-extrabold">{q}</h3>
+                <p className="mt-2 text-muted">{a}</p>
+                {links.length > 0 && (
+                  <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
+                    {links.map((l) => (
+                      <Link key={l.href} href={l.href} className="underline decoration-violet decoration-2 underline-offset-4">{l.label}</Link>
+                    ))}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

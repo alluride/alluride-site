@@ -18,6 +18,11 @@ export const ARTICLE_IMAGES: Record<string, ArticleImage> = {
     alt: "A hiring manager writing notes next to a laptop",
     credit: "Photo: Unsplash",
   },
+  "motorcycle-industry-jobs-guide": {
+    src: "/images/resources/dealership-or-factory.webp",
+    alt: "A large motorcycle dealership showroom floor filled with rows of motorcycles",
+    credit: "Photo: Unsplash",
+  },
   "dealership-or-factory-choosing-your-first-move-in-the-industry": {
     src: "/images/resources/dealership-or-factory.webp",
     alt: "A large motorcycle dealership showroom floor filled with rows of motorcycles",

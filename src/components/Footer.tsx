@@ -10,6 +10,7 @@ const columns = [
       { label: "Companies", href: "/companies" },
       { label: "Jobs by role", href: "/jobs/role/technician" },
       { label: "Remote jobs", href: "/jobs/location/remote" },
+      { label: "Pay guide", href: "/pay-guide" },
       { label: "Volunteer", href: "/volunteer" },
       { label: "Job alerts", href: "/#newsletter" },
     ],

@@ -254,7 +254,7 @@ export default async function Home() {
                 Roles hiring right now
               </h2>
             </div>
-            <MoreLink href="/jobs">View all jobs →</MoreLink>
+            <MoreLink href="/jobs">All motorcycle industry jobs →</MoreLink>
           </div>
 
           <div className="mt-9 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
