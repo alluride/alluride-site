@@ -45,17 +45,20 @@ export async function checkoutForJob(ctx: EmployerContext, jobId: string, plan: 
   return session.url!;
 }
 
-/** Stripe Checkout for the Unlimited monthly subscription. */
-export async function checkoutForUnlimited(ctx: EmployerContext, origin: string, jobId?: string) {
+/** Stripe Checkout for the Unlimited subscription: billed monthly, or 12 months paid upfront (renews yearly). */
+export async function checkoutForUnlimited(ctx: EmployerContext, origin: string, jobId?: string, billing: "monthly" | "yearly" = "monthly") {
   const p = PLANS.unlimited;
+  const yearly = billing === "yearly" && !!p.yearlyPrice;
   const session = await stripe().checkout.sessions.create({
     mode: "subscription",
     customer: await ensureCustomer(ctx),
     line_items: [{
       quantity: 1,
-      price_data: { currency: "usd", unit_amount: p.price * 100, recurring: { interval: "month" }, product_data: { name: "Alluride Unlimited (one location)" } },
+      price_data: yearly
+        ? { currency: "usd", unit_amount: p.yearlyPrice! * 100, recurring: { interval: "year" }, product_data: { name: "Alluride Unlimited (one location), paid yearly" } }
+        : { currency: "usd", unit_amount: p.price * 100, recurring: { interval: "month" }, product_data: { name: "Alluride Unlimited (one location)" } },
     }],
-    metadata: { kind: "unlimited", employer_id: ctx.employer.id, job_id: jobId ?? "" },
+    metadata: { kind: "unlimited", billing: yearly ? "yearly" : "monthly", employer_id: ctx.employer.id, job_id: jobId ?? "" },
     subscription_data: { metadata: { employer_id: ctx.employer.id } },
     success_url: `${origin}/employer/checkout/done?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/employer/billing?canceled=1`,

@@ -9,6 +9,8 @@ export const PLANS: Record<PlanKey, {
   days: number; // how long a listing stays live
   featuredDays?: number;
   recurring?: boolean;
+  /** Unlimited only: price for 12 months paid upfront (renews yearly). */
+  yearlyPrice?: number;
   blurb: string;
   includes: string[];
 }> = {
@@ -43,6 +45,7 @@ export const PLANS: Record<PlanKey, {
     per: "/ month",
     days: 30,
     recurring: true,
+    yearlyPrice: 2149,
     blurb: "For teams that hire all year round.",
     includes: ["Unlimited listings, 30 days each", "Applications for every listing in your dashboard", "A views and applications report for each listing", "Plan covers one location"],
   },

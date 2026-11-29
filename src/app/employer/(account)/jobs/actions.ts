@@ -150,7 +150,7 @@ export async function startPublish(fd: FormData) {
       updateTag("jobs");
       redirect(`/employer/jobs/${jobId}?published=1`);
     }
-    redirect(await checkoutForUnlimited(ctx, await origin(), jobId));
+    redirect(await checkoutForUnlimited(ctx, await origin(), jobId, fd.get("billing") === "yearly" ? "yearly" : "monthly"));
   }
   if (plan === "volunteer") {
     const { data: job } = await createAdminClient().from("jobs").select("employment_type, status").eq("id", jobId).maybeSingle();

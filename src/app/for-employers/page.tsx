@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { PLANS, type PlanKey } from "@/lib/plans";
+import { UnlimitedPrice } from "@/components/UnlimitedPrice";
 
 export const metadata: Metadata = {
   title: "Hire Motorcycle & Powersports Talent | Pricing for Employers",
@@ -89,11 +90,17 @@ export default function ForEmployersPage() {
                   <h3 className="font-heading text-2xl font-bold">{p.name}</h3>
                   {dark && <p className="mt-2 w-fit rounded-full bg-lime px-3 py-1 text-xs font-bold uppercase text-navy">Includes promotion</p>}
                   <p className={`mt-2 ${dark ? "text-white/85" : violet ? "text-white/90" : "text-muted"}`}>{p.blurb}</p>
-                  <p className="mt-6">
-                    <span className={`font-heading text-5xl font-extrabold ${dark ? "text-lime" : ""}`}>${p.price}</span>{" "}
-                    <span className="text-sm">{p.per}</span>
-                  </p>
-                  <p className={`text-sm ${dark ? "text-white/80" : violet ? "text-white/90" : "text-muted"}`}>{p.recurring ? "Billed monthly. Cancel any time." : "One-time payment."}</p>
+                  {violet && p.yearlyPrice ? (
+                    <UnlimitedPrice monthly={p.price} yearly={p.yearlyPrice} />
+                  ) : (
+                    <>
+                      <p className="mt-6">
+                        <span className={`font-heading text-5xl font-extrabold ${dark ? "text-lime" : ""}`}>${p.price}</span>{" "}
+                        <span className="text-sm">{p.per}</span>
+                      </p>
+                      <p className={`text-sm ${dark ? "text-white/80" : "text-muted"}`}>One-time payment.</p>
+                    </>
+                  )}
                   <Link href="/post-a-job" className={`mt-6 rounded-full px-6 py-3 text-center font-bold ${dark ? "bg-lime text-navy" : violet ? "bg-navy text-white" : "border-2 border-navy"}`}>
                     {violet ? "Start Unlimited" : dark ? "Post a featured job" : "Post a job"}
                   </Link>

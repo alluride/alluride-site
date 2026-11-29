@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getEmployerContext, hasUnlimited } from "@/lib/employer";
 import { PLANS } from "@/lib/plans";
 import { checkoutForUnlimited, stripe, stripeReady, syncSubscription } from "@/lib/stripe";
+import { BillingChoice } from "@/components/BillingChoice";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -15,11 +16,11 @@ async function origin() {
   return h.get("origin") ?? `http://${h.get("host")}`;
 }
 
-async function subscribe() {
+async function subscribe(fd: FormData) {
   "use server";
   const ctx = await getEmployerContext();
   if (!ctx) redirect("/employer/sign-in");
-  redirect(await checkoutForUnlimited(ctx, await origin()));
+  redirect(await checkoutForUnlimited(ctx, await origin(), undefined, fd.get("billing") === "yearly" ? "yearly" : "monthly"));
 }
 
 /** Stripe's own billing page: cards, invoices and cancelling Unlimited. */
@@ -69,15 +70,18 @@ export default async function BillingPage({ searchParams }: PageProps<"/employer
         <h2 className="font-heading text-xl font-bold">Your plan</h2>
         {active ? (
           <p className="mt-2">
-            <strong>Unlimited</strong> (${PLANS.unlimited.price}/month, one location).{" "}
+            <strong>Unlimited</strong> (one location).{" "}
             {ctx.employer.subscription_period_end && <>Renews or ends on {new Date(ctx.employer.subscription_period_end).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}.</>}
           </p>
         ) : (
-          <p className="mt-2">Pay per listing. Hiring often? Unlimited is ${PLANS.unlimited.price}/month for unlimited 30-day listings at one location.</p>
+          <p className="mt-2">
+            Pay per listing. Hiring often? Unlimited is ${PLANS.unlimited.price}/month, or ${PLANS.unlimited.yearlyPrice?.toLocaleString("en-US")}/year paid upfront, for unlimited 30-day listings at one location.
+          </p>
         )}
         <div className="mt-5 flex flex-wrap gap-3">
           {!active && (
-            <form action={subscribe}>
+            <form action={subscribe} className="w-full max-w-md">
+              <BillingChoice tone="light" />
               <button type="submit" disabled={!stripeReady()} className="rounded-full bg-lime px-6 py-3 font-bold text-navy disabled:opacity-50">Subscribe to Unlimited</button>
             </form>
           )}

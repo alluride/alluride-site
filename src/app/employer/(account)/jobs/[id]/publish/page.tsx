@@ -5,6 +5,7 @@ import { PLANS, type PlanKey } from "@/lib/plans";
 import { stripeReady } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 import { startPublish } from "../../actions";
+import { BillingChoice } from "@/components/BillingChoice";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -89,6 +90,7 @@ export default async function PublishPage({ params, searchParams }: PageProps<"/
               <ul className="mt-4 flex-1 space-y-2 text-sm">
                 {p.includes.map((i) => <li key={i}>✓ {i}</li>)}
               </ul>
+              {key === "unlimited" && !unlimited && <BillingChoice />}
               <button
                 type="submit"
                 disabled={key === "unlimited" && unlimited}
