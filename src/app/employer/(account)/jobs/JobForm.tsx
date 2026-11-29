@@ -9,7 +9,7 @@ const hint = "block text-sm font-normal text-muted";
 
 export type JobFormValues = Partial<Record<
   "id" | "title" | "job_category" | "employment_type" | "workplace" | "city" | "state" | "salary_min" | "salary_max" |
-  "salary_unit" | "level" | "level_key" | "summary" | "responsibilities" | "requirements" | "benefits" | "tags",
+  "salary_unit" | "level" | "level_key" | "summary" | "responsibilities" | "requirements" | "benefits" | "tags" | "confidential",
   string
 >>;
 
@@ -108,6 +108,20 @@ export function JobForm({ initial = {}, submitLabel, canVolunteer = false }: { i
         <label className="block font-semibold">
           Skill tags <span className={hint}>Up to 3, separated by commas (e.g. Diagnostics, Flat rate, Harley-Davidson)</span>
           <input name="tags" defaultValue={v.tags} className={input} />
+        </label>
+      </fieldset>
+
+      <fieldset className="space-y-3">
+        <legend className="font-heading text-xl font-bold">Privacy</legend>
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-navy/15 p-4">
+          <input type="checkbox" name="confidential" defaultChecked={v.confidential === "on"} className="mt-1 h-5 w-5 shrink-0 accent-violet" />
+          <span>
+            <span className="block font-semibold">Post confidentially: hide our company name and logo</span>
+            <span className={hint}>
+              The listing shows &ldquo;Confidential company&rdquo; and your type of business instead. Applicants still apply on Alluride,
+              and you see them in your dashboard as usual. Leave your company name out of the description too. Free on every plan.
+            </span>
+          </span>
         </label>
       </fieldset>
 

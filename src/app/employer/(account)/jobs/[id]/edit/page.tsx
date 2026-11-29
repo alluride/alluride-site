@@ -42,6 +42,7 @@ export default async function EditJobPage({ params }: PageProps<"/employer/jobs/
             requirements: join(j.requirements),
             benefits: join(j.benefits),
             tags: (j.tags ?? []).join(", "),
+            confidential: j.confidential ? "on" : "",
           }}
         />
       </div>

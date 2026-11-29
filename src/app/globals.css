@@ -111,10 +111,12 @@ body {
     scroll-behavior: auto;
   }
   .hero-photo, .mega, .mega-wave { animation: none; }
-  .logo-marquee-track { animation: none; width: auto; justify-content: center; }
-  .logo-marquee-list { flex-wrap: wrap; justify-content: center; padding-inline: 1rem; }
+  /* Same one-row banner, but still: visitors swipe/scroll it sideways instead of it moving by itself */
+  .logo-marquee { overflow-x: auto !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .logo-marquee::-webkit-scrollbar { display: none; }
+  .logo-marquee-track { animation: none; }
+  .logo-marquee-list { padding-inline: 1rem; }
   .logo-marquee-copy { display: none; }
-  .logo-marquee { mask-image: none; }
   .allu-float,
   .allu-helmet:hover .allu-wiggle,
   .allu-trigger:hover .allu-wiggle,

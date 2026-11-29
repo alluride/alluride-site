@@ -17,3 +17,6 @@ export const mainNav = [
   { label: "Resources", href: "/resources" },
   { label: "For employers", href: "/for-employers" },
 ];
+
+/** Shown instead of the company name on confidential job postings. */
+export const CONFIDENTIAL_NAME = "Confidential company";

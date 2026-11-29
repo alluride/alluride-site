@@ -88,13 +88,19 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
   );
   const { data, error } = await supabase
     .from("jobs")
-    .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, plan, created_at")
+    .select("id, slug, title, category, job_category, company_name, city, state, workplace, employment_type, salary_min, salary_max, salary_unit, level, summary, responsibilities, requirements, external_url, logo_url, logo_color, is_sample, plan, created_at, confidential, employer_id")
     .eq("status", current.status)
     .not("slug", "like", "skipped-%")
         .eq("kind", "opening")
     .order("created_at", { ascending: false });
   if (error) throw new Error(`Could not load jobs: ${error.message}`);
-  const jobs = data as ReviewJob[];
+  const jobs = data as (ReviewJob & { confidential: boolean; employer_id: string | null })[];
+  // Real company names behind confidential postings (only Eric sees these)
+  const hiddenIds = [...new Set(jobs.filter((j) => j.confidential && j.employer_id).map((j) => j.employer_id!))];
+  const { data: hiddenEmployers } = hiddenIds.length
+    ? await supabase.from("employers").select("id, name").in("id", hiddenIds)
+    : { data: [] };
+  const realName = new Map((hiddenEmployers ?? []).map((e) => [e.id as string, e.name as string]));
 
   const btn = "rounded-full px-5 py-2 text-sm font-bold";
   return (
@@ -162,9 +168,10 @@ export default async function ReviewPage({ searchParams }: PageProps<"/admin/rev
                       {tab === "published" ? <Link href={`/jobs/${j.slug}`} className="hover:underline">{j.title}</Link> : j.title}
                       {j.is_sample && <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 align-middle text-xs">Sample</span>}
                       {j.plan && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 align-middle text-xs">Paid · {j.plan}</span>}
+                      {j.confidential && <span className="ml-2 rounded-full bg-navy px-2 py-0.5 align-middle text-xs text-white">Confidential</span>}
                     </h2>
                     <p className="text-sm text-muted">
-                      {j.company_name} · {j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", ") || "Location not listed"} ·{" "}
+                      {j.confidential ? `${realName.get(j.employer_id ?? "") ?? "Unknown employer"} (shown as ${j.company_name})` : j.company_name} · {j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", ") || "Location not listed"} ·{" "}
                       {j.employment_type} · {pay(j)}
                       {j.level ? ` · ${j.level}` : ""}
                     </p>

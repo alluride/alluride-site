@@ -71,9 +71,14 @@ export async function publishJob(jobId: string, plan: PlanKey) {
   const p = PLANS[plan];
   const now = Date.now();
   const db = createAdminClient();
-  const { data: job } = await db.from("jobs").select("source_id").eq("id", jobId).maybeSingle();
-  const { data: company } = job?.source_id
-    ? await db.from("employer_sources").select("employer_verified").eq("id", job.source_id).maybeSingle()
+  // The employer's company (found through the employer, since confidential jobs have no public company link)
+  const { data: job } = await db.from("jobs").select("source_id, employer_id").eq("id", jobId).maybeSingle();
+  const { data: employer } = job?.employer_id
+    ? await db.from("employers").select("company_id").eq("id", job.employer_id).maybeSingle()
+    : { data: null };
+  const companyId = employer?.company_id ?? job?.source_id;
+  const { data: company } = companyId
+    ? await db.from("employer_sources").select("employer_verified").eq("id", companyId).maybeSingle()
     : { data: null };
   await db
     .from("jobs")

@@ -9,6 +9,7 @@ import { STATUSES } from "@/lib/sample-applications";
 import { checkoutForJob, checkoutForUnlimited, publishJob } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { PlanKey } from "@/lib/plans";
+import { CONFIDENTIAL_NAME } from "@/lib/site";
 
 export type JobFormState = { status: "idle" | "error"; message?: string; values?: Record<string, string> };
 
@@ -46,7 +47,9 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
     requirements: str(fd, "requirements", 3000),
     benefits: str(fd, "benefits", 2000),
     tags: str(fd, "tags", 200),
+    confidential: fd.get("confidential") === "on" ? "on" : "",
   };
+  const confidential = v.confidential === "on";
   const fail = (message: string): JobFormState => ({ status: "error", message, values: v });
 
   const cat = getJobCategory(v.job_category);
@@ -90,30 +93,39 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
     requirements: lines(v.requirements),
     benefits: lines(v.benefits),
     tags: v.tags.split(",").map((t) => t.trim()).filter(Boolean).slice(0, 3),
-    company_name: c.company_name,
+    // Confidential: the public job row never holds the company's name, website, logo or company link.
+    company_name: confidential ? CONFIDENTIAL_NAME : c.company_name,
     company_type: c.company_type,
-    company_website: c.website,
-    logo_url: c.logo_url,
+    company_website: confidential ? null : c.website,
+    logo_url: confidential ? null : c.logo_url,
     logo_color: c.logo_color,
+    source_id: confidential ? null : c.id,
+    confidential,
     updated_at: new Date().toISOString(),
   };
 
   const db = createAdminClient();
+  const place = v.workplace === "Remote" ? "remote" : `${v.city} ${v.state}`;
+  const newSlug = () => `${slugify(`${v.title} ${confidential ? "confidential" : c.company_name} ${place}`)}-${crypto.randomUUID().slice(0, 4)}`;
   if (id) {
-    const { error } = await db.from("jobs").update(row).eq("id", id).eq("employer_id", ctx.employer.id);
+    // Switching to confidential: give it a new web address without the company name in it
+    const { data: was } = await db.from("jobs").select("confidential").eq("id", id).maybeSingle();
+    const { error } = await db
+      .from("jobs")
+      .update(confidential && !was?.confidential ? { ...row, slug: newSlug() } : row)
+      .eq("id", id)
+      .eq("employer_id", ctx.employer.id);
     if (error) return fail("Couldn't save. Please try again.");
     updateTag("jobs");
     redirect(`/employer/jobs/${id}?saved=1`);
   }
 
-  const place = v.workplace === "Remote" ? "remote" : `${v.city} ${v.state}`;
   const { data, error } = await db
     .from("jobs")
     .insert({
       ...row,
-      slug: `${slugify(`${v.title} ${c.company_name} ${place}`)}-${crypto.randomUUID().slice(0, 4)}`,
+      slug: newSlug(),
       employer_id: ctx.employer.id,
-      source_id: c.id,
       source: "alluride",
       status: "draft",
       valid_through: new Date(Date.now() + 30 * DAY).toISOString(),
