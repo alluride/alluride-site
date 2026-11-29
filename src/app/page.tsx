@@ -361,7 +361,8 @@ export default async function Home() {
         <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
             <h2 id="newsletter-heading" className="font-display text-4xl uppercase leading-none sm:text-5xl">
-              Get new moto jobs in your inbox <span aria-hidden="true">📬</span>
+              Get new moto jobs in your inbox{" "}
+              <span aria-hidden="true" className="relative -top-[0.06em] inline-block align-middle text-[0.8em]">📬</span>
             </h2>
             <p className="mt-2">One short email a week with the best new roles in your lane.</p>
           </div>
