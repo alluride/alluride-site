@@ -46,7 +46,10 @@ export default function AboutPage() {
         <ul>
           <li><strong>Reach people who already speak powersports</strong>, instead of sorting through applicants who don&apos;t.</li>
           <li><strong>Applications delivered to your Alluride dashboard</strong>, with resumes, candidate notes and status tracking.</li>
-          <li><strong>Your jobs in Google&apos;s job search</strong>, automatically, with every listing.</li>
+          <li>
+            <strong>Every listing shows up in Google&apos;s job search</strong> and is ready to be cited by AI tools like Claude,
+            ChatGPT and Copilot.
+          </li>
           <li>Simple pricing. See <Link href="/for-employers">For employers</Link>.</li>
         </ul>
 
