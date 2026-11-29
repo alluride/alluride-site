@@ -82,7 +82,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/employer
           {!active && (
             <form action={subscribe} className="w-full max-w-md">
               <BillingChoice tone="light" />
-              <button type="submit" disabled={!stripeReady()} className="rounded-full bg-lime px-6 py-3 font-bold text-navy disabled:opacity-50">Subscribe to Unlimited</button>
+              <button type="submit" disabled={!stripeReady()} className="mt-5 rounded-full bg-lime px-6 py-3 font-bold text-navy disabled:opacity-50">Subscribe to Unlimited</button>
             </form>
           )}
           {ctx.employer.stripe_customer_id && (
