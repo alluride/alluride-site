@@ -17,7 +17,7 @@ export const PLANS: Record<PlanKey, {
     price: 159,
     per: "per listing",
     days: 30,
-    blurb: "One role, one month. Ideal for an occasional hire.",
+    blurb: "One role, one month. Ideal for that next hire.",
     includes: ["One listing for 30 days", "Applications delivered to your Alluride dashboard", "A views and applications report", "Listed in Google's job search"],
   },
   featured: {
