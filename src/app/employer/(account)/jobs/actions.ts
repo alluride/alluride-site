@@ -39,6 +39,7 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
     workplace: str(fd, "workplace", 20),
     city: str(fd, "city", 80),
     state: str(fd, "state", 2).toUpperCase(),
+    postal_code: str(fd, "postal_code", 10),
     salary_min: str(fd, "salary_min", 12),
     salary_max: str(fd, "salary_max", 12),
     salary_unit: str(fd, "salary_unit", 5),
@@ -68,6 +69,7 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
   }
   if (!["On-site", "Hybrid", "Remote"].includes(v.workplace)) return fail("Choose on-site, hybrid or remote.");
   if (v.workplace !== "Remote" && (v.city.length < 2 || !/^[A-Z]{2}$/.test(v.state))) return fail("Enter the city and 2-letter state (e.g. CO).");
+  if (v.workplace !== "Remote" && v.postal_code && !/^\d{5}(-\d{4})?$/.test(v.postal_code)) return fail("Enter a 5-digit ZIP code (e.g. 80202), or leave it blank.");
   const min = v.salary_min ? Number(v.salary_min.replace(/[$,]/g, "")) : null;
   const max = v.salary_max ? Number(v.salary_max.replace(/[$,]/g, "")) : null;
   if ((min !== null && !(min > 0)) || (max !== null && !(max > 0))) return fail("Pay must be a number, e.g. 25 or 55000.");
@@ -84,6 +86,7 @@ export async function saveJob(_prev: JobFormState, fd: FormData): Promise<JobFor
     workplace: v.workplace,
     city: v.workplace === "Remote" ? null : v.city,
     state: v.workplace === "Remote" ? null : v.state,
+    postal_code: v.workplace === "Remote" || !v.postal_code ? null : v.postal_code.slice(0, 5),
     remote_region: v.workplace === "Remote" ? "US" : null,
     salary_min: min,
     salary_max: min ? max ?? min : null,

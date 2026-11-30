@@ -31,6 +31,31 @@ export function jobsInPlace(jobs: Job[], place: Place) {
   return place.code === null ? jobs.filter((j) => j.workplace === "Remote") : jobs.filter((j) => j.state === place.code);
 }
 
+/** Live counts for an intro line: jobs, companies hiring (confidential ones not named or counted twice) and cities. */
+export function hiringCounts(jobs: Job[]) {
+  return {
+    jobs: jobs.length,
+    companies: new Set(jobs.map((j) => (j.confidential ? `confidential-${j.slug}` : j.company))).size,
+    cities: new Set(jobs.map((j) => j.city).filter(Boolean)).size,
+  };
+}
+
+/** Companies with jobs in this list, most jobs first, linking to their company pages (confidential jobs left out). */
+export function shopsHiring(jobs: Job[], companies: { id: string; slug: string; name: string }[]) {
+  const byId = new Map(companies.map((c) => [c.id, c]));
+  const counts = new Map<string, { href: string; label: string; count: number }>();
+  for (const j of jobs) {
+    const c = !j.confidential && j.sourceId ? byId.get(j.sourceId) : undefined;
+    if (!c) continue;
+    const e = counts.get(c.id) ?? { href: `/companies/${c.slug}`, label: c.name, count: 0 };
+    e.count++;
+    counts.set(c.id, e);
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+}
+
+export const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
 /** Headline and intro for each group page. Plain, factual, no invented numbers. */
 export const ROLE_PAGES: Record<Category, { headline: string; intro: string }> = {
   technician: {

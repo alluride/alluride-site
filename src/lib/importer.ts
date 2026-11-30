@@ -51,6 +51,8 @@ type JobDetails = {
   title: string;
   city?: string | null;
   state?: string | null;
+  postal_code?: string | null;
+  country?: string | null;
   is_remote?: boolean;
   employment_type?: string;
   salary_min?: number | null;
@@ -146,7 +148,9 @@ const detailSchema = {
     },
     title: { type: "string" },
     city: { type: "string" },
-    state: { type: "string", description: "US state as a 2-letter code, e.g. CO" },
+    state: { type: "string", description: "US state as a 2-letter code, e.g. CO (or the Canadian province code)" },
+    postal_code: { type: "string", description: "ZIP or postal code of the job location, only if stated on the page" },
+    country: { type: "string", description: "Country of the job location as a 2-letter ISO code, e.g. US, CA. Use US unless the page says otherwise." },
     is_remote: { type: "boolean" },
     employment_type: { type: "string", enum: ["Full-time", "Part-time", "Seasonal"] },
     salary_min: { type: "number", description: "Lowest pay as a number, only if stated on the page" },
@@ -437,6 +441,9 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
           continue;
         }
         const remote = !!d.is_remote;
+        const country = /^[A-Za-z]{2}$/.test(d.country?.trim() ?? "") ? d.country!.trim().toUpperCase() : "US";
+        const zip = d.postal_code?.trim() ?? "";
+        const postalCode = country === "US" ? (/^\d{5}(-\d{4})?$/.test(zip) ? zip.slice(0, 5) : null) : (/^[A-Za-z0-9 -]{3,10}$/.test(zip) ? zip.toUpperCase() : null);
         const cat = CATEGORY_BY_NAME.get(d.category ?? "") ?? CATEGORY_BY_NAME.get("Other")!;
         const hasPay = typeof d.salary_min === "number" && d.salary_min > 0;
         const { error } = await supabase.from("jobs").insert({
@@ -450,7 +457,9 @@ export async function checkSource(sourceId: string): Promise<CheckResult> {
           logo_color: source.logo_color,
           logo_url: logoUrl,
           city: remote ? null : d.city?.trim() || null,
-          state: remote ? null : d.state?.trim().slice(0, 2).toUpperCase() || null,
+          state: remote || !["US", "CA"].includes(country) ? null : d.state?.trim().slice(0, 2).toUpperCase() || null,
+          postal_code: remote ? null : postalCode,
+          country: remote ? "US" : country,
           remote_region: remote ? "US" : null,
           workplace: remote ? "Remote" : "On-site",
           employment_type: ["Full-time", "Part-time", "Seasonal"].includes(d.employment_type ?? "") ? d.employment_type : "Full-time",

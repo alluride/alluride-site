@@ -57,9 +57,10 @@ export function jobPostingJsonLd(job: Job) {
             "@type": "Place",
             address: {
               "@type": "PostalAddress",
-              addressLocality: job.city,
-              addressRegion: job.state,
-              addressCountry: "US",
+              ...(job.city ? { addressLocality: job.city } : {}),
+              ...(job.state ? { addressRegion: job.state } : {}),
+              ...(job.postalCode ? { postalCode: job.postalCode } : {}),
+              addressCountry: job.country || "US",
             },
           },
         }),

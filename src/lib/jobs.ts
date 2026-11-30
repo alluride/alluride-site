@@ -15,6 +15,8 @@ type JobRow = {
   logo_color: Job["logoColor"];
   city: string | null;
   state: string | null;
+  postal_code: string | null;
+  country: string;
   remote_region: string | null;
   workplace: Job["workplace"];
   employment_type: Job["type"];
@@ -43,7 +45,7 @@ type JobRow = {
 
 // The public job columns (employer_id and other private fields can't be read with the public key).
 const PUBLIC_COLUMNS =
-  "id, slug, title, category, job_category, company_name, company_type, company_website, logo_color, city, state, remote_region, workplace, employment_type, salary_min, salary_max, salary_unit, level, level_key, logo_url, tags, summary, responsibilities, requirements, benefits, featured_until, early_applicant, source, external_apply_url, date_posted, valid_through, kind, departments, source_id, confidential";
+  "id, slug, title, category, job_category, company_name, company_type, company_website, logo_color, city, state, postal_code, country, remote_region, workplace, employment_type, salary_min, salary_max, salary_unit, level, level_key, logo_url, tags, summary, responsibilities, requirements, benefits, featured_until, early_applicant, source, external_apply_url, date_posted, valid_through, kind, departments, source_id, confidential";
 
 function timeAgo(iso: string, now: number) {
   const mins = Math.max(1, Math.round((now - new Date(iso).getTime()) / 60_000));
@@ -66,6 +68,8 @@ function toJob(r: JobRow, now: number): Job {
     companyWebsite: r.company_website ?? "",
     city: r.city ?? undefined,
     state: r.state ?? undefined,
+    postalCode: r.postal_code ?? undefined,
+    country: r.country || "US",
     remoteRegion: r.remote_region ?? undefined,
     workplace: r.workplace,
     type: r.employment_type,

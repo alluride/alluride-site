@@ -23,6 +23,7 @@ Key facts:
 
 ## Find jobs
 - [All motorcycle industry jobs](${u("/jobs")}): search by title, skill, brand, location, category, experience and job type
+- [Motorcycle shops hiring near you](${u("/jobs/near-me")}): jobs at motorcycle shops, dealerships and powersports companies by state
 - [Motorcycle industry pay guide](${u("/pay-guide")}): pay ranges calculated from live Alluride listings that state their pay
 - [Remote jobs](${u("/jobs/location/remote")})
 ${Object.entries(GROUPS).map(([slug, name]) => `- [${name} jobs](${u(`/jobs/role/${slug}`)})`).join("\n")}

@@ -218,6 +218,9 @@ export default async function JobsPage({ searchParams }: PageProps<"/jobs">) {
           technician, service, parts, sales and management roles at motorcycle and powersports dealerships, brands and
           shops. Applying is free, and featured jobs appear first.
         </p>
+        <p className="mt-3 font-bold">
+          <Link href="/jobs/near-me" className="underline decoration-violet decoration-2 underline-offset-4">Find motorcycle shops hiring near you →</Link>
+        </p>
         <div className="mt-8">
           <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading jobs…</p>}>
             <Results searchParams={searchParams} />

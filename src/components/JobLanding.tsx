@@ -4,7 +4,7 @@ import type { Job } from "@/lib/sample-jobs";
 
 /** Shared layout for "jobs in a state" and "jobs by role" pages. */
 export function JobLanding({
-  eyebrow, title, intro, jobs, crumb, related, relatedTitle,
+  eyebrow, title, intro, jobs, crumb, related, relatedTitle, shops, shopsTitle,
 }: {
   eyebrow: string;
   title: string;
@@ -13,6 +13,9 @@ export function JobLanding({
   crumb: string;
   related: { href: string; label: string; count?: number }[];
   relatedTitle: string;
+  /** Companies hiring on this page (e.g. "Shops hiring in California"), linking to their company pages. */
+  shops?: { href: string; label: string; count: number }[];
+  shopsTitle?: string;
 }) {
   return (
     <>
@@ -48,6 +51,20 @@ export function JobLanding({
           )}
         </div>
       </div>
+      {shops && shops.length > 0 && (
+        <section aria-labelledby="shops-heading" className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+          <h2 id="shops-heading" className="font-heading text-2xl font-extrabold">{shopsTitle}</h2>
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {shops.map((s) => (
+              <li key={s.href}>
+                <Link href={s.href} className="block rounded-full border border-navy/25 bg-white px-4 py-2 text-sm font-medium hover:border-navy hover:bg-lavender">
+                  {s.label} ({s.count} {s.count === 1 ? "job" : "jobs"})
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <h2 id="related-heading" className="font-heading text-2xl font-extrabold">{relatedTitle}</h2>

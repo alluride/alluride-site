@@ -8,7 +8,7 @@ const input = "mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 p
 const hint = "block text-sm font-normal text-muted";
 
 export type JobFormValues = Partial<Record<
-  "id" | "title" | "job_category" | "employment_type" | "workplace" | "city" | "state" | "salary_min" | "salary_max" |
+  "id" | "title" | "job_category" | "employment_type" | "workplace" | "city" | "state" | "postal_code" | "salary_min" | "salary_max" |
   "salary_unit" | "level" | "level_key" | "summary" | "responsibilities" | "requirements" | "benefits" | "tags" | "confidential",
   string
 >>;
@@ -55,10 +55,14 @@ export function JobForm({ initial = {}, submitLabel, canVolunteer = false }: { i
           ))}
         </div>
         {workplace !== "Remote" && (
-          <div className="grid gap-5 sm:grid-cols-[1fr_120px]">
+          <>
+          <div className="grid gap-5 sm:grid-cols-[1fr_100px_140px]">
             <label className="block font-semibold">City<input name="city" defaultValue={v.city} className={input} /></label>
             <label className="block font-semibold">State<input name="state" maxLength={2} defaultValue={v.state} placeholder="CO" className={`${input} uppercase`} /></label>
+            <label className="block font-semibold">ZIP code <span className="font-normal text-muted">(optional)</span><input name="postal_code" inputMode="numeric" autoComplete="postal-code" maxLength={10} defaultValue={v.postal_code} placeholder="80202" className={input} /></label>
           </div>
+          <p className={hint}>Adding the ZIP code helps your job show up when people nearby search Google for jobs near them.</p>
+          </>
         )}
       </fieldset>
 

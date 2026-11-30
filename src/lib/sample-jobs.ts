@@ -20,6 +20,10 @@ export type Job = {
   category: Category;
   /** Detailed category slug from Eric's list, e.g. "dealer-service-manager". */
   jobCategory?: string;
+  /** ZIP / postal code, when known (helps Google match "near me" searches). */
+  postalCode?: string;
+  /** 2-letter country code; US unless set. */
+  country?: string;
   company: string;
   companyType: string;
   companyWebsite: string;
@@ -289,9 +293,13 @@ export function getJob(slug: string) {
   return sampleJobs.find((j) => j.slug === slug);
 }
 
+/** Names for the few non-US countries jobs can be in. */
+export const COUNTRY_NAMES: Record<string, string> = { CA: "Canada", MX: "Mexico", FR: "France", GB: "United Kingdom", DE: "Germany", IT: "Italy", AU: "Australia" };
+
 export function formatLocation(job: Job) {
   if (job.workplace === "Remote") return `Remote${job.remoteRegion ? ` · ${job.remoteRegion}` : ""}`;
-  const place = [job.city, job.state].filter(Boolean).join(", ") || "Location not listed";
+  const abroad = job.country && job.country !== "US" ? COUNTRY_NAMES[job.country] ?? job.country : "";
+  const place = [job.city, job.state, abroad].filter(Boolean).join(", ") || "Location not listed";
   return `${place} · ${job.workplace}`;
 }
 

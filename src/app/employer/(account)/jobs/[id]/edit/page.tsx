@@ -32,6 +32,7 @@ export default async function EditJobPage({ params }: PageProps<"/employer/jobs/
             workplace: j.workplace,
             city: j.city ?? "",
             state: j.state ?? "",
+            postal_code: j.postal_code ?? "",
             salary_min: j.salary_min?.toString() ?? "",
             salary_max: j.salary_max?.toString() ?? "",
             salary_unit: j.salary_unit ?? "HOUR",
