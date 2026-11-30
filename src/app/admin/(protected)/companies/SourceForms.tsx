@@ -196,8 +196,10 @@ export function CompanyDetailsForm({ id, d }: { id: string; d: CompanyDetails })
 }
 
 export function GeneralApplicationForm({
-  id, live, liveUntil, url, departments, suggested,
-}: { id: string; live: boolean; liveUntil: string | null; url: string | null; departments: string[]; suggested: boolean }) {
+  id, live, liveUntil, url, departments, suggested, nonprofit,
+}: { id: string; live: boolean; liveUntil: string | null; url: string | null; departments: string[]; suggested: boolean; nonprofit: boolean }) {
+  // Unpaid "Volunteer" sign-ups are for nonprofits only; businesses never see that box.
+  const choices = DEPARTMENTS.filter((d) => nonprofit || d !== "Volunteer");
   const [state, action, pending] = useActionState<FormState, FormData>(saveGeneralApplication, { status: "idle" });
   return (
     <form action={action} className="mt-3 space-y-3">
@@ -218,7 +220,7 @@ export function GeneralApplicationForm({
       <fieldset>
         <legend className="text-sm font-semibold">Departments</legend>
         <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
-          {DEPARTMENTS.map((d) => (
+          {choices.map((d) => (
             <label key={d} className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="departments" value={d} defaultChecked={departments.includes(d)} className="h-4 w-4 accent-navy" />
               {d}

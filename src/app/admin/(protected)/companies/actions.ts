@@ -224,9 +224,7 @@ export async function saveGeneralApplication(_prev: FormState, fd: FormData): Pr
   const id = String(fd.get("id") ?? "");
   const on = fd.get("on") === "on";
   const url = String(fd.get("general_apply_url") ?? "").trim();
-  const departments = DEPARTMENTS.filter((d) => fd.getAll("departments").includes(d));
   if (url && !isHttpUrl(url)) return { status: "error", message: "Their apply page must be a full link starting with https://" };
-  if (on && departments.length === 0) return { status: "error", message: "Tick at least one department." };
 
   const db = createAdminClient();
   const { data: s } = await db
@@ -235,6 +233,11 @@ export async function saveGeneralApplication(_prev: FormState, fd: FormData): Pr
     .eq("id", id)
     .maybeSingle();
   if (!s) return { status: "error", message: "Company not found." };
+  // Unpaid "Volunteer" sign-ups are only allowed for nonprofits.
+  const departments = DEPARTMENTS.filter(
+    (d) => fd.getAll("departments").includes(d) && (d !== "Volunteer" || s.category === "nonprofit"),
+  );
+  if (on && departments.length === 0) return { status: "error", message: "Tick at least one department." };
   await db.from("employer_sources")
     .update({ general_apply_url: url || null, general_departments: departments, ...(on ? { general_suggested: false } : {}) })
     .eq("id", id);

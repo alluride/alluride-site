@@ -175,6 +175,7 @@ export default async function SourcesPage() {
                   url={s.general_apply_url}
                   departments={s.general_departments ?? []}
                   suggested={s.general_suggested}
+                  nonprofit={s.category === "nonprofit"}
                 />
               </details>
               <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
