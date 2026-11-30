@@ -4,6 +4,7 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { GA_ID, isPrivatePath, track } from "@/lib/analytics";
+import { CONSENT_KEY } from "./CookieBanner";
 
 // EU/EEA countries plus the UK and Switzerland: analytics stays OFF there unless consent is given
 // (Google Consent Mode v2). Elsewhere (incl. the US) analytics runs; ad features are always off.
@@ -51,6 +52,7 @@ export function Analytics() {
         {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',region:${JSON.stringify(CONSENT_REGIONS)}});
 gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'granted'});
+try{var c=JSON.parse(localStorage.getItem(${JSON.stringify(CONSENT_KEY)})||'null');if(c&&(c.v==='granted'||c.v==='denied')&&Date.now()-c.t<31536000000)gtag('consent','update',{analytics_storage:c.v});}catch(e){}
 gtag('js',new Date());
 gtag('config','${GA_ID}',{send_page_view:false});`}
       </Script>

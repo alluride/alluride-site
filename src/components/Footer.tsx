@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { CookieSettingsButton } from "./CookieBanner";
 import { SOCIAL_LINKS } from "@/lib/site";
 
 const columns = [
@@ -98,10 +99,11 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>© 2026 Alluride. All rights reserved.</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/privacy" className="hover:text-white">Privacy policy</Link>
             <Link href="/terms" className="hover:text-white">Terms of use</Link>
             <Link href="/accessibility" className="hover:text-white">Accessibility</Link>
+            <CookieSettingsButton className="hover:text-white" />
           </div>
         </div>
       </div>

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // DRAFT written by Claude for Eric and a lawyer to review before launch. [Brackets] need filling in.
 export default function PrivacyPage() {
   return (
-    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 27, 2026" draftForLawyer>
+    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 29, 2026" draftForLawyer>
       <div className="prose-a">
         <p>
           This policy explains how [Alluride legal business name] (&quot;Alluride,&quot; &quot;we,&quot; &quot;us&quot;) collects,
@@ -70,11 +70,16 @@ export default function PrivacyPage() {
           <li><strong>When required by law</strong>, or to protect the rights and safety of our users and Alluride.</li>
         </ul>
 
-        <h2>Cookies and analytics</h2>
+        <h2 id="cookies">Cookies and analytics</h2>
         <p>
           We use a small number of cookies: ones needed to keep you signed in (employers and our team), and Google
-          Analytics cookies to measure site usage. Visitors in the European Economic Area, the UK and Switzerland have
-          analytics turned off by default. You can also block cookies in your browser settings.
+          Analytics cookies to measure site usage. We don&apos;t use advertising or social media tracking cookies.
+        </p>
+        <p>
+          On your first visit we ask whether you accept analytics cookies. Choose <strong>Accept all</strong> or{" "}
+          <strong>Reject all</strong>; we remember your choice in your browser for 12 months. You can change it any time
+          with <strong>Cookie settings</strong> at the bottom of every page. Visitors in the European Economic Area, the UK
+          and Switzerland have analytics turned off unless they accept. You can also block cookies in your browser settings.
         </p>
 
         <h2>How long we keep it</h2>
