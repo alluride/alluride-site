@@ -18,6 +18,10 @@ export const ARTICLE_IMAGES: Record<string, ArticleImage> = {
     alt: "A hiring manager writing notes next to a laptop",
     credit: "Photo: Unsplash",
   },
+  "free-volunteer-listings-for-motorcycle-nonprofits": {
+    src: "/images/resources/volunteer-riders-huddle.webp",
+    alt: "A group of smiling riders in helmets and riding jackets huddled in a circle, seen from below against a blue sky",
+  },
   "motorcycle-industry-jobs-guide": {
     src: "/images/resources/dealership-or-factory.webp",
     alt: "A large motorcycle dealership showroom floor filled with rows of motorcycles",

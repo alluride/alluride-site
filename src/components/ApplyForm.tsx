@@ -23,15 +23,19 @@ function Field({
 }
 
 export function ApplyForm({
-  jobSlug, jobTitle, company, imported = false, departments,
+  jobSlug, jobTitle, company, imported = false, departments, volunteer = false,
 }: {
   jobSlug: string; jobTitle: string; company: string; imported?: boolean; externalApplyUrl?: string;
+  /** A Volunteer role: the resume is optional. */
+  volunteer?: boolean;
   /** Set for a general application: the departments the applicant can choose from. */
   departments?: string[];
 }) {
   const general = !!departments;
   const [state, action, pending] = useActionState<ApplyState, FormData>(submitApplication, { status: "idle" });
   const started = useRef(false);
+  // On a general application, picking the "Volunteer" department also makes the resume optional.
+  const [department, setDepartment] = useState("");
   // Resume + cover letter must fit in one upload (about 4 MB), so warn before sending
   const [tooBig, setTooBig] = useState(false);
   const checkSize = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -73,11 +77,12 @@ export function ApplyForm({
   const err = state.status === "error" ? state.fieldErrors : {};
   // Refill what the person typed if the server finds a problem (file inputs can't be refilled).
   const v = (state.status === "error" && state.values) || {};
+  const resumeOptional = volunteer || department === "Volunteer";
   const invalid = (k: string) => (err[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {});
 
   return (
     <form action={action} onFocusCapture={onFirstInput} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
-      <h2 className="font-heading text-2xl font-extrabold">{general ? `Send your resume to ${company}` : "Apply for this job"}</h2>
+      <h2 className="font-heading text-2xl font-extrabold">{volunteer ? "Sign up to volunteer" : general ? `Send your resume to ${company}` : "Apply for this job"}</h2>
       <p className="mt-1 text-muted">No account needed. Takes about 2 minutes.</p>
 
       {state.status === "error" && (
@@ -108,7 +113,7 @@ export function ApplyForm({
       {general && (
         <div className="mt-5">
           <Field id="department" label="Which department?" error={err.department}>
-            <select id="department" name="department" defaultValue={v.department ?? ""} required className={inputClass} {...invalid("department")}>
+            <select id="department" name="department" defaultValue={v.department ?? ""} onChange={(e) => setDepartment(e.target.value)} required className={inputClass} {...invalid("department")}>
               <option value="" disabled>Choose one</option>
               {departments!.map((d) => <option key={d} value={d}>{d}</option>)}
               <option value="Any department">Any department</option>
@@ -118,13 +123,18 @@ export function ApplyForm({
       )}
 
       <div className="mt-5">
-        <Field id="resume" label="Resume" hint="PDF or Word, up to 4 MB" error={err.resume}>
+        <Field
+          id="resume"
+          label={resumeOptional ? "Resume (optional)" : "Resume"}
+          hint={resumeOptional ? "Not needed to volunteer, but welcome. PDF or Word, up to 4 MB" : "PDF or Word, up to 4 MB"}
+          error={err.resume}
+        >
           <input
             id="resume"
             name="resume"
             type="file"
             accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-            required
+            required={!resumeOptional}
             onChange={checkSize}
             className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime"
             {...invalid("resume")}
@@ -170,7 +180,7 @@ export function ApplyForm({
         <label className="flex items-start gap-3">
           <input name="consent" type="checkbox" required className="mt-1 h-5 w-5 accent-navy" {...invalid("consent")} />
           <span className="text-sm">
-            I agree that Alluride will share my application and resume with {company}, as described in the{" "}
+            I agree that Alluride will share my {resumeOptional ? "details" : "application and resume"} with {company}, as described in the{" "}
             <Link href="/privacy" className="font-semibold underline">privacy policy</Link>.
           </span>
         </label>
@@ -182,7 +192,7 @@ export function ApplyForm({
         disabled={pending || tooBig}
         className="mt-6 w-full rounded-full bg-lime px-7 py-4 text-lg font-bold text-navy hover:brightness-95 disabled:opacity-60 sm:w-auto"
       >
-        {pending ? "Sending…" : general ? "Send my resume" : "Submit application"}
+        {pending ? "Sending…" : volunteer ? "Sign me up" : general ? "Send my resume" : "Submit application"}
       </button>
     </form>
   );

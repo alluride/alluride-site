@@ -18,6 +18,170 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "free-volunteer-listings-for-motorcycle-nonprofits",
+    title: "Free Volunteer Listings for Motorcycle Nonprofits",
+    tag: "Community",
+    tone: "lime",
+    description:
+      "Alluride offers free volunteer listings to verified 501(c) motorcycle and powersports nonprofits. Here's who qualifies and how to post your first role.",
+    published: "2026-11-30",
+    readMinutes: 5,
+    answer:
+      "Yes. Motorcycle and powersports nonprofits that Alluride has verified as 501(c) organizations can post volunteer roles on Alluride for free. To start, create a free employer account, set up your organization's profile and send us your EIN through the contact form. Once we've verified it, you can publish volunteer roles at no cost.",
+    Body: () => (
+      <>
+        <p>
+          Charity rides, rider-support groups, trail crews and safety events all run on volunteers. Finding the right people
+          usually means word of mouth, a flyer at the dealership and a lot of group texts. We built free volunteer listings
+          to make that part a little easier.
+        </p>
+        {/* ERIC: add a sentence on why the riding community matters to you */}
+
+        <h2>Why volunteer listings matter to us</h2>
+        <p>
+          Alluride launched in November 2026 as a job board built only for the motorcycle and powersports industry. But the
+          industry isn&apos;t just dealerships and brands. It&apos;s also the nonprofits and clubs that raise money, help
+          riders in need, keep trails open and teach people to ride safely.
+        </p>
+        <p>
+          Those groups already reach the people who browse Alluride: riders who care about the sport. So it made sense to
+          give them a place to ask for help, at no cost.
+        </p>
+
+        <h2>What nonprofits get with a free volunteer listing</h2>
+        <p>A volunteer role on Alluride works much like a paid job post:</p>
+        <ul>
+          <li><strong>Its own page on Alluride</strong> describing the role, the time it takes and where it happens.</li>
+          <li>
+            <strong>A spot on the Volunteer page.</strong> Your role shows on{" "}
+            <Link href="/volunteer">motorcycle volunteer opportunities</Link> and in matching job lists.
+          </li>
+          <li>
+            <strong>Marked as a volunteer role</strong> in the behind-the-scenes details Google reads for its job search, so
+            it&apos;s described correctly if Google picks it up.
+          </li>
+          <li>
+            <strong>Sign-ups in your dashboard.</strong> Each sign-up lands in your Alluride dashboard with the
+            person&apos;s contact details, and you get an email for every new one.
+          </li>
+          <li>
+            <strong>A profile in the directory.</strong> Your organization appears in the{" "}
+            <Link href="/companies">companies directory</Link> under &quot;Nonprofits &amp; clubs&quot;.
+          </li>
+        </ul>
+        <p>
+          If you take volunteers all year, ask us to turn on <strong>&quot;Volunteer any time&quot;</strong> sign-ups. They
+          show on the Volunteer page, so riders can raise their hand even when you don&apos;t have a specific role posted.
+        </p>
+
+        <h2>Who qualifies for free volunteer listings?</h2>
+        <p>
+          Free volunteer posting is for motorcycle and powersports nonprofits that Alluride has verified as 501(c)
+          organizations. That can include charity ride organizers, veteran and rider-support groups, trail and
+          riding-access groups, rider safety and training groups, and clubs that are registered nonprofits.
+        </p>
+        <p>
+          We check every organization&apos;s EIN (its federal tax ID number) with the IRS Tax Exempt Organization Search
+          before turning on free volunteer posting. It&apos;s a quick step that keeps the Volunteer page trustworthy for
+          riders.
+        </p>
+        <h3>Why can&apos;t businesses post unpaid roles?</h3>
+        <p>
+          Unpaid work for a business isn&apos;t volunteering, it&apos;s a job without a paycheck. So on Alluride, only
+          verified nonprofits can post volunteer roles. Businesses are welcome to post paid jobs on the regular plans.
+        </p>
+
+        <h2>How to post a free volunteer role</h2>
+        <ol>
+          <li>
+            <strong>Create a free employer account.</strong> Go to{" "}
+            <Link href="/employer/sign-in">employer sign-in</Link> and enter your email. We&apos;ll send you a sign-in
+            link, so there&apos;s no password to remember.
+          </li>
+          <li>
+            <strong>Set up your organization&apos;s profile.</strong> Add your organization&apos;s details so riders know who
+            you are and what you do.
+          </li>
+          <li>
+            <strong>Send us your EIN.</strong> Use the <Link href="/contact">contact form</Link> and include your
+            organization&apos;s name and EIN so we can look it up.
+          </li>
+          <li>
+            <strong>Write and publish your role.</strong> Once you&apos;re verified, write the role, choose{" "}
+            <strong>Volunteer</strong> as the job type and publish it at no cost.
+          </li>
+        </ol>
+
+        <h2>Volunteer roles that work well</h2>
+        <p>
+          Specific roles get better sign-ups than a general &quot;we need help&quot;. Say what the person will do, when, where
+          and for how long. Some ideas:
+        </p>
+        <ul>
+          <li><strong>Charity ride and event staff:</strong> registration, route marshals, sweep riders, parking.</li>
+          <li><strong>Rider support and mentoring:</strong> helping riders in your community or program.</li>
+          <li><strong>Fundraising and sponsorship help:</strong> reaching out to local businesses and donors.</li>
+          <li><strong>Trail work and riding-access projects:</strong> build days, cleanups and maintenance.</li>
+          <li><strong>Safety and training events:</strong> setup, check-in and helping instructors.</li>
+          <li><strong>Social media, photo and video:</strong> covering rides and events and telling your story.</li>
+          <li><strong>Admin help:</strong> emails, spreadsheets, scheduling and keeping things organized.</li>
+        </ul>
+        <p>
+          Mention anything a volunteer needs to bring or have, like their own bike, a motorcycle endorsement or riding gear,
+          so people can tell right away if it fits.
+        </p>
+
+        <h2>For riders who want to volunteer</h2>
+        <p>
+          Volunteering is one of the easiest ways to meet people in the riding community, give something back and spend
+          more time around bikes. Browse{" "}
+          <Link href="/volunteer">motorcycle volunteer opportunities</Link>, sign up for a role that fits your schedule, and
+          the organization will get your details.
+        </p>
+        <p>
+          Looking for paid work too? Browse <Link href="/jobs">motorcycle industry jobs</Link> or set up{" "}
+          <Link href="/alerts">job alerts</Link> to get new openings by email.
+        </p>
+
+        <h2>Let&apos;s work together</h2>
+        <p>
+          We&apos;d like to hear from motorcycle and powersports nonprofits and clubs. If you have ideas for events, volunteer
+          needs you&apos;d like to share, or want help spreading the word to riders, tell us through the{" "}
+          <Link href="/contact">contact form</Link>. We&apos;re new, and we want to get this right with the people who
+          know the community best.
+        </p>
+
+        <h2>Common questions</h2>
+        <h3>Is it really free?</h3>
+        <p>
+          Yes. Volunteer roles from verified 501(c) motorcycle and powersports nonprofits cost nothing to post.
+        </p>
+        <h3>Can a riding club post volunteer roles?</h3>
+        <p>
+          Only if the club is a registered 501(c) nonprofit and we can verify its EIN. Clubs that aren&apos;t registered
+          nonprofits can&apos;t post unpaid roles.
+        </p>
+        <h3>How long does verification take?</h3>
+        <p>
+          We check each EIN by hand, usually within a few business days. If we need anything else, we&apos;ll get in
+          touch.
+        </p>
+        <h3>Can nonprofits post paid jobs too?</h3>
+        <p>
+          Yes. Paid jobs, like an event coordinator or program manager, use the regular employer plans, the same as any
+          other employer.
+        </p>
+
+        <h2>Post your first volunteer role</h2>
+        <p>
+          Ready to find helpers for your next ride or project?{" "}
+          <Link href="/employer/sign-in">Create your free employer account</Link>, send us your EIN, and your first volunteer
+          role can be live once you&apos;re verified.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: "motorcycle-industry-jobs-guide",
     title: "Motorcycle Industry Jobs: Roles, Pay and How to Get Hired",
     tag: "Getting started",

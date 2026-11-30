@@ -63,8 +63,11 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     if (!ok) fieldErrors.profile_url = "Enter a full link, e.g. https://www.linkedin.com/in/yourname";
   }
   if (note.length > 2000) fieldErrors.note = "Keep your note under 2,000 characters.";
-  if (!(resume instanceof File) || resume.size === 0) {
-    fieldErrors.resume = "Attach your resume.";
+  // Volunteer sign-ups (a Volunteer role, or the "Volunteer" choice on a general application) don't need a resume.
+  const volunteer = job.type === "Volunteer" || (general && department === "Volunteer");
+  const hasResume = resume instanceof File && resume.size > 0;
+  if (!hasResume) {
+    if (!volunteer) fieldErrors.resume = "Attach your resume.";
   } else if (resume.size > MAX_RESUME_BYTES) {
     fieldErrors.resume = "Resume must be 4 MB or smaller.";
   } else if (!RESUME_TYPES[resume.type]) {
@@ -72,12 +75,12 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   }
   if (cover && !RESUME_TYPES[cover.type]) {
     fieldErrors.cover_letter = "Upload your cover letter as a PDF or Word document.";
-  } else if (cover && resume instanceof File && resume.size + cover.size > MAX_FILES_BYTES) {
+  } else if (cover && (hasResume ? (resume as File).size : 0) + cover.size > MAX_FILES_BYTES) {
     fieldErrors.cover_letter = "Your resume and cover letter together must be 4 MB or smaller.";
   }
   if (!consent) fieldErrors.consent = "Please agree so we can share your application with the employer.";
 
-  if (Object.keys(fieldErrors).length > 0 || !(resume instanceof File)) {
+  if (Object.keys(fieldErrors).length > 0 || (!hasResume && !volunteer)) {
     return {
       status: "error",
       message: "Please fix the highlighted fields.",
@@ -94,21 +97,26 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     values: { name, email, phone, location, note, department, referred_by: referredBy, profile_url: rawLink },
   };
 
-  // 1) Store the resume in the private bucket under a random name
-  const path = `${job.id}/${crypto.randomUUID()}.${RESUME_TYPES[resume.type]}`;
-  const upload = await supabase.storage.from("resumes").upload(path, resume, { contentType: resume.type });
-  if (upload.error) {
-    console.error("Resume upload failed", upload.error.message);
-    return genericError;
+  // 1) Store the resume (if any) in the private bucket under a random name
+  const stored: string[] = [];
+  let path: string | null = null;
+  if (hasResume) {
+    const file = resume as File;
+    path = `${job.id}/${crypto.randomUUID()}.${RESUME_TYPES[file.type]}`;
+    const upload = await supabase.storage.from("resumes").upload(path, file, { contentType: file.type });
+    if (upload.error) {
+      console.error("Resume upload failed", upload.error.message);
+      return genericError;
+    }
+    stored.push(path);
   }
-  const stored = [path];
   let coverPath: string | null = null;
   if (cover) {
     coverPath = `${job.id}/${crypto.randomUUID()}-cover.${RESUME_TYPES[cover.type]}`;
     const up = await supabase.storage.from("resumes").upload(coverPath, cover, { contentType: cover.type });
     if (up.error) {
       console.error("Cover letter upload failed", up.error.message);
-      await supabase.storage.from("resumes").remove(stored);
+      if (stored.length) await supabase.storage.from("resumes").remove(stored);
       return genericError;
     }
     stored.push(coverPath);
@@ -123,7 +131,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     location,
     note: note || null,
     resume_path: path,
-    resume_filename: resume.name.slice(0, 200),
+    resume_filename: hasResume ? (resume as File).name.slice(0, 200) : null,
     cover_letter_path: coverPath,
     cover_letter_filename: cover ? cover.name.slice(0, 200) : null,
     department: general ? department : null,
@@ -133,7 +141,7 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
   }).select("id").single();
   if (error) {
     console.error("Saving application failed", error.message);
-    await supabase.storage.from("resumes").remove(stored); // don't keep orphaned files
+    if (stored.length) await supabase.storage.from("resumes").remove(stored); // don't keep orphaned files
     return genericError;
   }
 

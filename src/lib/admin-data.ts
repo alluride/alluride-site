@@ -9,7 +9,7 @@ export type AdminApplication = {
   phone: string;
   location: string;
   note: string | null;
-  resume_filename: string;
+  resume_filename: string | null;
   cover_letter_filename: string | null;
   status: "New" | "Reviewing" | "Interview" | "Hired" | "Not a fit";
   private_notes: string | null;

@@ -156,7 +156,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[slug]">) {
             <Link href={`/report?job=${job.slug}`} className="font-semibold underline">Report this job</Link>
           </p>
           <div id="apply" className="mt-4 scroll-mt-24">
-            <ApplyForm jobSlug={job.slug} jobTitle={job.title} company={job.company} imported={job.source === "imported"} externalApplyUrl={job.externalApplyUrl} />
+            <ApplyForm jobSlug={job.slug} jobTitle={job.title} company={job.company} imported={job.source === "imported"} externalApplyUrl={job.externalApplyUrl} volunteer={job.type === "Volunteer"} />
           </div>
         </article>
 

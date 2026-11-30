@@ -17,8 +17,9 @@ export async function GET(request: NextRequest, { params }: RouteContext<"/admin
   const wantCover = request.nextUrl.searchParams.get("file") === "cover";
 
   if (wantCover && !app.cover_letter_path) return new NextResponse("Not found", { status: 404 });
+  if (!wantCover && !app.resume_path) return new NextResponse("No resume attached", { status: 404 });
 
-  const file = wantCover ? { path: app.cover_letter_path!, name: app.cover_letter_filename ?? "Cover letter" } : { path: app.resume_path, name: app.resume_filename };
+  const file = wantCover ? { path: app.cover_letter_path!, name: app.cover_letter_filename ?? "Cover letter" } : { path: app.resume_path!, name: app.resume_filename ?? "Resume" };
 
   const { data, error } = await supabase.storage
     .from("resumes")

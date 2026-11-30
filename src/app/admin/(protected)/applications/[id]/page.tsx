@@ -95,11 +95,13 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
           <section className="mt-6 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-heading text-lg font-bold">Resume</h2>
-              <p className="text-sm text-muted">{app.resume_filename}</p>
+              <p className="text-sm text-muted">{app.resume_filename ?? "No resume attached (volunteer sign-up)"}</p>
             </div>
-            <a href={`/admin/resume/${app.id}`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime hover:bg-navy/90">
-              Download resume
-            </a>
+            {app.resume_filename && (
+              <a href={`/admin/resume/${app.id}`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime hover:bg-navy/90">
+                Download resume
+              </a>
+            )}
           </section>
           {app.cover_letter_filename && (
             <section className="mt-4 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">

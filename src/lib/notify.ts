@@ -55,7 +55,7 @@ export async function notifyApplication(applicationId: string) {
         p(
           onAlluride
             ? `${esc(job.company_name)} reviews applications in their Alluride dashboard and will contact you directly if it's a fit.`
-            : `We'll pass your application and resume to ${esc(job.company_name)}'s hiring team within 2 business days. They'll contact you directly if it's a fit.`,
+            : `We'll pass your application to ${esc(job.company_name)}'s hiring team within 2 business days. They'll contact you directly if it's a fit.`,
         ) +
         button(`${ORIGIN}/jobs`, "Browse more jobs") +
         small("You're getting this because you applied on Alluride. Questions? Just reply to this email."),
@@ -77,7 +77,7 @@ export async function notifyApplication(applicationId: string) {
           `New applicant: ${a.name} for ${general ? "your general application" : job.title}`,
           h1(`You have a new applicant`) +
             details(rows) +
-            p("Their resume, contact details and note are waiting in your Alluride dashboard.") +
+            p("Their contact details, note and any files they attached are waiting in your Alluride dashboard.") +
             button(`${ORIGIN}/employer/applications/${a.id}`, "View application") +
             small("You're getting this because your company posts jobs on Alluride."),
         );
