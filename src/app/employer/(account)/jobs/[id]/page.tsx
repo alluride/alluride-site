@@ -38,7 +38,13 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
       {sp.published && (
         <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold">
           <ConfettiBurst clearParam="published" />
-          {job.status === "active" ? "✓ Payment received. Your job is live!" : "✓ Payment received. Our team is checking your listing and will publish it shortly, usually within one business day."}
+          {(() => {
+            // Free volunteer posts and Unlimited subscribers didn't pay for this listing, so don't say "Payment received".
+            const checking = "Our team is checking your listing and will publish it shortly, usually within one business day.";
+            if (job.plan === "volunteer") return job.status === "active" ? "✓ Your volunteer post is live!" : `✓ Volunteer post received. ${checking}`;
+            const lead = job.plan === "unlimited" ? "✓ Posted with your Unlimited plan." : "✓ Payment received.";
+            return job.status === "active" ? `${lead} Your job is live!` : `${lead} ${checking}`;
+          })()}
         </p>
       )}
       {sp.saved && <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold">✓ Changes saved.</p>}
