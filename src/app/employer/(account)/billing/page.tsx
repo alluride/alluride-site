@@ -4,6 +4,7 @@ import { getEmployerContext, hasUnlimited } from "@/lib/employer";
 import { PLANS } from "@/lib/plans";
 import { checkoutForUnlimited, stripe, stripeReady, syncSubscription } from "@/lib/stripe";
 import { BillingChoice } from "@/components/BillingChoice";
+import { ConfettiBurst } from "@/components/Confetti";
 import { createAdminClient } from "@/lib/supabase/server";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -62,7 +63,7 @@ export default async function BillingPage({ searchParams }: PageProps<"/employer
   return (
     <>
       <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">Billing</h1>
-      {sp.subscribed && <p className="mt-4 rounded-2xl bg-lime px-4 py-3 font-semibold">✓ You&apos;re subscribed to Unlimited. Post as many jobs as you need.</p>}
+      {sp.subscribed && <p className="mt-4 rounded-2xl bg-lime px-4 py-3 font-semibold"><ConfettiBurst clearParam="subscribed" />✓ You&apos;re subscribed to Unlimited. Post as many jobs as you need.</p>}
       {sp.problem && <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">We couldn&apos;t confirm that payment yet. If you were charged, it will show up here within a few minutes; otherwise contact us.</p>}
       {sp.canceled && <p className="mt-4 rounded-2xl bg-lavender px-4 py-3 font-semibold">Checkout was canceled. Nothing was charged.</p>}
 

@@ -4,6 +4,7 @@ import { getEmployerContext, nowMs } from "@/lib/employer";
 import { statusStyles, STATUSES } from "@/lib/sample-applications";
 import { createAdminClient } from "@/lib/supabase/server";
 import { closeJob } from "../actions";
+import { ConfettiBurst } from "@/components/Confetti";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -36,6 +37,7 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
       <Link href="/employer" className="text-sm font-semibold underline">← All my jobs</Link>
       {sp.published && (
         <p className="mt-4 rounded-2xl bg-lime px-5 py-3 font-semibold">
+          <ConfettiBurst clearParam="published" />
           {job.status === "active" ? "✓ Payment received. Your job is live!" : "✓ Payment received. Our team is checking your listing and will publish it shortly, usually within one business day."}
         </p>
       )}

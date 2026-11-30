@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
+import { ConfettiBurst } from "@/components/Confetti";
 import Link from "next/link";
 import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
 
@@ -53,6 +54,7 @@ export function ApplyForm({
   if (state.status === "success") {
     return (
       <div role="status" className="rounded-3xl bg-navy p-8 text-white">
+        <ConfettiBurst />
         <p className="font-heading text-2xl font-extrabold text-lime">Application sent{state.name ? `, ${state.name}` : ""}!</p>
         <p className="mt-2 text-white/90">
           {general

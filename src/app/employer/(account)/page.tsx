@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getEmployerContext, nowMs } from "@/lib/employer";
 import { getJobCategory } from "@/lib/job-categories";
 import { createAdminClient } from "@/lib/supabase/server";
+import { ConfettiBurst } from "@/components/Confetti";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -44,6 +45,7 @@ export default async function EmployerHome({ searchParams }: PageProps<"/employe
     <>
       {sp.welcome && (
         <p className="mb-6 rounded-2xl bg-lime px-5 py-3 font-semibold">
+          <ConfettiBurst clearParam="welcome" />
           {sp.welcome === "linked"
             ? "✓ Welcome! We matched your company to its existing Alluride profile. Our team will confirm your account shortly."
             : "✓ Welcome to Alluride! Your account is ready. Post your first job below."}
