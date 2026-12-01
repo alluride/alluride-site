@@ -121,15 +121,32 @@ export async function notifyJobLive(jobId: string) {
 }
 
 /** Sign-in link email (employers and admin). */
-export async function sendSignInEmail(to: string, link: string, forAdmin = false) {
+export async function sendSignInEmail(to: string, link: string, forAdmin = false, forTalent = false) {
   return send(
     to,
     forAdmin ? "Your Alluride admin sign-in link" : "Your Alluride sign-in link",
     h1("Sign in to Alluride") +
-      p(forAdmin ? "Click below to sign in to the Alluride admin." : "Click below to sign in to your Alluride employer account.") +
+      p(forAdmin ? "Click below to sign in to the Alluride admin." : forTalent ? "Click below to sign in to your Alluride talent profile." : "Click below to sign in to your Alluride employer account.") +
       button(link, "Sign in") +
       small("This link works once and expires in 1 hour. If you didn't ask for it, you can ignore this email."),
   );
+}
+
+/** Sent when someone ticks "let other employers find me" on the apply form. */
+export async function notifyTalentWelcome(to: string, firstName: string) {
+  try {
+    await send(
+      to,
+      "Your Alluride talent profile is started",
+      h1(`You're in, ${esc(firstName)}!`) +
+        p("You asked us to let other powersports employers find you, so we started a free talent profile with your name, location and resume.") +
+        p("Add the jobs you want, your experience, brands and certifications so employers can see what you're great at. Your contact details and resume stay private until you accept an introduction.") +
+        button(`${ORIGIN}/talent`, "Finish my profile") +
+        small("Changed your mind? Sign in with this email to hide or delete your profile anytime, or just reply to this email."),
+    );
+  } catch (err) {
+    console.error("notifyTalentWelcome failed:", (err as Error).message);
+  }
 }
 
 /** Contact, Report a job and Remove my info messages: tell Eric. */

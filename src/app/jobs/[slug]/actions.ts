@@ -2,7 +2,8 @@
 
 import { after } from "next/server";
 import { getLivePosting } from "@/lib/jobs";
-import { notifyApplication } from "@/lib/notify";
+import { notifyApplication, notifyTalentWelcome } from "@/lib/notify";
+import { addTalentFromApplication } from "@/lib/talent";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type ApplyState =
@@ -147,5 +148,13 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
 
   // Confirmation to the applicant + alert to the employer (or Eric), sent in the background
   if (saved?.id) after(() => notifyApplication(saved.id));
+  // Opt-in box: also let other powersports employers find them (Talent Database). Never ticked by default.
+  if (formData.get("talent_opt_in") === "on") {
+    const resumeName = hasResume ? (resume as File).name.slice(0, 200) : null;
+    after(async () => {
+      const made = await addTalentFromApplication({ email, name, phone, location, resumePath: path, resumeFilename: resumeName });
+      if (made) await notifyTalentWelcome(email, name.split(" ")[0]);
+    });
+  }
   return { status: "success", name: name.split(" ")[0], company: job.company };
 }

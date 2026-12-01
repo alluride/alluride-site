@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { ConfettiBurst } from "@/components/Confetti";
+import { APPLY_OPT_IN_TEXT } from "@/lib/talent-fields";
 import Link from "next/link";
 import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
 
@@ -67,9 +68,14 @@ export function ApplyForm({
             ? `We'll send your application for ${jobTitle} to ${company}'s hiring team within 2 business days.`
             : `${company} will review your application for ${jobTitle}.`}
         </p>
-        <Link href="/jobs" className="mt-6 inline-block rounded-full bg-lime px-6 py-3 font-bold text-navy">
-          Browse more jobs
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/jobs" className="rounded-full bg-lime px-6 py-3 font-bold text-navy">
+            Browse more jobs
+          </Link>
+          <Link href="/talent" className="rounded-full border-2 border-white px-6 py-3 font-bold hover:bg-white hover:text-navy">
+            Let employers find you
+          </Link>
+        </div>
       </div>
     );
   }
@@ -185,6 +191,16 @@ export function ApplyForm({
           </span>
         </label>
         {err.consent && <p id="consent-error" className="mt-1 text-sm font-semibold text-red-700">{err.consent}</p>}
+      </div>
+
+      <div className="mt-4">
+        <label className="flex items-start gap-3">
+          <input name="talent_opt_in" type="checkbox" className="mt-1 h-5 w-5 accent-navy" />
+          <span className="text-sm">
+            {APPLY_OPT_IN_TEXT}{" "}
+            <Link href="/talent" className="font-semibold underline">How it works</Link>
+          </span>
+        </label>
       </div>
 
       <button

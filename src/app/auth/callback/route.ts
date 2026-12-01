@@ -21,6 +21,10 @@ export async function GET(request: NextRequest) {
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (!error) return NextResponse.redirect(new URL(safeNext, url.origin));
   }
-  const failPage = safeNext.startsWith("/employer") ? "/employer/sign-in?error=link" : "/admin/login?error=link";
+  const failPage = safeNext.startsWith("/employer")
+    ? "/employer/sign-in?error=link"
+    : safeNext.startsWith("/talent")
+      ? "/talent?error=link"
+      : "/admin/login?error=link";
   return NextResponse.redirect(new URL(failPage, url.origin));
 }

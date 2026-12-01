@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 // DRAFT written by Claude for Eric and a lawyer to review before launch. [Brackets] need filling in.
 export default function PrivacyPage() {
   return (
-    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 29, 2026" draftForLawyer>
+    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 30, 2026" draftForLawyer>
       <div className="prose-a">
         <p>
           This policy explains how [Alluride legal business name] (&quot;Alluride,&quot; &quot;we,&quot; &quot;us&quot;) collects,
@@ -68,6 +68,29 @@ export default function PrivacyPage() {
             Google (Analytics).
           </li>
           <li><strong>When required by law</strong>, or to protect the rights and safety of our users and Alluride.</li>
+        </ul>
+
+        <h2 id="talent">Talent profiles</h2>
+        <p>
+          A talent profile is optional. You create one on our <Link href="/talent">talent profile page</Link>, or by ticking the
+          box on an application that says you want other powersports employers to find you. We save the exact wording you
+          agreed to and the date.
+        </p>
+        <ul>
+          <li>
+            <strong>What employers will see</strong> when they search: your first name and last initial, headline, the jobs you
+            want, experience, brands, certifications and general area (city and state).
+          </li>
+          <li>
+            <strong>What stays private:</strong> your email, phone, full name, ZIP code, pay expectation and resume. We share
+            them with an employer only after you accept that employer&apos;s introduction.
+          </li>
+          <li>
+            <strong>Your controls:</strong> sign in with your email to edit, hide or delete your profile at any time. Deleting it
+            removes the profile and its resume from Alluride. You can also ask us through{" "}
+            <Link href="/remove-my-info">Remove my info</Link>.
+          </li>
+          <li>We don&apos;t build profiles from other websites or social media, and we don&apos;t sell profiles.</li>
         </ul>
 
         <h2 id="cookies">Cookies and analytics</h2>
