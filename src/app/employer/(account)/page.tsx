@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getEmployerContext, nowMs } from "@/lib/employer";
 import { getJobCategory } from "@/lib/job-categories";
 import { createAdminClient } from "@/lib/supabase/server";
+import { followerCounts } from "@/lib/follows";
 import { ConfettiBurst } from "@/components/Confetti";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -40,6 +41,8 @@ export default async function EmployerHome({ searchParams }: PageProps<"/employe
   const viewCount = (id: string) => (views ?? []).filter((v) => v.job_id === id).reduce((s, v) => s + v.views, 0);
   const now = nowMs();
   const live = (jobs ?? []).filter((j) => j.status === "active" && new Date(j.valid_through).getTime() > now);
+  // Followers: a real count, shown only from 5 up so it never looks empty (employers never see who follows)
+  const followers = ctx.company ? (await followerCounts([ctx.company.id])).get(ctx.company.id) ?? 0 : 0;
 
   return (
     <>
@@ -59,12 +62,13 @@ export default async function EmployerHome({ searchParams }: PageProps<"/employe
         <Link href="/employer/jobs/new" className="rounded-full bg-lime px-6 py-3 font-bold text-navy hover:brightness-95">Post a job</Link>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className={`mt-6 grid grid-cols-2 gap-4 ${followers >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
         {[
           ["Live jobs", live.length],
           ["Total views", (jobs ?? []).reduce((s, j) => s + viewCount(j.id), 0)],
           ["Applications", (apps ?? []).length],
           ["New, not reviewed", (apps ?? []).filter((a) => a.status === "New").length],
+          ...(followers >= 5 ? [["People following your company", followers] as const] : []),
         ].map(([k, v]) => (
           <div key={k} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5">
             <p className="text-sm text-muted">{k}</p>

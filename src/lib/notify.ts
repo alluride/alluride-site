@@ -126,7 +126,7 @@ export async function sendSignInEmail(to: string, link: string, forAdmin = false
     to,
     forAdmin ? "Your Alluride admin sign-in link" : "Your Alluride sign-in link",
     h1("Sign in to Alluride") +
-      p(forAdmin ? "Click below to sign in to the Alluride admin." : forTalent ? "Click below to sign in to your Alluride talent profile." : "Click below to sign in to your Alluride employer account.") +
+      p(forAdmin ? "Click below to sign in to the Alluride admin." : forTalent ? "Click below to sign in to Alluride." : "Click below to sign in to your Alluride employer account.") +
       button(link, "Sign in") +
       small("This link works once and expires in 1 hour. If you didn't ask for it, you can ignore this email."),
   );

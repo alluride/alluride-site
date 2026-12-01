@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/employer";
 import { CERTIFICATIONS, getTalentForUser } from "@/lib/talent";
-import { deleteTalentProfile, setTalentVisibility, talentSignOut } from "../actions";
+import { listFollows } from "@/lib/follows";
+import { deleteTalentProfile, setFollowEmails, setTalentVisibility, talentSignOut, unfollowCompany } from "../actions";
 import { TalentProfileForm, type TalentInitial } from "./TalentProfileForm";
 
 // Signed-in page: always loads live, private data when opened (not pre-built).
@@ -21,7 +22,8 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
   const user = await getUser();
   if (!user) redirect("/talent");
   const sp = await searchParams;
-  const p = await getTalentForUser(user);
+  const [p, follows] = await Promise.all([getTalentForUser(user), listFollows(user.id)]);
+  const emailsOn = follows.some((f) => f.emails);
   const known = new Set<string>(CERTIFICATIONS);
   const initial: TalentInitial = {
     full_name: p?.full_name ?? "",
@@ -56,6 +58,38 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
           <button type="submit" className="rounded-full border-2 border-navy px-5 py-2 text-sm font-bold hover:bg-navy hover:text-white">Sign out</button>
         </form>
       </div>
+
+      {one(sp.emails) === "stopped" && (
+        <p role="status" className="mt-6 rounded-2xl bg-lime px-4 py-3 font-semibold text-navy">You won&apos;t get new-job emails from companies you follow anymore. You can turn them back on below.</p>
+      )}
+
+      {follows.length > 0 && (
+        <section aria-labelledby="follows-heading" className="mt-6 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="follows-heading" className="font-heading text-xl font-bold">Companies you follow ({follows.length})</h2>
+            <form action={setFollowEmails}>
+              <input type="hidden" name="emails" value={emailsOn ? "off" : "on"} />
+              <button type="submit" className="rounded-full border-2 border-navy px-4 py-1.5 text-sm font-bold hover:bg-navy hover:text-white">
+                {emailsOn ? "Stop new-job emails" : "Email me new jobs"}
+              </button>
+            </form>
+          </div>
+          <p className="mt-1 text-sm text-muted">
+            {emailsOn ? "We email you (at most once a day) when these companies post new jobs." : "New-job emails are off."}
+          </p>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {follows.map((f) => (
+              <li key={f.companyId} className="flex items-center gap-1 rounded-full border border-navy/20 bg-sand py-1 pr-1 pl-4 text-sm">
+                {f.slug ? <Link href={`/companies/${f.slug}`} className="font-semibold hover:underline">{f.name}</Link> : <span className="font-semibold">{f.name}</span>}
+                <form action={unfollowCompany}>
+                  <input type="hidden" name="company_id" value={f.companyId} />
+                  <button type="submit" aria-label={`Unfollow ${f.name}`} className="rounded-full px-2.5 py-1 font-bold hover:bg-navy hover:text-white">×</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {p && (
         <div className={`mt-6 flex flex-col gap-3 rounded-3xl p-5 sm:flex-row sm:items-center sm:justify-between ${p.visible ? "bg-lime" : "bg-white ring-1 ring-navy/10"}`}>

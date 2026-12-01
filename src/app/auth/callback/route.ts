@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   }
   const failPage = safeNext.startsWith("/employer")
     ? "/employer/sign-in?error=link"
-    : safeNext.startsWith("/talent")
+    : safeNext.startsWith("/talent") || safeNext.startsWith("/companies")
       ? "/talent?error=link"
       : "/admin/login?error=link";
   return NextResponse.redirect(new URL(failPage, url.origin));

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { FollowButton } from "./FollowButton";
 import { COMPANY_CATEGORIES, type Company } from "@/lib/companies";
 import { CompanyLogo } from "./CompanyLogo";
 import { NonprofitBadge } from "./NonprofitBadge";
@@ -8,6 +10,7 @@ export function CompanyCard({ company }: { company: Company }) {
   // Nonprofits show the hands-and-heart badge instead of the word "Nonprofit"
   const meta = [nonprofit ? "" : COMPANY_CATEGORIES[company.category].single, company.location].filter(Boolean).join(" · ");
   return (
+    <div className="relative h-full">
     <Link
       href={`/companies/${company.slug}`}
       className="flex h-full flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 transition hover:-translate-y-0.5 hover:shadow-md sm:p-6"
@@ -31,5 +34,12 @@ export function CompanyCard({ company }: { company: Company }) {
         )}
       </p>
     </Link>
+      {/* Outside the link (a button cannot sit inside a link), pinned to the bottom-right corner of the card */}
+      <div className="absolute right-5 bottom-5 sm:right-6 sm:bottom-6">
+        <Suspense fallback={null}>
+          <FollowButton companyId={company.id} companySlug={company.slug} companyName={company.name} compact />
+        </Suspense>
+      </div>
+    </div>
   );
 }

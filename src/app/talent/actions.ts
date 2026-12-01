@@ -153,3 +153,22 @@ export async function talentSignOut() {
   await supabase.auth.signOut();
   redirect("/talent");
 }
+
+/** Unfollow from the profile page. */
+export async function unfollowCompany(fd: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/talent");
+  const companyId = String(fd.get("company_id") ?? "");
+  if (/^[0-9a-f-]{36}$/i.test(companyId)) {
+    await createAdminClient().from("company_follows").delete().eq("user_id", user.id).eq("company_id", companyId);
+  }
+  revalidatePath("/talent/profile");
+}
+
+/** New-job emails from followed companies: on or off (for all of them). */
+export async function setFollowEmails(fd: FormData) {
+  const user = await getUser();
+  if (!user) redirect("/talent");
+  await createAdminClient().from("company_follows").update({ emails: fd.get("emails") === "on" }).eq("user_id", user.id);
+  revalidatePath("/talent/profile");
+}

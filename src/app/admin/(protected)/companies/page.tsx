@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
+import { followerCounts } from "@/lib/follows";
 import { removeLogo, setEmployerVerified, toggleActive, togglePartner } from "./actions";
 import { AddSourceForm, CheckNowButton, CompanyDetailsForm, DeleteSourceForm, GeneralApplicationForm, LogoUploadForm } from "./SourceForms";
 import { nowMs } from "@/lib/employer";
@@ -56,6 +57,7 @@ export default async function SourcesPage() {
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as unknown as SourceRow[];
+  const followers = await followerCounts();
   const { data: generalRows } = await createAdminClient()
     .from("jobs")
     .select("source_id, status, valid_through")
@@ -112,6 +114,9 @@ export default async function SourcesPage() {
                       {s.company_name}
                       {!s.active && <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Paused</span>}
                       {s.is_partner && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">Partner</span>}
+                      {(followers.get(s.id) ?? 0) > 0 && (
+                        <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs">{followers.get(s.id)} {followers.get(s.id) === 1 ? "follower" : "followers"}</span>
+                      )}
                     </p>
                     {s.company_type && <p className="text-sm text-muted">{s.company_type}</p>}
                     {s.employer_id && (

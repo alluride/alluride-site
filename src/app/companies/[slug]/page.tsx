@@ -5,6 +5,8 @@ import { CompanyLogo } from "@/components/CompanyLogo";
 import { NonprofitBadge } from "@/components/NonprofitBadge";
 import { JobCard } from "@/components/JobCard";
 import { toJsonLdScript } from "@/lib/job-schema";
+import { FollowButton } from "@/components/FollowButton";
+import { Suspense } from "react";
 import { COMPANY_CATEGORIES, COMPANY_SIZES, companySlug, getCompanies, getCompany } from "@/lib/companies";
 import { getGeneralApplications, getLiveJobs } from "@/lib/jobs";
 import { formatPay, sortJobs, type Job } from "@/lib/sample-jobs";
@@ -146,6 +148,9 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
               ) : (
                 <Link href="/#newsletter" className="rounded-full bg-lime px-5 py-2.5 font-bold text-navy hover:brightness-95">Get job alerts</Link>
               )}
+              <Suspense fallback={<span className="inline-block rounded-full border-2 border-navy/15 px-5 py-2.5 font-bold text-muted" aria-hidden="true">+ Follow</span>}>
+                <FollowButton companyId={company.id} companySlug={company.slug} companyName={company.name} />
+              </Suspense>
               {buttons.map((b) => (
                 <a key={b.label} href={b.href} target="_blank" rel="noopener nofollow"
                   className="rounded-full border-2 border-navy/15 px-5 py-2 font-semibold hover:border-navy"
