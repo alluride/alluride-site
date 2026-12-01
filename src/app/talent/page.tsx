@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { TalentCardMock } from "@/components/TalentCardMock";
 import { TalentSignInForm } from "./TalentSignInForm";
 
 export const metadata: Metadata = {
@@ -64,7 +65,23 @@ export default function TalentPage({ searchParams }: PageProps<"/talent">) {
             </li>
           ))}
         </ol>
-        <p className="mt-6 rounded-2xl bg-lavender px-5 py-4">
+      </section>
+
+      <section aria-labelledby="preview-heading" className="overflow-hidden bg-lavender/60 py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 id="preview-heading" className="text-center font-heading text-3xl font-extrabold tracking-tight">What employers will see</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-center text-muted">
+            Your profile card shows the work you want, your experience, brands and your training and certifications: MMI,
+            UTI, WyoTech, factory (OEM) training, MSF RiderCoach, ASE and any others you add.
+          </p>
+          <div className="mt-10">
+            <TalentCardMock />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 lg:px-8">
+        <p className="rounded-2xl bg-lavender px-5 py-4">
           <strong>Employer search is opening soon.</strong> Create your profile now so you&apos;re ready, and we&apos;ll email you when it
           starts. Meanwhile, <Link href="/jobs" className="font-bold underline">browse motorcycle industry jobs</Link> and apply
           directly.
