@@ -140,3 +140,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .cookie-in { animation: none; }
 }
+
+/* ---------- Example talent cards: a little bounce on hover ---------- */
+@keyframes card-bounce {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-10px); }
+  60% { transform: translateY(-3px); }
+  80% { transform: translateY(-6px); }
+}
+.card-bounce { transition: transform 0.2s ease; }
+.card-bounce:hover { animation: card-bounce 0.7s ease-out; transform: translateY(-6px); }
+@media (prefers-reduced-motion: reduce) {
+  .card-bounce:hover { animation: none; transform: none; }
+}

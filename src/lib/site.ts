@@ -25,4 +25,5 @@ export const CONFIDENTIAL_NAME = "Confidential company";
 export const SOCIAL_LINKS = [
   { name: "Instagram", href: "https://www.instagram.com/alluridejobs/" },
   { name: "YouTube", href: "https://www.youtube.com/@AlluRideJobs" },
+  { name: "TikTok", href: "https://www.tiktok.com/@alluride" },
 ] as const;

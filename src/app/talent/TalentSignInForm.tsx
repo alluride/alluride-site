@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ConfettiBurst } from "@/components/Confetti";
 import { sendTalentLink, type TalentFormState } from "./actions";
 
 export function TalentSignInForm({ error }: { error?: string }) {
@@ -8,6 +9,7 @@ export function TalentSignInForm({ error }: { error?: string }) {
   if (state.status === "sent") {
     return (
       <div role="status" className="rounded-2xl bg-lavender p-5">
+        <ConfettiBurst />
         <p className="font-heading text-lg font-bold">Check your email</p>
         <p className="mt-1">We sent you a sign-in link. Open it in this same browser. It works once and expires after an hour.</p>
       </div>

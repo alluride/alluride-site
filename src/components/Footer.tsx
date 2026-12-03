@@ -57,6 +57,14 @@ function YouTubeIcon() {
   );
 }
 
+function TikTokIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true" focusable="false">
+      <path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.75a5.8 5.8 0 0 0-.78-.05 5.8 5.8 0 1 0 5.8 5.8V9.2a7.4 7.4 0 0 0 4.3 1.37V7.5a4.3 4.3 0 0 1-3.3-1.7Z" />
+    </svg>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="bg-navy text-white">
@@ -77,7 +85,7 @@ export function Footer() {
                   aria-label={`Alluride on ${s.name} (opens in a new tab)`}
                   className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-lime hover:text-navy"
                 >
-                  {s.name === "Instagram" ? <InstagramIcon /> : <YouTubeIcon />}
+                  {s.name === "Instagram" ? <InstagramIcon /> : s.name === "TikTok" ? <TikTokIcon /> : <YouTubeIcon />}
                 </a>
               </li>
             ))}

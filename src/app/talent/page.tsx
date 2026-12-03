@@ -25,7 +25,7 @@ export default function TalentPage({ searchParams }: PageProps<"/talent">) {
   return (
     <>
       <div className="bg-lavender">
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_1fr] md:items-center lg:px-8">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:px-8">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Talent profile</p>
             <h1 className="mt-2 font-heading text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
@@ -41,11 +41,14 @@ export default function TalentPage({ searchParams }: PageProps<"/talent">) {
               <li>✓ Your contact details and resume stay private until you accept an introduction</li>
               <li>✓ Hide or delete your profile anytime</li>
             </ul>
+            <div className="mt-8 max-w-lg rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
+              <Suspense fallback={<TalentSignInForm />}>
+                <Notice searchParams={searchParams} />
+              </Suspense>
+            </div>
           </div>
-          <div className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5 sm:p-8">
-            <Suspense fallback={<TalentSignInForm />}>
-              <Notice searchParams={searchParams} />
-            </Suspense>
+          <div aria-label="Example talent profiles" role="region">
+            <TalentCardMock />
           </div>
         </div>
       </div>
@@ -54,7 +57,7 @@ export default function TalentPage({ searchParams }: PageProps<"/talent">) {
         <h2 id="how-heading" className="font-heading text-3xl font-extrabold tracking-tight">How it works</h2>
         <ol className="mt-6 grid gap-5 md:grid-cols-3">
           {[
-            ["Create your profile", "Tell us the jobs you want, your experience, certifications, brands and location. Add your resume if you like. It takes about 3 minutes."],
+            ["Create your profile", "Tell us the jobs you want, your experience, brands, location and training and certifications (MMI, UTI, WyoTech, factory OEM training, MSF RiderCoach, ASE or your own). Add your resume if you like. It takes about 3 minutes."],
             ["Employers search", "Powersports employers on Alluride will be able to search profiles. They see your first name, last initial, headline, experience and general area, never your contact details."],
             ["You choose", "When an employer wants to meet you, we email you. Say yes and we introduce you; say no and they never see your details."],
           ].map(([t, d], i) => (
@@ -65,19 +68,6 @@ export default function TalentPage({ searchParams }: PageProps<"/talent">) {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section aria-labelledby="preview-heading" className="overflow-hidden bg-lavender/60 py-14">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <h2 id="preview-heading" className="text-center font-heading text-3xl font-extrabold tracking-tight">What employers will see</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-center text-muted">
-            Your profile card shows the work you want, your experience, brands and your training and certifications: MMI,
-            UTI, WyoTech, factory (OEM) training, MSF RiderCoach, ASE and any others you add.
-          </p>
-          <div className="mt-10">
-            <TalentCardMock />
-          </div>
-        </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-14 pt-10 sm:px-6 lg:px-8">
