@@ -31,7 +31,11 @@ export async function sendMessage(_prev: MessageState, fd: FormData): Promise<Me
   if (!topic) return { status: "error", message: "Please choose an option from the list.", values };
   if (kind === "contact" && message.length < 5) return { status: "error", message: "Please write a short message.", values };
 
-  const { error } = await createAdminClient().from("messages").insert({
+  const db = createAdminClient();
+  // Senders Eric marked as spam go straight to the Spam tab, with no email alert
+  const { data: blocked } = await db.from("spam_senders").select("email").eq("email", email).maybeSingle();
+  const { error } = await db.from("messages").insert({
+    status: blocked ? "Spam" : "New",
     kind,
     name: name || null,
     email,
@@ -43,6 +47,6 @@ export async function sendMessage(_prev: MessageState, fd: FormData): Promise<Me
     console.error("Saving message failed", error.message);
     return { status: "error", message: "Couldn't send right now. Please try again in a minute.", values };
   }
-  after(() => notifyMessage({ kind, name: name || null, email, topic, message })); // email Eric in the background
+  if (!blocked) after(() => notifyMessage({ kind, name: name || null, email, topic, message })); // email Eric in the background
   return { status: "sent" };
 }
