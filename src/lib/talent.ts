@@ -38,6 +38,8 @@ export type TalentProfile = {
   wants_next: string | null;
   other_role: string | null;
   profile_link: string | null;
+  hidden_company_ids: string[];
+  hidden_domains: string[];
   ai_filled_at: string | null;
   visible: boolean;
   admin_hidden: boolean;
@@ -48,7 +50,7 @@ export type TalentProfile = {
 };
 
 export const TALENT_COLUMNS =
-  "id, user_id, email, full_name, phone, headline, roles, years_experience, city, state, postal_code, willing_to_relocate, brands, certifications, has_endorsement, has_own_tools, availability, pay_min, pay_unit, resume_path, resume_filename, skills, summary, summary_approved, wants_next, other_role, profile_link, ai_filled_at, visible, admin_hidden, source, consent_at, created_at, updated_at";
+  "id, user_id, email, full_name, phone, headline, roles, years_experience, city, state, postal_code, willing_to_relocate, brands, certifications, has_endorsement, has_own_tools, availability, pay_min, pay_unit, resume_path, resume_filename, skills, summary, summary_approved, wants_next, other_role, profile_link, hidden_company_ids, hidden_domains, ai_filled_at, visible, admin_hidden, source, consent_at, created_at, updated_at";
 
 /**
  * The signed-in person's talent profile. A profile made from the apply form has no user yet;
@@ -113,4 +115,27 @@ export async function addTalentFromApplication(a: {
     return false;
   }
   return true;
+}
+
+export type HideableCompany = { id: string; name: string; location: string | null };
+
+/** Alluride's Companies list, for "Companies that can't see your profile" (names only, A to Z). */
+export async function listHideableCompanies(): Promise<HideableCompany[]> {
+  const { data } = await createAdminClient()
+    .from("employer_sources")
+    .select("id, company_name, location")
+    .order("company_name");
+  return (data ?? []).map((c) => ({ id: c.id as string, name: c.company_name as string, location: (c.location as string | null) ?? null }));
+}
+
+/** Tidies a typed company website to a bare domain ("https://www.Shop.com/x" -> "shop.com"); "" if it isn't one. */
+export function toDomain(raw: string): string {
+  const t = raw.trim().toLowerCase();
+  if (!t || /\s/.test(t)) return "";
+  try {
+    const host = new URL(/^https?:\/\//.test(t) ? t : `https://${t}`).hostname.replace(/^www\./, "");
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) && host.length <= 100 ? host : "";
+  } catch {
+    return "";
+  }
 }

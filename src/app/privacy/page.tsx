@@ -86,7 +86,8 @@ export default function PrivacyPage() {
             them with an employer only after you accept that employer&apos;s introduction.
           </li>
           <li>
-            <strong>Your controls:</strong> sign in with your email to edit, hide or delete your profile at any time. Deleting it
+            <strong>Your controls:</strong> sign in with your email to edit, hide or delete your profile at any time. You can
+            also hide it from specific companies (for example, your current employer); they&apos;re never told. Deleting it
             removes the profile and its resume from Alluride. You can also ask us through{" "}
             <Link href="/remove-my-info">Remove my info</Link>.
           </li>

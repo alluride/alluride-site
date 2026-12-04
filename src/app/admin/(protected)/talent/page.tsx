@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getJobCategory } from "@/lib/job-categories";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { AVAILABILITY, TALENT_COLUMNS, type TalentProfile } from "@/lib/talent";
+import { AVAILABILITY, listHideableCompanies, TALENT_COLUMNS, type TalentProfile } from "@/lib/talent";
 import { deleteTalent, setAdminHidden } from "./actions";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -20,6 +20,7 @@ export default async function TalentAdminPage() {
     .order("created_at", { ascending: false })
     .limit(500);
   const rows = (data ?? []) as TalentProfile[];
+  const companyName = new Map((await listHideableCompanies()).map((c) => [c.id, c.name]));
   const searchable = rows.filter((r) => r.visible && !r.admin_hidden).length;
 
   return (
@@ -80,6 +81,12 @@ export default async function TalentAdminPage() {
                 {r.summary && <p className="mt-1 text-sm"><strong>Summary{r.summary_approved ? "" : " (not shown to employers)"}:</strong> {r.summary}</p>}
                 {r.skills.length > 0 && <p className="mt-1 text-sm"><strong>Skills:</strong> {r.skills.join(", ")}</p>}
                 {r.brands.length > 0 && <p className="mt-1 text-sm"><strong>Brands:</strong> {r.brands.join(", ")}</p>}
+                {(r.hidden_company_ids.length > 0 || r.hidden_domains.length > 0) && (
+                  <p className="mt-1 text-sm">
+                    <strong>Hidden from ({r.hidden_company_ids.length + r.hidden_domains.length}):</strong>{" "}
+                    {[...r.hidden_company_ids.map((id) => companyName.get(id) ?? "(removed company)"), ...r.hidden_domains].join(", ")}
+                  </p>
+                )}
                 {r.certifications.length > 0 && <p className="mt-1 text-sm"><strong>Certifications:</strong> {r.certifications.join(", ")}</p>}
                 <p className="mt-1 text-sm">
                   <strong>Contact:</strong> <a href={`mailto:${r.email}`} className="underline">{r.email}</a>

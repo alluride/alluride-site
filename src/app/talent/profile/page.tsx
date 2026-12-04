@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getUser } from "@/lib/employer";
-import { CERTIFICATIONS, getTalentForUser } from "@/lib/talent";
+import { CERTIFICATIONS, getTalentForUser, listHideableCompanies } from "@/lib/talent";
 import { listFollows } from "@/lib/follows";
 import { deleteTalentProfile, setFollowEmails, setTalentVisibility, talentSignOut, unfollowCompany } from "../actions";
 import { TalentProfileForm, type TalentInitial } from "./TalentProfileForm";
@@ -22,7 +22,7 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
   const user = await getUser();
   if (!user) redirect("/talent");
   const sp = await searchParams;
-  const [p, follows] = await Promise.all([getTalentForUser(user), listFollows(user.id)]);
+  const [p, follows, companies] = await Promise.all([getTalentForUser(user), listFollows(user.id), listHideableCompanies()]);
   const emailsOn = follows.some((f) => f.emails);
   const known = new Set<string>(CERTIFICATIONS);
   const initial: TalentInitial = {
@@ -50,6 +50,8 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
     wants_next: p?.wants_next ?? "",
     other_role: p?.other_role ?? "",
     profile_link: p?.profile_link ?? "",
+    hidden_company_ids: p?.hidden_company_ids ?? [],
+    hidden_domains: (p?.hidden_domains ?? []).join(", "),
   };
 
   return (
@@ -113,7 +115,7 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
       )}
 
       <div className="mt-8">
-        <TalentProfileForm initial={initial} isNew={!p} />
+        <TalentProfileForm initial={initial} isNew={!p} companies={companies} />
       </div>
 
       {p && (

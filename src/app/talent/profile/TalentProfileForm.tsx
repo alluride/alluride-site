@@ -1,10 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { CATEGORIES_BY_GROUP } from "@/lib/job-categories";
 import { AVAILABILITY, CERTIFICATIONS, TALENT_CONSENT_TEXT } from "@/lib/talent-fields";
 import { saveTalentProfile, type TalentFormState } from "../actions";
 import { ResumeFill } from "./ResumeFill";
+import { HideCompanies } from "./HideCompanies";
+import type { HideableCompany } from "@/lib/talent";
 
 const input = "mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 font-normal outline-none focus:border-violet-ink";
 const hint = "block text-sm font-normal text-muted";
@@ -16,6 +18,7 @@ export type TalentInitial = {
   availability: string; pay_min: string; pay_unit: string; resume_filename: string | null;
   skills: string; summary: string; summary_approved: boolean; wants_next: string;
   other_role: string; profile_link: string;
+  hidden_company_ids: string[]; hidden_domains: string;
 };
 
 function YesNo({ name, label, value }: { name: string; label: string; value: string }) {
@@ -33,11 +36,19 @@ function YesNo({ name, label, value }: { name: string; label: string; value: str
   );
 }
 
-export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; isNew: boolean }) {
+export function TalentProfileForm({ initial, isNew, companies }: { initial: TalentInitial; isNew: boolean; companies: HideableCompany[] }) {
   const [state, action, pending] = useActionState<TalentFormState, FormData>(saveTalentProfile, { status: "idle" });
   const v = initial;
   return (
-    <form action={action} className="space-y-8">
+    // Submitted by hand (not <form action>) so React doesn't clear what the person typed when a save fails.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const fd = new FormData(e.currentTarget);
+        startTransition(() => action(fd));
+      }}
+      className="space-y-8"
+    >
       {state.status === "error" && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">{state.message}</p>}
       {state.status === "ok" && <p role="status" className="rounded-2xl bg-lime px-4 py-3 font-semibold text-navy">✓ {state.message}</p>}
 
@@ -171,6 +182,14 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
           <YesNo name="has_endorsement" label="Motorcycle endorsement on your license?" value={v.has_endorsement} />
           <YesNo name="has_own_tools" label="Do you have your own tools?" value={v.has_own_tools} />
         </div>
+      </section>
+
+      <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+        <div>
+          <h2 className="font-heading text-xl font-bold">Companies that can&apos;t see your profile <span className="font-normal text-muted">(optional)</span></h2>
+          <p className="mt-1 text-sm text-muted">Hide from your current employer, or anyone else you choose.</p>
+        </div>
+        <HideCompanies companies={companies} initialIds={v.hidden_company_ids} initialDomains={v.hidden_domains} />
       </section>
 
       {isNew && (

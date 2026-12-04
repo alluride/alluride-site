@@ -8,7 +8,7 @@ import { JOB_CATEGORIES } from "@/lib/job-categories";
 import { sendLinkViaResend } from "@/lib/sign-in-link";
 import { createAuthClient } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
-import { AVAILABILITY, CERTIFICATIONS, getTalentForUser, TALENT_CONSENT_TEXT, toList } from "@/lib/talent";
+import { AVAILABILITY, CERTIFICATIONS, getTalentForUser, TALENT_CONSENT_TEXT, toDomain, toList } from "@/lib/talent";
 import { readResume, ResumeReadError, type ResumeSuggestions } from "@/lib/resume-reader";
 
 export type TalentFormState = { status: "idle" | "ok" | "error" | "sent"; message?: string };
@@ -78,6 +78,9 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
   const otherRole = str(fd, "other_role", 80);
   const roles = fd.getAll("roles").map(String).filter((r) => ROLE_SLUGS.has(r)).slice(0, otherRole ? 4 : 5);
   const link = profileLink(str(fd, "profile_link", 300));
+  const hiddenIds = [...new Set(fd.getAll("hidden_company_ids").map(String))].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  const typedDomains = str(fd, "hidden_domains", 600).split(",").map((d) => d.trim()).filter(Boolean);
+  const hiddenDomains = [...new Set(typedDomains.map(toDomain))];
   const certs = [
     ...fd.getAll("certifications").map(String).filter((c) => (CERTIFICATIONS as readonly string[]).includes(c)),
     ...toList(str(fd, "other_certifications", 400), 8),
@@ -86,6 +89,8 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
   if (full_name.length < 2) return { status: "error", message: "Enter your full name." };
   if (roles.length === 0 && !otherRole) return { status: "error", message: "Pick at least one kind of job you want (up to 5), or type one under Other." };
   if (fd.getAll("roles").length + (otherRole ? 1 : 0) > 5) return { status: "error", message: "Pick up to 5 jobs in total (the Other box counts as one)." };
+  if (typedDomains.some((d) => !toDomain(d))) return { status: "error", message: "One of the websites you hid from doesn't look right. Use just the website, e.g. yourdealership.com." };
+  if (hiddenIds.length + hiddenDomains.length > 10) return { status: "error", message: "You can hide from up to 10 companies in total." };
   if (link === false) return { status: "error", message: "Your link doesn't look like a web address. Try e.g. linkedin.com/in/your-name, or leave it blank." };
   if (city.length < 2 || !/^[A-Z]{2}$/.test(state)) return { status: "error", message: "Enter your city and 2-letter state (e.g. CO)." };
   if (postal && !/^\d{5}$/.test(postal)) return { status: "error", message: "Enter a 5-digit ZIP code, or leave it blank." };
@@ -95,6 +100,11 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
   if (availability && !(availability in AVAILABILITY)) return { status: "error", message: "Choose when you could start." };
 
   const db = createAdminClient();
+  // Keep only companies that really are on Alluride's Companies list.
+  const { data: realCompanies } = hiddenIds.length
+    ? await db.from("employer_sources").select("id").in("id", hiddenIds)
+    : { data: [] as { id: string }[] };
+  const hidden_company_ids = (realCompanies ?? []).map((c) => c.id as string);
   // Optional resume (replaces the old one)
   const resume = fd.get("resume");
   let resumeUpdate: { resume_path: string; resume_filename: string } | null = null;
@@ -131,6 +141,8 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
     wants_next: str(fd, "wants_next", 220) || null,
     other_role: otherRole || null,
     profile_link: link || null,
+    hidden_company_ids,
+    hidden_domains: hiddenDomains,
     ...(fd.get("ai_filled") === "1" ? { ai_filled_at: new Date().toISOString() } : {}),
     updated_at: new Date().toISOString(),
     ...(resumeUpdate ?? {}),
