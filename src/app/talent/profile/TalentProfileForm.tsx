@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { CATEGORIES_BY_GROUP } from "@/lib/job-categories";
 import { AVAILABILITY, CERTIFICATIONS, TALENT_CONSENT_TEXT } from "@/lib/talent-fields";
 import { saveTalentProfile, type TalentFormState } from "../actions";
+import { ResumeFill } from "./ResumeFill";
 
 const input = "mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 font-normal outline-none focus:border-violet-ink";
 const hint = "block text-sm font-normal text-muted";
@@ -13,6 +14,7 @@ export type TalentInitial = {
   city: string; state: string; postal_code: string; willing_to_relocate: boolean; brands: string;
   certifications: string[]; other_certifications: string; has_endorsement: string; has_own_tools: string;
   availability: string; pay_min: string; pay_unit: string; resume_filename: string | null;
+  skills: string; summary: string; summary_approved: boolean; wants_next: string;
 };
 
 function YesNo({ name, label, value }: { name: string; label: string; value: string }) {
@@ -37,6 +39,17 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
     <form action={action} className="space-y-8">
       {state.status === "error" && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 font-semibold text-red-800">{state.message}</p>}
       {state.status === "ok" && <p role="status" className="rounded-2xl bg-lime px-4 py-3 font-semibold text-navy">✓ {state.message}</p>}
+
+      <input type="hidden" name="ai_filled" defaultValue="0" />
+      <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+        <h2 className="font-heading text-xl font-bold">Start with your resume <span className="font-normal text-muted">(optional)</span></h2>
+        <label className="block font-semibold">
+          Resume file
+          <span className={hint}>{v.resume_filename ? `Current: ${v.resume_filename}. Upload a new one to replace it.` : "PDF or Word, up to 4 MB. Only shared after you accept an introduction."}</span>
+          <input name="resume" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime" />
+        </label>
+        <ResumeFill hasSavedResume={Boolean(v.resume_filename)} />
+      </section>
 
       <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
         <h2 className="font-heading text-xl font-bold">About you</h2>
@@ -99,6 +112,11 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
           </div>
         </div>
         <p className={hint}>Pay is only used to match you with jobs. Employers won&apos;t see the exact number.</p>
+        <label className="block font-semibold">
+          What do you want next? <span className="font-normal text-muted">(optional)</span>
+          <span className={hint}>In your own words, e.g. &ldquo;Move up to service manager at a bigger dealership&rdquo;</span>
+          <input name="wants_next" maxLength={200} defaultValue={v.wants_next} className={input} />
+        </label>
       </section>
 
       <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
@@ -121,15 +139,24 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
           </div>
           <label className="mt-3 block text-sm font-semibold">Other certifications<input name="other_certifications" defaultValue={v.other_certifications} placeholder="Separate with commas" className={input} /></label>
         </fieldset>
+        <label className="block font-semibold">
+          Skills <span className="font-normal text-muted">(optional)</span>
+          <span className={hint}>Separate with commas, e.g. EFI diagnostics, parts ordering, customer service</span>
+          <input name="skills" defaultValue={v.skills} className={input} />
+        </label>
+        <label className="block font-semibold">
+          Short summary <span className="font-normal text-muted">(optional)</span>
+          <span className={hint}>One or two sentences about your experience, up to 200 characters</span>
+          <textarea name="summary" rows={2} maxLength={200} defaultValue={v.summary} className={input} />
+        </label>
+        <label className="flex items-center gap-3 text-sm font-semibold">
+          <input type="checkbox" name="summary_approved" defaultChecked={v.summary_approved} className="h-5 w-5 accent-navy" />
+          Show this summary to employers
+        </label>
         <div className="grid gap-5 sm:grid-cols-2">
           <YesNo name="has_endorsement" label="Motorcycle endorsement on your license?" value={v.has_endorsement} />
           <YesNo name="has_own_tools" label="Do you have your own tools?" value={v.has_own_tools} />
         </div>
-        <label className="block font-semibold">
-          Resume <span className="font-normal text-muted">(optional)</span>
-          <span className={hint}>{v.resume_filename ? `Current: ${v.resume_filename}. Upload a new one to replace it.` : "PDF or Word, up to 4 MB. Only shared after you accept an introduction."}</span>
-          <input name="resume" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" className="mt-1.5 block w-full rounded-2xl border-2 border-dashed border-navy/25 bg-sand px-4 py-4 file:mr-4 file:rounded-full file:border-0 file:bg-navy file:px-4 file:py-2 file:font-bold file:text-lime" />
-        </label>
       </section>
 
       {isNew && (

@@ -32,6 +32,11 @@ export type TalentProfile = {
   pay_unit: "HOUR" | "YEAR" | null;
   resume_path: string | null;
   resume_filename: string | null;
+  skills: string[];
+  summary: string | null;
+  summary_approved: boolean;
+  wants_next: string | null;
+  ai_filled_at: string | null;
   visible: boolean;
   admin_hidden: boolean;
   source: "profile" | "application";
@@ -41,7 +46,7 @@ export type TalentProfile = {
 };
 
 export const TALENT_COLUMNS =
-  "id, user_id, email, full_name, phone, headline, roles, years_experience, city, state, postal_code, willing_to_relocate, brands, certifications, has_endorsement, has_own_tools, availability, pay_min, pay_unit, resume_path, resume_filename, visible, admin_hidden, source, consent_at, created_at, updated_at";
+  "id, user_id, email, full_name, phone, headline, roles, years_experience, city, state, postal_code, willing_to_relocate, brands, certifications, has_endorsement, has_own_tools, availability, pay_min, pay_unit, resume_path, resume_filename, skills, summary, summary_approved, wants_next, ai_filled_at, visible, admin_hidden, source, consent_at, created_at, updated_at";
 
 /**
  * The signed-in person's talent profile. A profile made from the apply form has no user yet;

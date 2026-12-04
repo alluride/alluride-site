@@ -79,7 +79,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>What employers will see</strong> when they search: your first name and last initial, headline, the jobs you
-            want, experience, brands, certifications and general area (city and state).
+            want, what you want next, experience, skills, brands, certifications, general area (city and state), and your short summary if you tick the box to show it.
           </li>
           <li>
             <strong>What stays private:</strong> your email, phone, full name, ZIP code, pay expectation and resume. We share
@@ -89,6 +89,12 @@ export default function PrivacyPage() {
             <strong>Your controls:</strong> sign in with your email to edit, hide or delete your profile at any time. Deleting it
             removes the profile and its resume from Alluride. You can also ask us through{" "}
             <Link href="/remove-my-info">Remove my info</Link>.
+          </li>
+          <li>
+            <strong>Resume reading (optional):</strong> if you click &ldquo;Fill my profile from my resume&rdquo;, we send that
+            resume to our AI provider, Anthropic (Claude), which reads it and suggests answers for your form. This happens only when
+            you click the button. Nothing is added to your profile until you check the answers and save. Anthropic processes the
+            file for us to do this and doesn&apos;t use it to train its AI models.
           </li>
           <li>We don&apos;t build profiles from other websites or social media, and we don&apos;t sell profiles.</li>
         </ul>

@@ -9,8 +9,12 @@ import { sendLinkViaResend } from "@/lib/sign-in-link";
 import { createAuthClient } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { AVAILABILITY, CERTIFICATIONS, getTalentForUser, TALENT_CONSENT_TEXT, toList } from "@/lib/talent";
+import { readResume, ResumeReadError, type ResumeSuggestions } from "@/lib/resume-reader";
 
 export type TalentFormState = { status: "idle" | "ok" | "error" | "sent"; message?: string };
+export type ResumeFillState = { status: "idle" | "ok" | "error"; message?: string; suggestions?: ResumeSuggestions; at?: number };
+
+const AI_READS_PER_DAY = 3;
 
 const RESUME_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
@@ -104,6 +108,11 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
     availability: availability || null,
     pay_min: pay ? Number(pay) : null,
     pay_unit: pay ? payUnit : null,
+    skills: toList(str(fd, "skills", 800), 20),
+    summary: str(fd, "summary", 220) || null,
+    summary_approved: fd.get("summary_approved") === "on" && str(fd, "summary", 220).length > 0,
+    wants_next: str(fd, "wants_next", 220) || null,
+    ...(fd.get("ai_filled") === "1" ? { ai_filled_at: new Date().toISOString() } : {}),
     updated_at: new Date().toISOString(),
     ...(resumeUpdate ?? {}),
   };
@@ -123,6 +132,49 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
   }
   revalidatePath("/talent/profile");
   return { status: "ok", message: existing ? "Profile saved." : "You're in! Your talent profile is saved. We'll email you when employers start searching." };
+}
+
+/**
+ * "Fill my profile from my resume": AI reads the resume the candidate just picked (or the one already
+ * on their profile) and returns suggestions for the form. Saves nothing; max 3 readings a day per person.
+ */
+export async function fillFromResume(_prev: ResumeFillState, fd: FormData): Promise<ResumeFillState> {
+  const user = await getUser();
+  if (!user?.email) return { status: "error", message: "Your sign-in expired. Sign in again." };
+  const db = createAdminClient();
+
+  let bytes: Buffer | null = null;
+  let type = "";
+  const picked = fd.get("resume");
+  if (picked instanceof File && picked.size > 0) {
+    if (picked.size > MAX_RESUME) return { status: "error", message: "Resume must be 4 MB or smaller." };
+    bytes = Buffer.from(await picked.arrayBuffer());
+    type = picked.type;
+  } else {
+    const p = await getTalentForUser(user);
+    if (p?.resume_path) {
+      const { data } = await db.storage.from("resumes").download(p.resume_path);
+      if (data) { bytes = Buffer.from(await data.arrayBuffer()); type = data.type || (p.resume_path.endsWith(".pdf") ? "application/pdf" : ""); }
+    }
+  }
+  if (!bytes) return { status: "error", message: "Choose your resume file first, then click the button." };
+
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count } = await db.from("talent_ai_reads").select("id", { count: "exact", head: true }).eq("user_id", user.id).gte("created_at", since);
+  if ((count ?? 0) >= AI_READS_PER_DAY) return { status: "error", message: "You've used resume reading 3 times today. Please fill in the rest by hand or try again tomorrow." };
+
+  try {
+    const suggestions = await readResume(bytes, type);
+    await db.from("talent_ai_reads").insert({ user_id: user.id, ok: true });
+    return { status: "ok", suggestions, at: Date.now() };
+  } catch (e) {
+    if (e instanceof ResumeReadError) {
+      if (process.env.ANTHROPIC_API_KEY && !e.message.startsWith("We can read")) await db.from("talent_ai_reads").insert({ user_id: user.id, ok: false });
+      return { status: "error", message: e.message };
+    }
+    console.error("fillFromResume failed", e);
+    return { status: "error", message: "We couldn't read your resume right now. Please fill in the form by hand." };
+  }
 }
 
 /** The candidate's own on/off switch. */

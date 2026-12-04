@@ -68,6 +68,7 @@ export default async function TalentAdminPage() {
                       {r.admin_hidden ? "Hidden by you" : r.visible ? "Searchable" : "Hidden by them"}
                     </span>
                     <span className="rounded-full bg-lavender px-3 py-1">{r.source === "application" ? "From an application" : "Profile page"}</span>
+                    {r.ai_filled_at && <span className="rounded-full bg-lavender px-3 py-1">Used resume reader</span>}
                   </div>
                 </div>
                 {roles.length > 0 ? (
@@ -75,6 +76,9 @@ export default async function TalentAdminPage() {
                 ) : (
                   <p className="mt-3 text-sm text-muted">Hasn&apos;t picked the jobs they want yet.</p>
                 )}
+                {r.wants_next && <p className="mt-1 text-sm"><strong>Wants next:</strong> {r.wants_next}</p>}
+                {r.summary && <p className="mt-1 text-sm"><strong>Summary{r.summary_approved ? "" : " (not shown to employers)"}:</strong> {r.summary}</p>}
+                {r.skills.length > 0 && <p className="mt-1 text-sm"><strong>Skills:</strong> {r.skills.join(", ")}</p>}
                 {r.brands.length > 0 && <p className="mt-1 text-sm"><strong>Brands:</strong> {r.brands.join(", ")}</p>}
                 {r.certifications.length > 0 && <p className="mt-1 text-sm"><strong>Certifications:</strong> {r.certifications.join(", ")}</p>}
                 <p className="mt-1 text-sm">

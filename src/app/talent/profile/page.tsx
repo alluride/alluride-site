@@ -44,6 +44,10 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
     pay_min: p?.pay_min?.toString() ?? "",
     pay_unit: p?.pay_unit ?? "HOUR",
     resume_filename: p?.resume_filename ?? null,
+    skills: (p?.skills ?? []).join(", "),
+    summary: p?.summary ?? "",
+    summary_approved: p?.summary_approved ?? false,
+    wants_next: p?.wants_next ?? "",
   };
 
   return (
