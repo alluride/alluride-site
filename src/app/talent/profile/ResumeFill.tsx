@@ -63,6 +63,7 @@ function apply(form: HTMLFormElement, s: ResumeSuggestions): number {
   setIfEmpty("headline", s.headline);
   setIfEmpty("city", s.city);
   setIfEmpty("state", s.state);
+  setIfEmpty("profile_link", s.link);
   setIfEmpty("years_experience", s.years_experience?.toString() ?? "");
   merge("brands", s.brands);
   check("certifications", s.certifications);

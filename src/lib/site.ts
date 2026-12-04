@@ -23,7 +23,7 @@ export const CONFIDENTIAL_NAME = "Confidential company";
 
 /** Alluride on social media (footer icons, Organization schema sameAs, llms.txt). */
 export const SOCIAL_LINKS = [
-  { name: "Instagram", href: "https://www.instagram.com/alluridejobs/" },
+  { name: "Instagram", href: "https://www.instagram.com/alluride_jobs/" },
   { name: "YouTube", href: "https://www.youtube.com/@AlluRideJobs" },
   { name: "TikTok", href: "https://www.tiktok.com/@alluride" },
 ] as const;

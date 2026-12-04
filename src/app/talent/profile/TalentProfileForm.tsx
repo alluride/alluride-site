@@ -15,6 +15,7 @@ export type TalentInitial = {
   certifications: string[]; other_certifications: string; has_endorsement: string; has_own_tools: string;
   availability: string; pay_min: string; pay_unit: string; resume_filename: string | null;
   skills: string; summary: string; summary_approved: boolean; wants_next: string;
+  other_role: string; profile_link: string;
 };
 
 function YesNo({ name, label, value }: { name: string; label: string; value: string }) {
@@ -71,6 +72,11 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
           <input type="checkbox" name="willing_to_relocate" defaultChecked={v.willing_to_relocate} className="h-5 w-5 accent-navy" />
           I&apos;m open to moving for the right job
         </label>
+        <label className="block font-semibold">
+          Link <span className="font-normal text-muted">(optional)</span>
+          <span className={hint}>LinkedIn, portfolio or social media. Like your phone and email, it&apos;s only shared after you accept an introduction.</span>
+          <input name="profile_link" type="text" inputMode="url" maxLength={300} defaultValue={v.profile_link} placeholder="linkedin.com/in/your-name" autoComplete="url" className={input} />
+        </label>
       </section>
 
       <section className="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
@@ -91,6 +97,14 @@ export function TalentProfileForm({ initial, isNew }: { initial: TalentInitial; 
                 </div>
               </details>
             ))}
+            <details open={Boolean(v.other_role)} className="rounded-2xl bg-sand px-4 py-3">
+              <summary className="cursor-pointer font-semibold">Other</summary>
+              <label className="mt-3 block text-sm font-semibold">
+                A job that isn&apos;t on the list
+                <span className={hint}>e.g. &ldquo;Dyno tuner&rdquo; or &ldquo;Race team mechanic&rdquo;. Counts as one of your 5.</span>
+                <input name="other_role" maxLength={80} defaultValue={v.other_role} className={input} />
+              </label>
+            </details>
           </div>
         </fieldset>
         <div className="grid gap-5 sm:grid-cols-2">

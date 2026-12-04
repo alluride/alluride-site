@@ -82,7 +82,7 @@ export default function PrivacyPage() {
             want, what you want next, experience, skills, brands, certifications, general area (city and state), and your short summary if you tick the box to show it.
           </li>
           <li>
-            <strong>What stays private:</strong> your email, phone, full name, ZIP code, pay expectation and resume. We share
+            <strong>What stays private:</strong> your email, phone, full name, ZIP code, pay expectation, resume and any link you add (LinkedIn, portfolio or social media). We share
             them with an employer only after you accept that employer&apos;s introduction.
           </li>
           <li>

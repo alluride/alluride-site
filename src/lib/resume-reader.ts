@@ -26,6 +26,7 @@ export type ResumeSuggestions = {
   summary: string;
   city: string;
   state: string;
+  link: string;
 };
 
 const nullable = (type: string) => ({ anyOf: [{ type }, { type: "null" }] });
@@ -34,7 +35,7 @@ const strings = (description: string) => ({ type: "array", items: { type: "strin
 const SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["roles", "years_experience", "brands", "certifications", "other_certifications", "has_endorsement", "has_own_tools", "skills", "headline", "summary", "city", "state"],
+  required: ["roles", "years_experience", "brands", "certifications", "other_certifications", "has_endorsement", "has_own_tools", "skills", "headline", "summary", "city", "state", "link"],
   properties: {
     roles: { type: "array", items: { type: "string", enum: ROLE_SLUGS }, description: "Up to 5 job categories this person's experience fits best, most relevant first." },
     years_experience: { ...nullable("integer"), description: "Total years working in motorcycle, powersports, marine or automotive jobs, counted from the job dates (\"present\" means the current year). null only if there are no dates." },
@@ -48,6 +49,7 @@ const SCHEMA = {
     summary: { type: "string", description: "One or two short plain sentences, under 180 characters in total, describing their experience for an employer. Facts from the resume only." },
     city: { type: "string", description: "City they live in, if stated. Empty string otherwise." },
     state: { type: "string", description: "2-letter US state code they live in, if stated. Empty string otherwise." },
+    link: { type: "string", description: "Their own LinkedIn, portfolio or professional social media web address, exactly as written in the resume. Empty string if none." },
   },
 };
 
@@ -91,6 +93,18 @@ function tidy(s: unknown, n: number) {
 const list = (a: unknown, n: number, len = 60) =>
   Array.isArray(a) ? [...new Set(a.map((x) => clip(x, len)).filter(Boolean))].slice(0, n) : [];
 
+/** Keeps a link only if it is a plain web address (adds https:// when missing). */
+function webLink(v: unknown) {
+  const t = clip(v, 300);
+  if (!t || /\s/.test(t)) return "";
+  try {
+    const u = new URL(/^https?:\/\//i.test(t) ? t : `https://${t}`);
+    return ["http:", "https:"].includes(u.protocol) && u.hostname.includes(".") ? u.toString().slice(0, 300) : "";
+  } catch {
+    return "";
+  }
+}
+
 /** Double-checks every value against our own lists and limits before it reaches the form. */
 function clean(raw: Record<string, unknown>): ResumeSuggestions {
   const roleSet = new Set(ROLE_SLUGS);
@@ -110,6 +124,7 @@ function clean(raw: Record<string, unknown>): ResumeSuggestions {
     summary: tidy(raw.summary, 200),
     city: clip(raw.city, 80),
     state: /^[A-Z]{2}$/.test(state) ? state : "",
+    link: webLink(raw.link),
   };
 }
 

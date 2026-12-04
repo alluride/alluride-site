@@ -47,7 +47,7 @@ export default async function TalentAdminPage() {
       ) : (
         <ul className="mt-8 space-y-4">
           {rows.map((r) => {
-            const roles = r.roles.map((s) => getJobCategory(s)?.name ?? s);
+            const roles = [...r.roles.map((s) => getJobCategory(s)?.name ?? s), ...(r.other_role ? [`Other: ${r.other_role}`] : [])];
             const hidden = !r.visible || r.admin_hidden;
             return (
               <li key={r.id} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
@@ -84,6 +84,7 @@ export default async function TalentAdminPage() {
                 <p className="mt-1 text-sm">
                   <strong>Contact:</strong> <a href={`mailto:${r.email}`} className="underline">{r.email}</a>
                   {r.phone ? ` · ${r.phone}` : ""} · joined {date(r.created_at)}
+                  {r.profile_link && <> · <a href={r.profile_link} target="_blank" rel="noopener noreferrer nofollow" className="underline">Link ↗</a></>}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-navy/10 pt-4">
                   {r.resume_path && (

@@ -48,6 +48,8 @@ async function Profile({ searchParams }: { searchParams: PageProps<"/talent/prof
     summary: p?.summary ?? "",
     summary_approved: p?.summary_approved ?? false,
     wants_next: p?.wants_next ?? "",
+    other_role: p?.other_role ?? "",
+    profile_link: p?.profile_link ?? "",
   };
 
   return (

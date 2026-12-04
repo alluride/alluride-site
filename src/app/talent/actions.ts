@@ -23,6 +23,19 @@ const RESUME_TYPES: Record<string, string> = {
 };
 const MAX_RESUME = 4 * 1024 * 1024;
 const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max);
+
+/** Tidies a typed link: adds https:// if missing. "" = none given; false = not a web address. */
+function profileLink(raw: string): string | false {
+  if (!raw) return "";
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw.replace(/^\/+/, "")}`;
+  try {
+    const u = new URL(withScheme);
+    if (!["http:", "https:"].includes(u.protocol) || !u.hostname.includes(".") || /\s/.test(raw)) return false;
+    return u.toString().slice(0, 300);
+  } catch {
+    return false;
+  }
+}
 const ROLE_SLUGS = new Set(JOB_CATEGORIES.map((c) => c.slug));
 
 /** Emails a one-time sign-in link to a job seeker. New emails get a login automatically. */
@@ -62,14 +75,18 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
   const pay = str(fd, "pay_min", 12).replace(/[$,]/g, "");
   const payUnit = str(fd, "pay_unit", 4);
   const availability = str(fd, "availability", 12);
-  const roles = fd.getAll("roles").map(String).filter((r) => ROLE_SLUGS.has(r)).slice(0, 5);
+  const otherRole = str(fd, "other_role", 80);
+  const roles = fd.getAll("roles").map(String).filter((r) => ROLE_SLUGS.has(r)).slice(0, otherRole ? 4 : 5);
+  const link = profileLink(str(fd, "profile_link", 300));
   const certs = [
     ...fd.getAll("certifications").map(String).filter((c) => (CERTIFICATIONS as readonly string[]).includes(c)),
     ...toList(str(fd, "other_certifications", 400), 8),
   ];
 
   if (full_name.length < 2) return { status: "error", message: "Enter your full name." };
-  if (roles.length === 0) return { status: "error", message: "Pick at least one kind of job you want (up to 5)." };
+  if (roles.length === 0 && !otherRole) return { status: "error", message: "Pick at least one kind of job you want (up to 5), or type one under Other." };
+  if (fd.getAll("roles").length + (otherRole ? 1 : 0) > 5) return { status: "error", message: "Pick up to 5 jobs in total (the Other box counts as one)." };
+  if (link === false) return { status: "error", message: "Your link doesn't look like a web address. Try e.g. linkedin.com/in/your-name, or leave it blank." };
   if (city.length < 2 || !/^[A-Z]{2}$/.test(state)) return { status: "error", message: "Enter your city and 2-letter state (e.g. CO)." };
   if (postal && !/^\d{5}$/.test(postal)) return { status: "error", message: "Enter a 5-digit ZIP code, or leave it blank." };
   if (years && !(Number(years) >= 0 && Number(years) <= 60)) return { status: "error", message: "Years of experience must be a number from 0 to 60." };
@@ -112,6 +129,8 @@ export async function saveTalentProfile(_prev: TalentFormState, fd: FormData): P
     summary: str(fd, "summary", 220) || null,
     summary_approved: fd.get("summary_approved") === "on" && str(fd, "summary", 220).length > 0,
     wants_next: str(fd, "wants_next", 220) || null,
+    other_role: otherRole || null,
+    profile_link: link || null,
     ...(fd.get("ai_filled") === "1" ? { ai_filled_at: new Date().toISOString() } : {}),
     updated_at: new Date().toISOString(),
     ...(resumeUpdate ?? {}),
