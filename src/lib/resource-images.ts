@@ -3,6 +3,10 @@
 export type ArticleImage = { src: string; alt: string; credit?: string };
 
 export const ARTICLE_IMAGES: Record<string, ArticleImage> = {
+  "harley-davidson-dealership-jobs": {
+    src: "/images/resources/harley-davidson-dealership-jobs.webp",
+    alt: "Harley-Davidson Motor Cycles Bar & Shield sign on a dark building against a sunset sky",
+  },
   "what-a-flat-rate-technician-really-earns-and-how-to-earn-more": {
     src: "/images/resources/flat-rate-technician-pay.webp",
     alt: "A technician's hands working on a motorcycle engine",

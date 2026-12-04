@@ -18,6 +18,257 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "harley-davidson-dealership-jobs",
+    title: "Harley-Davidson Jobs: Dealership Roles, Pay & Training",
+    tag: "Career path",
+    tone: "navy",
+    description:
+      "Harley-Davidson jobs at dealerships: technician, service advisor, Fit Specialist, parts and MotorClothes roles, how pay works and how to get hired.",
+    published: "2026-12-03",
+    readMinutes: 7,
+    answer:
+      "Harley-Davidson dealerships hire motorcycle technicians, service advisors (service writers), Fit Specialists and other sales staff, parts associates, MotorClothes apparel associates, lot porters or lot technicians, finance (F&I) staff and managers. Most of these jobs are at independently owned Harley-Davidson dealerships that hire their own people, while corporate jobs at Harley-Davidson Motor Company are posted on Harley-Davidson's own careers site.",
+    Body: () => (
+      <>
+        <p>
+          For a lot of riders, working at a Harley-Davidson dealership sounds like the dream: bikes all day, a loyal
+          community and customers who love to talk about their next ride. The good news is that a dealership has far more
+          jobs than you might think, and several of them don&apos;t need years of experience. Here&apos;s a plain guide to
+          the roles, how pay works and how people get hired.
+        </p>
+
+        <h2>Harley-Davidson jobs: dealership vs. corporate</h2>
+        <p>
+          When people search for &quot;Harley-Davidson jobs&quot;, they usually mean one of two very different things.
+        </p>
+        <ul>
+          <li>
+            <strong>Dealership jobs.</strong> Harley-Davidson dealerships are independently owned businesses. Each one hires
+            its own technicians, sales staff, parts and apparel teams and managers, and sets its own pay and benefits.
+            This is where most of the hands-on, customer-facing jobs are.
+          </li>
+          <li>
+            <strong>Corporate jobs.</strong> Roles at Harley-Davidson Motor Company itself, such as engineering, design,
+            marketing and other headquarters work in Milwaukee and elsewhere, are posted on Harley-Davidson&apos;s own
+            careers site.
+          </li>
+        </ul>
+        <p>
+          This guide focuses on the dealership side. If you&apos;re curious how dealer jobs compare with working for a
+          brand, our <Link href="/resources/motorcycle-industry-jobs-guide">motorcycle industry jobs guide</Link> covers the
+          bigger picture.
+        </p>
+
+        <h2>Harley-Davidson dealership jobs, role by role</h2>
+        <p>
+          These are the roles we see most often in real Harley-Davidson dealership listings on Alluride. Titles vary a bit
+          from store to store, so read the duties, not just the job title.
+        </p>
+
+        <h3>Harley-Davidson motorcycle technician</h3>
+        <p>
+          Technicians service, diagnose and repair motorcycles, from routine maintenance and tire changes to electrical
+          problems and engine work. Dealers hire both experienced (sometimes called advanced) techs and entry-level techs
+          who are still building skills. Many shops pay techs on a flat-rate plan, which we explain in{" "}
+          <Link href="/resources/what-a-flat-rate-technician-really-earns-and-how-to-earn-more">
+            what a flat-rate technician really earns
+          </Link>
+          .
+        </p>
+
+        <h3>Service advisor (service writer)</h3>
+        <p>
+          The service advisor is the link between the rider and the shop. You greet customers, write up repair orders,
+          explain recommended work in plain language, keep riders updated and help schedule the bays. It suits people who
+          are organized, calm under pressure and good on the phone. Get ready with our{" "}
+          <Link href="/resources/service-advisor-interview-questions-answered">
+            service advisor interview questions
+          </Link>
+          .
+        </p>
+
+        <h3>Fit Specialist and motorcycle sales</h3>
+        <p>
+          Many Harley-Davidson dealers call their sales staff <strong>Fit Specialists</strong>. The focus is on fitting
+          each rider to the right motorcycle, from seat height and reach to riding style, and on giving them a great
+          experience in the store. You&apos;ll also see the more traditional title of motorcycle sales associate. Sales pay
+          often includes commission.
+        </p>
+
+        <h3>Parts associate</h3>
+        <p>
+          Parts associates look up and sell parts and accessories at the counter, support the service department and keep
+          inventory in order. It&apos;s a great way to learn the bikes inside out. Our guide to{" "}
+          <Link href="/resources/parts-counter-jobs-at-powersports-dealerships">parts counter jobs</Link> explains what
+          the work looks like.
+        </p>
+
+        <h3>MotorClothes associate and manager</h3>
+        <p>
+          MotorClothes is Harley-Davidson&apos;s apparel and riding gear line, and most dealerships have a MotorClothes
+          department. Associates help customers find riding gear, helmets and clothing, set up displays and handle sales.
+          MotorClothes managers run the department, including ordering, merchandising and the team. Retail experience
+          carries over well here.
+        </p>
+
+        <h3>Lot porter or lot technician</h3>
+        <p>
+          Lot porters (sometimes called lot technicians) move, clean and stage motorcycles, help with deliveries and
+          keep the showroom and lot looking sharp. Some help with new bike setup. It&apos;s one of the most common ways
+          into a dealership, and a motorcycle endorsement is a big plus since you&apos;ll be moving bikes.
+        </p>
+
+        <h3>Finance (F&amp;I) and management</h3>
+        <p>
+          Finance and insurance (F&amp;I) staff help buyers with loans, protection plans and paperwork after the sale.
+          Dealerships also hire service managers, parts managers, sales managers and general managers. These roles
+          usually go to people with dealership experience, often promoted from within.
+        </p>
+
+        <h2>How to become a Harley-Davidson technician</h2>
+        <p>There are two main routes into the service bay, and many techs mix both.</p>
+        <ol>
+          <li>
+            <strong>Technical school.</strong> MMI (Motorcycle Mechanics Institute, part of Universal Technical Institute)
+            offers Harley-Davidson-specific training that students take after completing a core motorcycle technician
+            program. Program length, cost and campus options change, so check the current details directly with the school.
+          </li>
+          <li>
+            <strong>Start in the shop.</strong> Some techs begin as lot porters, setup techs or shop helpers and learn on the
+            job. Real listings often ask for &quot;factory authorized formal training programs such as MMI Service School or
+            equivalent work experience&quot;, so solid hands-on experience can count too.
+          </li>
+          <li>
+            <strong>Get the basics in place.</strong> Listings commonly ask for your own tools, a valid driver&apos;s license
+            and a motorcycle endorsement for test rides.
+          </li>
+          <li>
+            <strong>Keep training once you&apos;re hired.</strong> Dealers support Harley-Davidson&apos;s own technician
+            training, and technicians can progress through its training levels over time. Some listings mention paid
+            training.
+          </li>
+        </ol>
+        <p>
+          For a deeper look at school vs. on-the-job learning, tools and timelines, read{" "}
+          <Link href="/resources/how-to-become-a-motorcycle-technician">how to become a motorcycle technician</Link>, then
+          browse open <Link href="/jobs/role/technician">technician jobs</Link>.
+        </p>
+
+        <h2>What Harley-Davidson dealers look for</h2>
+        <p>Every store is different, but the same things come up again and again:</p>
+        <ul>
+          <li>
+            <strong>A passion for riding and the Harley-Davidson community.</strong> Customers often see the dealership as
+            their home base. Staff who ride and join in on events fit right in.
+          </li>
+          <li>
+            <strong>Customer service.</strong> Whether you&apos;re at the service desk or the parts counter, you&apos;re
+            helping riders with something they care about.
+          </li>
+          <li>
+            <strong>A motorcycle endorsement.</strong> It&apos;s often required for technicians and helpful for sales staff
+            and porters, so you can move and test-ride bikes.
+          </li>
+          <li>
+            <strong>Weekend availability.</strong> Saturdays are busy, and riding season is the busiest time of year in most
+            regions.
+          </li>
+        </ul>
+
+        <h2>Harley-Davidson dealership pay and benefits</h2>
+        <p>
+          Pay varies a lot by role, region and pay plan. Many roles are hourly, technicians are often paid flat rate, and
+          sales and F&amp;I usually include commission. Because every dealership sets its own pay, be wary of any single
+          number you see quoted online.
+        </p>
+        <p>
+          For real numbers, our <Link href="/pay-guide">powersports pay guide</Link> shows pay from actual listings on
+          Alluride, by role. When you look at a specific job, ask how the pay plan works, not just the headline rate.
+        </p>
+        <p>
+          On benefits, Harley-Davidson dealership listings we&apos;ve seen often include employee discounts, paid training,
+          a 401(k) with a company match, medical, dental and vision insurance and paid time off. Check each listing, since
+          every dealer&apos;s package is different.
+        </p>
+
+        <h2>How to get hired at a Harley-Davidson dealership</h2>
+        <ol>
+          <li>
+            <strong>Pick your way in.</strong> No experience? Lot porter, MotorClothes associate and parts associate are
+            common entry points. From there, people move into service, sales or management.
+          </li>
+          <li>
+            <strong>Tune your resume.</strong> Put your riding, your endorsement, any tech training and your customer
+            service experience near the top. Retail, restaurant and car dealership experience all count.
+          </li>
+          <li>
+            <strong>Find the openings.</strong> Search{" "}
+            <Link href="/jobs?q=Harley-Davidson">Harley-Davidson dealership jobs on Alluride</Link>, or browse by role:{" "}
+            <Link href="/jobs/role/service-advisor">service jobs</Link>,{" "}
+            <Link href="/jobs/role/dealership-sales">sales jobs</Link> and{" "}
+            <Link href="/jobs/role/parts-accessories">parts and accessories jobs</Link>.
+          </li>
+          <li>
+            <strong>Visit the dealership.</strong> Stop by on a quieter weekday, buy a coffee or a part, and ask for the
+            manager of the department you want. A friendly face sticks in people&apos;s minds.
+          </li>
+          <li>
+            <strong>Ride.</strong> Go to dealership events and group rides. It&apos;s how you meet the team, and it shows
+            you&apos;re part of the community.
+          </li>
+          <li>
+            <strong>Let dealers find you.</strong>{" "}
+            <Link href="/talent">Create a talent profile so dealers can find you</Link>, and set up{" "}
+            <Link href="/alerts">job alerts</Link> to get new openings by email.
+          </li>
+        </ol>
+        <p>
+          You can also look up Harley-Davidson dealerships on Alluride, such as{" "}
+          <Link href="/companies/harley-davidson-of-scottsdale">Harley-Davidson of Scottsdale</Link>,{" "}
+          <Link href="/companies/volcano-harley-davidson">Volcano Harley-Davidson</Link>,{" "}
+          <Link href="/companies/northwest-harley-davidson">Northwest Harley-Davidson</Link> and{" "}
+          <Link href="/companies/stonewall-harley-davidson">Stonewall Harley-Davidson</Link>, and follow them to hear about
+          new jobs.
+        </p>
+
+        <h2>Common questions</h2>
+        <h3>Do I need to ride a Harley to work at a dealership?</h3>
+        <p>
+          No. Dealers value riding experience and a love of the community, but you don&apos;t need to own a Harley. A
+          motorcycle endorsement helps in many roles and is often required for technicians.
+        </p>
+        <h3>Do Harley-Davidson dealerships hire without experience?</h3>
+        <p>
+          Many do, for roles like lot porter, MotorClothes associate and parts associate. Customer service experience, a
+          good attitude and weekend availability go a long way.
+        </p>
+        <h3>How do I become a Harley-Davidson technician?</h3>
+        <p>
+          Most techs complete motorcycle technician training, such as a core program followed by Harley-Davidson-specific
+          training at a school like MMI, or build equivalent experience in a shop. Then they keep training through
+          Harley-Davidson&apos;s technician program once hired.
+        </p>
+        <h3>Where can I find Harley-Davidson jobs near me?</h3>
+        <p>
+          Search <Link href="/jobs?q=Harley-Davidson">Harley-Davidson dealership jobs on Alluride</Link>, check{" "}
+          <Link href="/jobs/near-me">motorcycle shops hiring near you</Link>, and visit the dealerships in your area.
+        </p>
+
+        <h2>Find your next ride</h2>
+        <p>
+          Ready to look? Browse all <Link href="/jobs">motorcycle industry jobs</Link> on Alluride, or check what&apos;s open
+          near you today.
+        </p>
+        <p>
+          <em>
+            Alluride is an independent job board and isn&apos;t affiliated with Harley-Davidson. Harley-Davidson and its
+            logos are trademarks of H-D U.S.A., LLC.
+          </em>
+        </p>
+      </>
+    ),
+  },
+  {
     slug: "free-volunteer-listings-for-motorcycle-nonprofits",
     title: "Free Volunteer Listings for Motorcycle Nonprofits",
     tag: "Community",
