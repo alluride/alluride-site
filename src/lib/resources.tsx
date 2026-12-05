@@ -18,6 +18,222 @@ export type Article = {
 
 export const ARTICLES: Article[] = [
   {
+    slug: "snowmobile-mechanic-career-guide",
+    title: "Snowmobile Mechanic Career Guide: Skills, Training & Pay",
+    tag: "Career path",
+    tone: "violet",
+    description:
+      "What a snowmobile mechanic does, where they work, how to get trained and what the pay data says. A plain guide for anyone who wants to wrench on sleds.",
+    published: "2026-12-04",
+    readMinutes: 7,
+    answer:
+      "A snowmobile mechanic services, diagnoses and repairs snowmobiles: two-stroke and four-stroke engines, clutches, tracks, suspension, skis and fuel injection. Most work at powersports dealerships, tour and rental outfitters or performance shops. To become one, take a powersports technician program or start in a shop as a setup tech, then add manufacturer training. Since winter is short, most also work on ATVs, side-by-sides and watercraft.",
+    Body: () => (
+      <>
+        <p>
+          If you&apos;d rather spend January elbow-deep in a sled than stuck behind a desk, snowmobile repair is a real
+          career, not just a hobby. It&apos;s a niche trade with its own rhythm, its own tools and a tight-knit community.
+          Here&apos;s what the job looks like, where the jobs are and how people get in.
+        </p>
+
+        <h2>What does a snowmobile mechanic do?</h2>
+        <p>
+          A snowmobile mechanic (or snowmobile technician) keeps sleds running, from routine service to full rebuilds. On
+          a typical day you might do any of these:
+        </p>
+        <ul>
+          <li>
+            <strong>Engine work.</strong> Plenty of sleds still run two-stroke engines, so top-end rebuilds, pistons and
+            rings, reed valves, exhaust valves and oil injection systems are bread and butter. Four-stroke sleds bring
+            valve adjustments, oil changes and more familiar engine work.
+          </li>
+          <li>
+            <strong>Clutching.</strong> Snowmobiles use a belt-driven CVT with a primary (drive) clutch and a secondary
+            (driven) clutch. You&apos;ll clean and rebuild clutches, swap belts, set belt deflection and tune weights and
+            springs so the sled pulls the way the rider wants.
+          </li>
+          <li>
+            <strong>Tracks and suspension.</strong> Inspecting and replacing tracks, idler wheels and slide rail wear
+            strips, installing studs, and rebuilding or setting up shocks for trail, mountain or racing riders.
+          </li>
+          <li>
+            <strong>Skis and steering.</strong> Replacing carbides (the wear bars under the skis), checking ski alignment
+            and fixing worn steering parts.
+          </li>
+          <li>
+            <strong>EFI and electrical diagnostics.</strong> Modern sleds are fuel-injected and full of sensors. Expect to
+            plug a laptop into the sled, read fault codes with the brand&apos;s diagnostic software, and track down
+            wiring and sensor problems.
+          </li>
+          <li>
+            <strong>Setup, PDI and pre-season prep.</strong> New sleds arrive in crates and need assembly and a
+            pre-delivery inspection (PDI) before a customer rides away. In the fall, owners bring sleds in for a tune-up
+            before the first snow.
+          </li>
+        </ul>
+
+        <h2>The seasonal rhythm of the job</h2>
+        <p>
+          Snowmobile work follows the snow. Late summer and fall are busy with new sled setup, PDIs and pre-season
+          service. Winter brings breakdowns, warranty work and riders who need their sled back by the weekend. In spring,
+          shops prep sleds for summer storage.
+        </p>
+        <p>
+          Because winter is only a few months long, most snowmobile techs don&apos;t work on sleds alone. Many
+          powersports shops keep their techs busy year-round with ATVs, side-by-sides (UTVs), personal watercraft,
+          motorcycles and sometimes outdoor power equipment. The U.S. Bureau of Labor Statistics notes that small engine
+          work on snowmobiles is highly seasonal and depends on where you live. So when you look at a job, ask what the
+          summer workload looks like. Being able to fix more than one kind of machine makes you far more valuable.
+        </p>
+
+        <h2>Where do snowmobile mechanics work?</h2>
+        <h3>Powersports dealerships</h3>
+        <p>
+          Most snowmobile techs work at dealerships in snow country that sell and service brands such as Polaris,
+          Ski-Doo and Lynx (both from BRP) and Arctic Cat. Yamaha ended snowmobile sales in North America after the 2025
+          model year but has said it will keep supporting parts and service, so Yamaha sleds still come through many
+          shops. Dealerships are where you&apos;ll get factory training and warranty experience.
+        </p>
+
+        <h3>Tour and rental outfitters</h3>
+        <p>
+          Snowmobile tour companies run fleets of sleds that get ridden hard every day of the season. They need
+          mechanics to keep those fleets safe and running, often on tight overnight turnarounds. Tour outfitters such as{" "}
+          <Link href="/companies/grand-adventures">Grand Adventures</Link> and{" "}
+          <Link href="/companies/nova-guides">Nova Guides</Link> have listed mechanic roles on their careers pages. Browse
+          more <Link href="/companies?type=tours">tour and rental companies</Link>, and if you also like being out on the
+          trail, look at <Link href="/jobs/role/tours-guides">tour, guide and rental jobs</Link> too.
+        </p>
+
+        <h3>Performance and aftermarket shops</h3>
+        <p>
+          Some techs specialize in performance: clutch tuning, turbo kits, mountain sled setups and race prep. Aftermarket
+          companies that make sled parts, such as snowmobile ski maker{" "}
+          <Link href="/companies/c-and-a-pro-skis">C&amp;A Pro Skis</Link> and performance parts maker{" "}
+          <Link href="/companies/speedwerx">Speedwerx</Link>, also value people who know sleds inside out, whether in the
+          shop, testing or product support.
+        </p>
+
+        <h3>Manufacturers (OEMs)</h3>
+        <p>
+          Snowmobile brands such as <Link href="/companies/polaris">Polaris</Link> and{" "}
+          <Link href="/companies/arctic-cat">Arctic Cat</Link> hire people with hands-on technical experience for roles
+          like testing, technical support, service training and field service. These jobs usually go to techs with a few
+          seasons of dealership experience behind them.
+        </p>
+
+        <h2>How to become a snowmobile mechanic</h2>
+        <p>There&apos;s no single path. Most techs combine two or three of these.</p>
+        <ol>
+          <li>
+            <strong>Powersports technician school.</strong> Many community and technical colleges in snowy states run
+            powersports programs that cover snowmobiles by name. For example, Minnesota State Community and Technical
+            College offers a marine, motorcycle and powersports degree with courses on snowmobile engines, clutches and
+            drive systems, and Alexandria Technical &amp; Community College in Minnesota trains students on snowmobiles,
+            ATVs, motorcycles and marine engines. National schools like MMI (Motorcycle Mechanics Institute, part of
+            Universal Technical Institute) focus on motorcycles, ATVs, side-by-sides and watercraft, which builds skills
+            that carry straight over to sleds. Check each school&apos;s current program details yourself.
+          </li>
+          <li>
+            <strong>Start in the shop.</strong> Lot porter, setup tech and shop helper jobs get you in the door. You&apos;ll
+            assemble new sleds, learn from senior techs and prove you&apos;re reliable. Plenty of techs learned this way.
+          </li>
+          <li>
+            <strong>Manufacturer training.</strong> Once you&apos;re working at a dealership, the brands offer their own
+            technician training and certification levels. Dealers often pay for it, and it&apos;s what qualifies you to do
+            warranty work.
+          </li>
+          <li>
+            <strong>Build your tool set.</strong> Most shops expect techs to own their hand tools. Start with quality
+            basics (sockets, wrenches, screwdrivers, torque wrench, multimeter) and add sled-specific tools like clutch
+            pullers and holders as you go. Some schools and brands offer student tool discounts.
+          </li>
+        </ol>
+        <p>
+          For more detail on school vs. on-the-job learning, read{" "}
+          <Link href="/resources/how-to-become-a-motorcycle-technician">how to become a motorcycle technician</Link>. Most
+          of it applies to sleds too.
+        </p>
+
+        <h2>Skills that get you hired</h2>
+        <ul>
+          <li>
+            <strong>Mechanical basics.</strong> Comfort with engines, fuel systems and drivetrains, and the patience to
+            follow a service manual and torque specs.
+          </li>
+          <li>
+            <strong>Diagnostic thinking.</strong> Reading a fault code is easy. Figuring out why it&apos;s there is the
+            real job.
+          </li>
+          <li>
+            <strong>Riding experience.</strong> If you ride sleds, you understand what customers describe when they say
+            it &quot;bogs&quot; or &quot;pushes&quot;. Many shops ask for a driver&apos;s license so you can test-ride and
+            move units.
+          </li>
+          <li>
+            <strong>Speed with quality.</strong> In peak season, customers want their sled back before the weekend. Many
+            dealers pay techs flat rate, so working efficiently matters (see{" "}
+            <Link href="/resources/what-a-flat-rate-technician-really-earns-and-how-to-earn-more">
+              how flat-rate pay works
+            </Link>
+            ).
+          </li>
+          <li>
+            <strong>Cold-weather grit.</strong> Fleet and tour mechanics sometimes fix sleds on the trail or in an
+            unheated shed.
+          </li>
+        </ul>
+
+        <h2>How much do snowmobile mechanics make?</h2>
+        <p>
+          The U.S. Bureau of Labor Statistics doesn&apos;t track snowmobile mechanics on their own. They fall under small
+          engine mechanics, a group that includes motorcycle mechanics. According to the BLS, the median annual wage for
+          small engine mechanics was <strong>$49,710 in May 2025</strong>, and the median for motorcycle mechanics was{" "}
+          <strong>$48,580</strong>. The lowest 10 percent of small engine mechanics earned less than $35,360 and the
+          highest 10 percent earned more than $74,460.
+        </p>
+        <p>
+          Your pay depends on your region, experience, certifications, the pay plan (hourly or flat rate) and how busy the
+          shop stays outside winter. For pay from real powersports listings, check Alluride&apos;s{" "}
+          <Link href="/pay-guide">pay guide</Link>, and always ask an employer how the pay plan works in the off-season.
+        </p>
+
+        <h2>Common questions</h2>
+        <h3>Do snowmobile mechanics work year-round?</h3>
+        <p>
+          Many do, but usually not on sleds alone. Most powersports shops keep techs busy in summer with ATVs,
+          side-by-sides, watercraft and motorcycles. Some seasonal jobs, especially at tour outfitters, run only for the
+          winter.
+        </p>
+        <h3>Do I need a certification to fix snowmobiles?</h3>
+        <p>
+          No license is required to work as a snowmobile mechanic in general, but manufacturer certifications help you get
+          hired at dealerships and are needed for warranty work. A school certificate or degree can also shorten the
+          learning curve.
+        </p>
+        <h3>How long does it take to become a snowmobile mechanic?</h3>
+        <p>
+          Programs range from under a year to about two years. Many people start in a shop right away as a setup tech and
+          learn while they train. According to the BLS, getting fully competent as a small engine mechanic can take from
+          several months to three years, depending on the work.
+        </p>
+        <h3>Is a snowmobile mechanic the same as a powersports technician?</h3>
+        <p>
+          Mostly, yes. In job listings, snowmobile work is usually part of a broader powersports technician role, so
+          search for both titles.
+        </p>
+
+        <h2>Find snowmobile mechanic jobs on Alluride</h2>
+        <p>
+          Ready to wrench? Browse <Link href="/jobs/category/mechanic-technician">mechanic and technician jobs</Link> or
+          the whole <Link href="/jobs/role/technician">technician group</Link>, and look for listings in snow country that
+          mention sleds. Then <Link href="/talent">create a free talent profile</Link> with your skills, brands and
+          certifications so shops and outfitters can find you before the first snow.
+        </p>
+      </>
+    ),
+  },
+  {
     slug: "harley-davidson-dealership-jobs",
     title: "Harley-Davidson Jobs: Dealership Roles, Pay & Training",
     tag: "Career path",

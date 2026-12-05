@@ -3,6 +3,11 @@
 export type ArticleImage = { src: string; alt: string; credit?: string };
 
 export const ARTICLE_IMAGES: Record<string, ArticleImage> = {
+  "snowmobile-mechanic-career-guide": {
+    src: "/images/resources/snowmobile-mechanic-career-guide.webp",
+    alt: "A rider in a helmet and goggles carving a white Ski-Doo snowmobile through powder beside a birch forest",
+    credit: "Photo: Nate Johnston on Unsplash",
+  },
   "harley-davidson-dealership-jobs": {
     src: "/images/resources/harley-davidson-dealership-jobs.webp",
     alt: "Harley-Davidson Motor Cycles Bar & Shield sign on a dark building against a sunset sky",
