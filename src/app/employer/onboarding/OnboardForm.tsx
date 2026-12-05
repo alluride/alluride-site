@@ -6,7 +6,7 @@ import { createEmployer, type OnboardState } from "./actions";
 const input = "mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 font-normal outline-none focus:border-violet-ink";
 const TYPES: [string, string][] = [
   ["dealership", "Dealership"], ["oem", "OEM brand / manufacturer"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
-  ["distributor", "Distributor or retailer"], ["racing", "Racing team or track"], ["other", "Other powersports business"],
+  ["distributor", "Distributor or retailer"], ["racing", "Racing team or track"], ["tours", "Tour, guide or rental company"], ["other", "Other powersports business"],
 ];
 
 export function OnboardForm() {

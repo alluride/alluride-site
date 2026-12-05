@@ -162,7 +162,7 @@ const detailSchema = {
       type: "string",
       enum: JOB_CATEGORIES.map((c) => c.name),
       description:
-        "The single best-fitting job category. Titles starting with (Dealer) are for jobs at a dealership. Any technician or mechanic role (motorcycle, suspension, service, lot or setup tech who works on vehicles) is 'Mechanic/Technician'. Use a Manager category only when the job title says manager, director or supervisor. Drivers and lot porters are '(Dealer) Lot Porter'. Service writers and advisors are '(Dealer) Service Advisor/Writer'.",
+        "The single best-fitting job category. Titles starting with (Dealer) are for jobs at a dealership. Any technician or mechanic role (motorcycle, suspension, service, lot or setup tech who works on vehicles) is 'Mechanic/Technician'. Use a Manager category only when the job title says manager, director or supervisor. Drivers and lot porters are '(Dealer) Lot Porter'. Service writers and advisors are '(Dealer) Service Advisor/Writer'. Ride, trip and tour guides use the matching Guide category (snowmobile, ADV, motorcycle tour, off-road/ATV/UTV, watercraft); tour or rental desk, booking, fleet and shuttle jobs are 'Tour & Rental Operations'.",
     },
     summary: { type: "string", description: "2-3 sentence summary of the role in plain language" },
     responsibilities: { type: "array", items: { type: "string" }, description: "Up to 8 key duties" },

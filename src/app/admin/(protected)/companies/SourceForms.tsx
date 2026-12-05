@@ -6,7 +6,7 @@ import { addSource, deleteSource, runCheck, saveCompanyDetails, saveGeneralAppli
 
 const TYPES: [string, string][] = [
   ["dealership", "Dealership"], ["oem", "OEM brand"], ["parts", "Parts & accessories"], ["gear", "Riding gear & apparel"],
-  ["distributor", "Distributor & retailer"], ["racing", "Racing & tracks"], ["nonprofit", "Nonprofit & club"], ["other", "Other"],
+  ["distributor", "Distributor & retailer"], ["racing", "Racing & tracks"], ["tours", "Tours & rentals"], ["nonprofit", "Nonprofit & club"], ["other", "Other"],
 ];
 
 const input = "mt-1 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-2.5 outline-none focus:border-violet-ink";

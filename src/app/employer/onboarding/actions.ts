@@ -9,7 +9,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 
 export type OnboardState = { status: "idle" | "error"; message?: string; values?: Record<string, string> };
 
-const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "other"];
+const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "tours", "other"];
 const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
 function domainOf(url: string) {

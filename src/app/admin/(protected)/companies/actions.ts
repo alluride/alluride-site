@@ -172,7 +172,7 @@ export async function deleteSource(_prev: FormState, fd: FormData): Promise<Form
   return { status: "ok", message: `${source.company_name} was deleted.` };
 }
 
-const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "nonprofit", "other"];
+const CATEGORY_KEYS = ["dealership", "oem", "parts", "gear", "distributor", "racing", "tours", "nonprofit", "other"];
 const NONPROFIT_TYPES = ["501(c)(3)", "501(c)(4)", "501(c)(6)", "501(c)(7)", "501(c)(19)"];
 
 /** What the public Companies directory shows for this employer. */

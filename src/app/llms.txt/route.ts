@@ -31,7 +31,7 @@ ${Object.entries(GROUPS).map(([slug, name]) => `- [${name} jobs](${u(`/jobs/role
 - [Volunteer opportunities](${u("/volunteer")}): roles at verified motorcycle nonprofits
 
 ## Companies
-- [Companies directory](${u("/companies")}): dealerships, OEM brands, parts and accessories, riding gear, distributors, racing and nonprofits
+- [Companies directory](${u("/companies")}): dealerships, OEM brands, parts and accessories, riding gear, distributors, racing, tours and rentals, and nonprofits
 
 ## For employers
 - [Pricing and how it works](${u("/for-employers")})

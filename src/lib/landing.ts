@@ -94,6 +94,10 @@ export const ROLE_PAGES: Record<Category, { headline: string; intro: string }> =
     headline: "Operations, warehouse & logistics jobs",
     intro: "Operations teams build, store and move the parts and machines riders depend on. Find warehouse, inventory, purchasing, supply chain, delivery, lot porter and manufacturing jobs.",
   },
+  "tours-guides": {
+    headline: "Motorcycle, ADV & snowmobile guide jobs",
+    intro: "Guides lead riders on adventure motorcycle trips, road tours, snowmobile tours and off-road rides, while tour and rental crews keep bookings, fleets and shuttles running. Find guide, tour and rental jobs at outfitters, rental shops and dealerships.",
+  },
 };
 
 export const ROLE_SLUGS = Object.keys(categoryNames) as Category[];

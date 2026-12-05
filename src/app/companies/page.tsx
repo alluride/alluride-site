@@ -8,7 +8,7 @@ import { COMPANY_CATEGORIES, getCompanies, type CompanyCategory } from "@/lib/co
 export const metadata: Metadata = {
   title: "Powersports & Motorcycle Companies Hiring",
   description:
-    "Browse motorcycle and powersports companies hiring now: dealerships, OEM brands, parts and accessories makers, riding gear brands, distributors and race tracks. See their open jobs.",
+    "Browse motorcycle and powersports companies hiring now: dealerships, OEM brands, parts and accessories makers, riding gear brands, distributors, race tracks and tour outfitters. See their open jobs.",
   alternates: { canonical: "/companies" },
 };
 
@@ -97,8 +97,8 @@ export default function CompaniesPage({ searchParams }: PageProps<"/companies">)
           Powersports &amp; motorcycle companies
         </h1>
         <p className="mt-3 max-w-2xl text-lg text-muted">
-          Dealerships, motorcycle and powersports brands, parts makers, riding gear companies, distributors and race
-          tracks. Companies hiring now are listed first.
+          Dealerships, motorcycle and powersports brands, parts makers, riding gear companies, distributors, race
+          tracks and tour outfitters. Companies hiring now are listed first.
         </p>
         <div className="mt-8">
           <Suspense fallback={<p className="min-h-[150vh] py-10 text-center font-semibold">Loading companies…</p>}>

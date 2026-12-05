@@ -42,7 +42,7 @@ export default async function CategoryPage({ params }: PageProps<"/jobs/category
     <JobLanding
       eyebrow={GROUPS[cat.group]}
       title={`${plain(cat.name)} jobs`}
-      intro={`Motorcycle and powersports ${plain(cat.name).toLowerCase()} jobs at dealerships, OEM brands, parts and gear companies.`}
+      intro={cat.group === "tours-guides" ? `Motorcycle and powersports ${plain(cat.name).toLowerCase()} jobs at tour outfitters, rental companies and dealerships.` : `Motorcycle and powersports ${plain(cat.name).toLowerCase()} jobs at dealerships, OEM brands, parts and gear companies.`}
       jobs={jobs}
       crumb={cat.name}
       related={[{ href: `/jobs/role/${cat.group}`, label: `All ${GROUPS[cat.group]}` }, ...related]}

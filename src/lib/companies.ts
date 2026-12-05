@@ -9,6 +9,7 @@ export const COMPANY_CATEGORIES = {
   gear: { label: "Riding gear & apparel", single: "Riding gear & apparel" },
   distributor: { label: "Distributors & retailers", single: "Distributor & retailer" },
   racing: { label: "Racing & tracks", single: "Racing & tracks" },
+  tours: { label: "Tours & rentals", single: "Tours & rentals" },
   nonprofit: { label: "Nonprofits & clubs", single: "Nonprofit" },
   other: { label: "Other", single: "Powersports company" },
 } as const;

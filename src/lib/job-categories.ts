@@ -1,5 +1,5 @@
 // Alluride's job categories (Eric's list of motorcycle-industry roles), each placed in one of
-// 9 broader groups. Groups power the home page tiles and "jobs by role" group pages; the detailed
+// 10 broader groups. Groups power the home page tiles and "jobs by role" group pages; the detailed
 // category is what a job is tagged with and what people filter by.
 
 export const GROUPS = {
@@ -12,6 +12,7 @@ export const GROUPS = {
   "engineering-design": "Product, Design & Engineering",
   "marketing-brand": "Marketing & Media",
   operations: "Operations, Warehouse & Logistics",
+  "tours-guides": "Tours, Guides & Rentals",
 } as const;
 export type Group = keyof typeof GROUPS;
 
@@ -28,6 +29,7 @@ const RAW: [name: string, group: Group][] = [
   ["(Dealer) Service Advisor/Writer", "service-advisor"],
   ["(Dealer) Service Manager", "dealer-management"],
   ["Accounting", "finance"],
+  ["Adventure (ADV) Motorcycle Guide", "tours-guides"],
   ["Apparel Development", "engineering-design"],
   ["Athlete Management", "marketing-brand"],
   ["Brand Manager", "marketing-brand"],
@@ -47,7 +49,9 @@ const RAW: [name: string, group: Group][] = [
   ["Manufacturing/Production", "operations"],
   ["Marketing", "marketing-brand"],
   ["Mechanic/Technician", "technician"],
+  ["Motorcycle Tour Guide", "tours-guides"],
   ["Merchandising/Motorclothes Manager", "parts-accessories"],
+  ["Off-Road / ATV / UTV Guide", "tours-guides"],
   ["Office Manager/Admin", "finance"],
   ["Operations", "operations"],
   ["Other", "operations"],
@@ -59,9 +63,12 @@ const RAW: [name: string, group: Group][] = [
   ["Purchasing", "operations"],
   ["Quality Control", "engineering-design"],
   ["Retail", "parts-accessories"],
+  ["Snowmobile Guide", "tours-guides"],
   ["Social Media Marketing", "marketing-brand"],
   ["Supply Chain", "operations"],
+  ["Tour & Rental Operations", "tours-guides"],
   ["Warehouse", "operations"],
+  ["Watercraft (PWC) Guide", "tours-guides"],
 ];
 
 export const slugifyCategory = (name: string) =>
