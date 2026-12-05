@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
+import { ConfirmButton } from "../review/BulkBar";
+import { deleteSubscriber, unsubscribeSubscriber } from "./actions";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -41,7 +43,7 @@ export default async function SubscribersPage() {
         <div className="mt-8 overflow-x-auto rounded-3xl bg-white shadow-sm ring-1 ring-navy/5">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-navy/10 text-muted">
-              <tr><th className="p-4 font-semibold">Email</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold">Signed up</th><th className="p-4 font-semibold">Confirmed</th></tr>
+              <tr><th className="p-4 font-semibold">Email</th><th className="p-4 font-semibold">Status</th><th className="p-4 font-semibold">Signed up</th><th className="p-4 font-semibold">Confirmed</th><th className="p-4 font-semibold"><span className="sr-only">Actions</span></th></tr>
             </thead>
             <tbody>
               {rows.map((r) => (
@@ -50,6 +52,27 @@ export default async function SubscribersPage() {
                   <td className="p-4">{LABEL[r.status] ?? r.status}</td>
                   <td className="p-4">{date(r.created_at)}</td>
                   <td className="p-4">{date(r.confirmed_at)}</td>
+                  <td className="p-4">
+                    <form className="flex justify-end gap-2">
+                      <input type="hidden" name="email" value={r.email} />
+                      {r.status !== "unsubscribed" && (
+                        <ConfirmButton
+                          formAction={unsubscribeSubscriber}
+                          message={`Unsubscribe ${r.email}? They'll stop getting job alerts but stay on the list as Unsubscribed.`}
+                          className="rounded-full border-2 border-navy px-3 py-1 text-xs font-bold hover:bg-lavender"
+                        >
+                          Unsubscribe<span className="sr-only"> {r.email}</span>
+                        </ConfirmButton>
+                      )}
+                      <ConfirmButton
+                        formAction={deleteSubscriber}
+                        message={`Delete ${r.email}? This removes them completely and can't be undone.`}
+                        className="rounded-full border-2 border-red-700 px-3 py-1 text-xs font-bold text-red-700 hover:bg-red-50"
+                      >
+                        Delete<span className="sr-only"> {r.email}</span>
+                      </ConfirmButton>
+                    </form>
+                  </td>
                 </tr>
               ))}
             </tbody>
