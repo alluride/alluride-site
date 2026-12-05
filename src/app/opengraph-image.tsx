@@ -6,8 +6,8 @@ export const contentType = "image/png";
 
 export default function Image() {
   return ogCard({
-    eyebrow: "The industry's job board",
+    eyebrow: "Motorcycle & powersports jobs",
     title: "The ultimate ride starts here",
-    lines: ["Jobs at dealerships, manufacturers and aftermarket brands"],
+    home: true,
   });
 }
