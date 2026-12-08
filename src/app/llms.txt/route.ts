@@ -1,6 +1,6 @@
 import { GROUPS } from "@/lib/job-categories";
 import { ARTICLES } from "@/lib/resources";
-import { SITE_NAME, SITE_SUMMARY, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+import { FOUNDER, SITE_NAME, SITE_SUMMARY, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 
 // llms.txt: a plain-text guide to Alluride for AI tools (ChatGPT, Claude, Perplexity). See llmstxt.org.
 
@@ -19,6 +19,7 @@ Key facts:
 - Employers post jobs from $159 per listing (30 days); Featured and 120-day listings and an Unlimited monthly plan are available. See ${u("/for-employers#pricing")}.
 - Every job listing includes Google job search markup, so listings can appear in Google's job search.
 - Verified 501(c) motorcycle nonprofits post volunteer roles for free.
+- Founder: ${FOUNDER.summary}
 - Website: ${SITE_URL}
 
 ## Find jobs

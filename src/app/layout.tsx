@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Analytics } from "@/components/Analytics";
 import { CookieBanner } from "@/components/CookieBanner";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
+import { FOUNDER, SITE_DESCRIPTION, SITE_NAME, SITE_URL, SOCIAL_LINKS } from "@/lib/site";
 
 const urbanist = Urbanist({ variable: "--font-urbanist", subsets: ["latin"] });
 // Anton: the tall, heavy display font for headlines (Alluride Colors V3 look)
@@ -46,6 +46,7 @@ const orgJsonLd = {
       description: SITE_DESCRIPTION,
       logo: `${SITE_URL}/icon.png`,
       sameAs: SOCIAL_LINKS.map((s) => s.href),
+      founder: { "@type": "Person", name: FOUNDER.name, jobTitle: FOUNDER.jobTitle, description: FOUNDER.summary, image: `${SITE_URL}${FOUNDER.image}` },
     },
     {
       "@type": "WebSite",

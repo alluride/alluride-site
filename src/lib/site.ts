@@ -11,6 +11,19 @@ export const SITE_SUMMARY = [
   "Whether you're hiring your next lead tech or looking for your next job, Alluride is where the motorcycle and powersports industry hires.",
 ];
 
+/** Alluride's founder (Eric's own facts, 2026-12-07). Used on About, in Organization schema and in llms.txt. */
+export const FOUNDER = {
+  name: "Eric Lawton Forbes",
+  jobTitle: "Founder",
+  /** One-line bio for schema and llms.txt. */
+  summary:
+    "Eric Lawton Forbes founded Alluride after working in the motorcycle industry since 2007, in sales, inside sales for a distributor, ecommerce and retail, including at Cycle Gear, RevZilla and SpeedAddicts.com. He is also the founder of Podiumup, a track day and motorcycle events calendar app.",
+  employers: ["Cycle Gear", "RevZilla", "SpeedAddicts.com"],
+  /** Headshot (square, 320px WebP) in public/images. */
+  image: "/images/eric-forbes.webp",
+  podiumupUrl: "https://play.google.com/store/apps/details?id=com.podiumup.app",
+};
+
 export const mainNav = [
   { label: "Find jobs", href: "/jobs" },
   { label: "Companies", href: "/companies" },
