@@ -6,8 +6,9 @@ import { NonprofitBadge } from "@/components/NonprofitBadge";
 import { JobCard } from "@/components/JobCard";
 import { toJsonLdScript } from "@/lib/job-schema";
 import { FollowButton } from "@/components/FollowButton";
+import { CompanyLinks } from "@/components/CompanyLinks";
 import { Suspense } from "react";
-import { COMPANY_CATEGORIES, COMPANY_SIZES, companySlug, getCompanies, getCompany } from "@/lib/companies";
+import { COMPANY_CATEGORIES, COMPANY_SIZES, companyLinkButtons, companySlug, getCompanies, getCompany } from "@/lib/companies";
 import { getGeneralApplications, getLiveJobs } from "@/lib/jobs";
 import { formatPay, sortJobs, type Job } from "@/lib/sample-jobs";
 import { SITE_URL } from "@/lib/site";
@@ -26,7 +27,6 @@ function payOnAlluride(jobs: Job[]) {
   return { text: formatPay({ ...pool[0], salary: { min, max, unit: pool[0].salary!.unit } }), count: pool.length };
 }
 
-const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "");
 
 export async function generateStaticParams() {
   return (await getCompanies()).map((c) => ({ slug: c.slug }));
@@ -67,11 +67,8 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
     company.location && `HQ ${company.location}`,
     company.founded && `Since ${company.founded}`,
   ].filter(Boolean);
-  const buttons = [
-    company.careersUrl && { label: "Careers page", href: company.careersUrl },
-    company.website && { label: "Website", href: company.website },
-    ...company.links,
-  ].filter(Boolean) as { label: string; href: string }[];
+  // Only the labels reach the page; signed-in visitors get the addresses from CompanyLinks.
+  const buttons = companyLinkButtons(company);
 
   const orgJsonLd = {
     "@context": "https://schema.org",
@@ -151,14 +148,7 @@ export default async function CompanyPage({ params }: PageProps<"/companies/[slu
               <Suspense fallback={<span className="inline-block rounded-full border-2 border-navy/15 px-5 py-2.5 font-bold text-muted" aria-hidden="true">+ Follow</span>}>
                 <FollowButton companyId={company.id} companySlug={company.slug} companyName={company.name} />
               </Suspense>
-              {buttons.map((b) => (
-                <a key={b.label} href={b.href} target="_blank" rel="noopener nofollow"
-                  className="rounded-full border-2 border-navy/15 px-5 py-2 font-semibold hover:border-navy"
-                  title={host(b.href)}>
-                  {b.label} <span aria-hidden="true">↗</span>
-                  <span className="sr-only"> for {company.name} (opens in a new tab)</span>
-                </a>
-              ))}
+              <CompanyLinks companySlug={company.slug} companyName={company.name} labels={buttons.map((b) => b.label)} />
             </div>
           </div>
         </div>

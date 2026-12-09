@@ -101,3 +101,12 @@ export async function getCompanies(): Promise<Company[]> {
 export async function getCompany(slug: string) {
   return (await getCompanies()).find((c) => c.slug === slug);
 }
+
+/** The outside links on a company page (careers, website, socials), in display order. */
+export function companyLinkButtons(c: Pick<Company, "careersUrl" | "website" | "links">) {
+  return [
+    c.careersUrl && { label: "Careers page", href: c.careersUrl },
+    c.website && { label: "Website", href: c.website },
+    ...c.links,
+  ].filter(Boolean) as { label: string; href: string }[];
+}
