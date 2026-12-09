@@ -5,7 +5,7 @@ import type { Match, MatchLevel } from "@/lib/resume-match";
 
 const BARS: Record<MatchLevel, number> = { Strong: 3, Possible: 2, Weak: 1 };
 
-/** Three rising bars (like signal strength), filled with one violet-to-lime gradient running across them. */
+/** Three rising bars (like signal strength): Strong/Possible use one violet-to-lime gradient across them; Weak is one red bar. */
 export function MatchBars({ level }: { level: MatchLevel }) {
   const width = 5, gap = 3, total = 3 * width + 2 * gap;
   return (
@@ -18,7 +18,9 @@ export function MatchBars({ level }: { level: MatchLevel }) {
             width,
             height: 8 + i * 4,
             ...(i < BARS[level]
-              ? {
+              ? level === "Weak"
+                ? { backgroundColor: "#DC2626" } // Weak: one solid red bar
+                : {
                   // One gradient spread over all three bars, so each bar shows its own slice of it
                   backgroundImage: "linear-gradient(90deg, #8C26F3, #C98BFF 50%, #CDFC58)",
                   backgroundSize: `${total}px 100%`,
