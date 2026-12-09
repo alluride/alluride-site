@@ -1,5 +1,6 @@
 import "server-only";
 import { GENERAL_PREFIX } from "./general-applications";
+import { MATCH_COLUMNS, matchFromRow, type Match } from "./resume-match";
 import { createAdminClient } from "./supabase/server";
 import { button, details, esc, h1, layout, ORIGIN, p, sendEmail, small, textOf } from "./email";
 
@@ -28,13 +29,24 @@ function send(to: string | string[], subject: string, content: string, opts: { r
   return sendEmail({ to, subject, html, text: textOf(html), replyTo: opts.replyTo });
 }
 
+/** Resume match block for emails: level, one-line summary, and (for the applicant) the reasons. */
+function matchHtml(m: Match, withReasons: boolean) {
+  if (!m.level) return "";
+  const items = (title: string, list: string[], mark: string) =>
+    list.length ? p(`<strong>${title}</strong><br>${list.map((x) => `${mark} ${esc(x)}`).join("<br>")}`) : "";
+  return (
+    p(`<strong>Resume match: ${m.level}</strong>${m.summary ? `<br>${esc(m.summary)}` : ""}`) +
+    (withReasons ? items("What fits", m.strengths, "✓") + items("Not shown in the resume", m.gaps, "–") : "")
+  );
+}
+
 /** After someone applies: a confirmation to them, and an alert to the employer (or to Eric for imported jobs). */
 export async function notifyApplication(applicationId: string) {
   try {
     const db = createAdminClient();
     const { data: a } = await db
       .from("applications")
-      .select("id, name, email, phone, location, note, department, referred_by, profile_url, job:jobs(id, slug, kind, title, company_name, city, state, employer_id)")
+      .select(`id, name, email, phone, location, note, department, referred_by, profile_url, ${MATCH_COLUMNS}, job:jobs(id, slug, kind, title, company_name, city, state, employer_id)`)
       .eq("id", applicationId)
       .maybeSingle();
     if (!a) return;
@@ -45,6 +57,8 @@ export async function notifyApplication(applicationId: string) {
     const what = general ? `a general application at ${job.company_name}` : `${job.title} at ${job.company_name}`;
     const first = a.name.split(" ")[0];
     const onAlluride = !!job.employer_id;
+    const rating = matchFromRow(a);
+    const match = rating === "pending" ? null : rating;
 
     // 1) Confirmation to the applicant
     await send(
@@ -57,6 +71,10 @@ export async function notifyApplication(applicationId: string) {
             ? `${esc(job.company_name)} reviews applications in their Alluride dashboard and will contact you directly if it's a fit.`
             : `We'll pass your application to ${esc(job.company_name)}'s hiring team within 2 business days. They'll contact you directly if it's a fit.`,
         ) +
+        (match?.level
+          ? matchHtml(match, true) +
+            small("This rating is an automatic comparison of your resume with the job posting. Your application is sent whatever the rating, and the hiring team makes every decision.")
+          : "") +
         button(`${ORIGIN}/jobs`, "Browse more jobs") +
         small("You're getting this because you applied on Alluride. Questions? Just reply to this email."),
     );
@@ -77,6 +95,7 @@ export async function notifyApplication(applicationId: string) {
           `New applicant: ${a.name} for ${general ? "your general application" : job.title}`,
           h1(`You have a new applicant`) +
             details(rows) +
+            (match ? matchHtml(match, false) : "") +
             p("Their contact details, note and any files they attached are waiting in your Alluride dashboard.") +
             button(`${ORIGIN}/employer/applications/${a.id}`, "View application") +
             small("You're getting this because your company posts jobs on Alluride."),
@@ -88,6 +107,7 @@ export async function notifyApplication(applicationId: string) {
         `New application to forward: ${a.name} → ${job.company_name}`,
         h1(`New application to forward`) +
           details([...rows, ["Email", a.email], ["Phone", a.phone]]) +
+          (match ? matchHtml(match, true) : "") +
           p(`${esc(job.company_name)} isn't on Alluride yet, so forward this within 2 business days.`) +
           button(`${ORIGIN}/admin/applications/${a.id}`, "Open in admin"),
       );

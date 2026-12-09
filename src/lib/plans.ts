@@ -20,7 +20,7 @@ export const PLANS: Record<PlanKey, {
     per: "per listing",
     days: 30,
     blurb: "One role, one month. Ideal for that next hire.",
-    includes: ["One listing for 30 days", "Applications delivered to your Alluride dashboard", "A views and applications report", "Listed in Google's job search"],
+    includes: ["One listing for 30 days", "Applications delivered to your Alluride dashboard, ranked for you", "A views and applications report", "Listed in Google's job search"],
   },
   featured: {
     name: "Featured Post",
@@ -37,7 +37,7 @@ export const PLANS: Record<PlanKey, {
     per: "per listing",
     days: 120,
     blurb: "One listing that stays up for four months.",
-    includes: ["One listing for 120 days", "Applications delivered to your Alluride dashboard", "A views and applications report"],
+    includes: ["One listing for 120 days", "Applications delivered to your Alluride dashboard, ranked for you", "A views and applications report"],
   },
   unlimited: {
     name: "Unlimited",
@@ -47,7 +47,7 @@ export const PLANS: Record<PlanKey, {
     recurring: true,
     yearlyPrice: 2149,
     blurb: "For teams that hire all year round.",
-    includes: ["Unlimited listings, 30 days each", "Applications for every listing in your dashboard", "A views and applications report for each listing", "Plan covers one location"],
+    includes: ["Unlimited listings, 30 days each", "Applications for every listing in your dashboard, ranked for you", "A views and applications report for each listing", "Plan covers one location"],
   },
   volunteer: {
     name: "Volunteer Post",

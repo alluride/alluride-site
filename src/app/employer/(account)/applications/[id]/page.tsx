@@ -4,6 +4,8 @@ import { getEmployerContext, ownsJob } from "@/lib/employer";
 import { STATUSES, statusStyles } from "@/lib/sample-applications";
 import { createAdminClient } from "@/lib/supabase/server";
 import { saveApplicant } from "../../jobs/actions";
+import { MatchDetails } from "@/components/MatchRating";
+import { MATCH_COLUMNS, matchFromRow } from "@/lib/resume-match";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -18,12 +20,13 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: app } = await createAdminClient()
     .from("applications")
-    .select("id, job_id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, created_at, department, referred_by, profile_url, job:jobs(title)")
+    .select(`id, job_id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, created_at, department, referred_by, profile_url, ${MATCH_COLUMNS}, job:jobs(title)`)
     .eq("id", id)
     .maybeSingle();
   // Only the employer who owns the job may see the application
   if (!app || !(await ownsJob(ctx, app.job_id))) notFound();
   const jobTitle = (app.job as unknown as { title: string } | null)?.title;
+  const match = matchFromRow(app);
 
   return (
     <>
@@ -65,6 +68,11 @@ export default async function EmployerApplicantPage({ params, searchParams }: Pa
             <div><h2 className="font-heading text-lg font-bold">Resume</h2><p className="text-sm text-muted">{app.resume_filename ?? "No resume attached (volunteer sign-up)"}</p></div>
             {app.resume_filename && <a href={`/employer/resume/${app.id}`} className="w-fit rounded-full bg-navy px-6 py-2.5 font-bold text-lime">Download resume</a>}
           </section>
+          {match !== "pending" && (
+            <section className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+              <MatchDetails match={match} />
+            </section>
+          )}
           {app.cover_letter_filename && (
             <section className="mt-4 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">
               <div><h2 className="font-heading text-lg font-bold">Cover letter</h2><p className="text-sm text-muted">{app.cover_letter_filename}</p></div>

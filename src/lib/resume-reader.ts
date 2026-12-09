@@ -67,7 +67,7 @@ ${JOB_CATEGORIES.map((c) => `${c.slug}: ${c.name}`).join("\n")}`;
 export class ResumeReadError extends Error {}
 
 /** Turns an uploaded resume into the content block Claude reads. */
-async function resumeBlock(bytes: Buffer, type: string): Promise<Anthropic.DocumentBlockParam> {
+export async function resumeBlock(bytes: Buffer, type: string): Promise<Anthropic.DocumentBlockParam> {
   if (type === "application/pdf") {
     return { type: "document", source: { type: "base64", media_type: "application/pdf", data: bytes.toString("base64") } };
   }

@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { rateApplication } from "@/lib/resume-match";
 import { STATUSES } from "@/lib/sample-applications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -36,4 +37,14 @@ export async function saveApplication(_prev: SaveState, formData: FormData): Pro
   revalidatePath("/admin");
   revalidatePath(`/admin/applications/${id}`);
   return { status: "saved" };
+}
+
+/** "Rate now" / "Rate again": compares the resume with the job (about $0.003 each). */
+export async function rateNow(formData: FormData) {
+  if (!(await getAdmin())) return;
+  const id = String(formData.get("id") ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return;
+  await rateApplication(id, { force: true });
+  revalidatePath("/admin");
+  revalidatePath(`/admin/applications/${id}`);
 }

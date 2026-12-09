@@ -17,6 +17,7 @@ const ORDER: PlanKey[] = ["single", "featured", "unlimited"];
 const faqs = [
   ["Where will my job appear?", "On the Alluride job board, on your company page, in matching category and location pages, and in Google's job search. It's also ready to be cited by AI tools like Claude, ChatGPT and Copilot. Featured posts are also pinned to the top for seven days and included in one jobs newsletter while the listing is live."],
   ["Do applicants apply on my site?", "Candidates apply on Alluride, and every application lands in your employer dashboard with their resume, contact details and a note. You also get an email for each new applicant."],
+  ["Do you rank applicants?", "Yes. When someone applies with a resume, Alluride compares it with your job posting and rates the match Strong, Possible or Weak, with the reasons. Your applicant list shows the best matches first. It's a guide only: every application still reaches you, and you make every decision."],
   ["What will I be able to measure?", "A views and applications report for every listing: how many people saw it and how many applied."],
   ["Can a listing run longer than 30 days?", `Yes. A 120-day listing is $${PLANS.extended.price}, and you'll see that option before checkout.`],
 ] as const;
@@ -39,7 +40,7 @@ export default function ForEmployersPage() {
             </h1>
             <p className="mt-4 max-w-2xl text-lg text-white/90">
               Post your technician, service, parts, sales and management roles where the industry looks for work.
-              Applications land in your dashboard, and every listing shows up in Google&apos;s job search and is ready to be
+              Applications land in your dashboard, ranked by how well each resume matches your job, and every listing shows up in Google&apos;s job search and is ready to be
               cited by AI tools like Claude, ChatGPT and Copilot.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">

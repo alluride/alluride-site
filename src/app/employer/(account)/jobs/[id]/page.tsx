@@ -5,6 +5,8 @@ import { statusStyles, STATUSES } from "@/lib/sample-applications";
 import { createAdminClient } from "@/lib/supabase/server";
 import { closeJob } from "../actions";
 import { ConfettiBurst } from "@/components/Confetti";
+import { MatchBadge } from "@/components/MatchRating";
+import { MATCH_LEVELS } from "@/lib/resume-match";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
 export const instant = false;
@@ -22,7 +24,7 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
   const { data: job } = await db.from("jobs").select("*").eq("id", id).eq("employer_id", ctx.employer.id).maybeSingle();
   if (!job) notFound();
   const [{ data: apps }, { data: views }] = await Promise.all([
-    db.from("applications").select("id, name, location, note, status, created_at").eq("job_id", id).order("created_at", { ascending: false }),
+    db.from("applications").select("id, name, location, note, status, created_at, match_level").eq("job_id", id).order("created_at", { ascending: false }),
     db.from("job_views").select("views").eq("job_id", id),
   ]);
   const totalViews = (views ?? []).reduce((s, v) => s + v.views, 0);
@@ -30,7 +32,20 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
   const live = job.status === "active" && new Date(job.valid_through).getTime() > now;
   const daysLeft = Math.max(0, Math.ceil((new Date(job.valid_through).getTime() - now) / 86_400_000));
   const filter = typeof sp.status === "string" && (STATUSES as readonly string[]).includes(sp.status) ? sp.status : "All";
-  const shown = filter === "All" ? apps ?? [] : (apps ?? []).filter((a) => a.status === filter);
+  const filtered = filter === "All" ? apps ?? [] : (apps ?? []).filter((a) => a.status === filter);
+  // "Applicants ranked for you": best resume match first (Strong, Possible, Weak, then unrated), newest first within each.
+  const sort = sp.sort === "newest" ? "newest" : "match";
+  const rank = (l: string | null) => { const i = MATCH_LEVELS.indexOf(l as (typeof MATCH_LEVELS)[number]); return i === -1 ? 3 : i; };
+  const shown = sort === "match" ? [...filtered].sort((a, b) => rank(a.match_level) - rank(b.match_level)) : filtered;
+  const qs = (next: { status?: string; sort?: string }) => {
+    const q = new URLSearchParams();
+    const st = next.status ?? filter;
+    const so = next.sort ?? sort;
+    if (st !== "All") q.set("status", st);
+    if (so === "newest") q.set("sort", "newest");
+    const str = q.toString();
+    return `/employer/jobs/${id}${str ? `?${str}` : ""}`;
+  };
 
   return (
     <>
@@ -90,13 +105,21 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
         {(["All", ...STATUSES] as const).map((s) => {
           const n = s === "All" ? (apps ?? []).length : (apps ?? []).filter((a) => a.status === s).length;
           return (
-            <Link key={s} href={s === "All" ? `/employer/jobs/${id}` : `/employer/jobs/${id}?status=${encodeURIComponent(s)}`} aria-current={filter === s ? "page" : undefined}
+            <Link key={s} href={qs({ status: s })} aria-current={filter === s ? "page" : undefined}
               className={`rounded-full border-2 border-navy px-4 py-1.5 text-sm font-bold ${filter === s ? "bg-navy text-white" : "bg-white hover:bg-lavender"}`}>
               {s} ({n})
             </Link>
           );
         })}
       </nav>
+      {(apps ?? []).length > 1 && (
+        <p className="mt-4 text-sm">
+          <span className="text-muted">Sort: </span>
+          {sort === "match" ? <strong>Best match first</strong> : <Link href={qs({ sort: "match" })} className="font-semibold underline">Best match first</Link>}
+          {" · "}
+          {sort === "newest" ? <strong>Newest first</strong> : <Link href={qs({ sort: "newest" })} className="font-semibold underline">Newest first</Link>}
+        </p>
+      )}
       {shown.length === 0 ? (
         <p className="mt-6 rounded-3xl bg-white p-8 text-center text-muted">{(apps ?? []).length === 0 ? "No applications yet. They'll appear here as soon as candidates apply." : "No applicants with this status."}</p>
       ) : (
@@ -109,7 +132,10 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
                   <p className="text-sm text-muted">{a.location} · Applied {new Date(a.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}</p>
                   {a.note && <p className="mt-1 line-clamp-1 text-sm">{a.note}</p>}
                 </div>
-                <span className={`w-fit rounded-full px-3 py-1 text-sm font-bold ${statusStyles[a.status as keyof typeof statusStyles]}`}>{a.status}</span>
+                <div className="flex shrink-0 flex-wrap gap-2">
+                  {MATCH_LEVELS.map((l) => l === a.match_level && <MatchBadge key={l} level={l} />)}
+                  <span className={`w-fit rounded-full px-3 py-1 text-sm font-bold ${statusStyles[a.status as keyof typeof statusStyles]}`}>{a.status}</span>
+                </div>
               </Link>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import "server-only";
 import { GENERAL_PREFIX } from "./general-applications";
+import { MATCH_COLUMNS } from "./resume-match";
 import { createAdminClient } from "./supabase/server";
 
 export type AdminApplication = {
@@ -19,6 +20,11 @@ export type AdminApplication = {
   department: string | null;
   referred_by: string | null;
   profile_url: string | null;
+  match_level: string | null;
+  match_summary: string | null;
+  match_strengths: string[] | null;
+  match_gaps: string[] | null;
+  matched_at: string | null;
   job: {
     kind: "opening" | "general";
     slug: string;
@@ -32,7 +38,7 @@ export type AdminApplication = {
 };
 
 const SELECT =
-  "id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, forwarded_at, forwarded_note, created_at, department, referred_by, profile_url, job:jobs!inner(kind, slug, title, company_name, company_website, source, external_apply_url, employer_id)";
+  `id, name, email, phone, location, note, resume_filename, cover_letter_filename, status, private_notes, forwarded_at, forwarded_note, created_at, department, referred_by, profile_url, ${MATCH_COLUMNS}, job:jobs!inner(kind, slug, title, company_name, company_website, source, external_apply_url, employer_id)`;
 
 /** "Service Writer" for a job, or "General application · Sales" for a general application. */
 export const appliedFor = (a: AdminApplication) =>

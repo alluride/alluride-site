@@ -2,6 +2,9 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { appliedFor, appliedForHref, forwardDeadline, getApplication, needsForwarding } from "@/lib/admin-data";
 import { getAdmin } from "@/lib/supabase/auth";
+import { MatchDetails } from "@/components/MatchRating";
+import { matchFromRow } from "@/lib/resume-match";
+import { rateNow } from "./actions";
 import { ManageForm } from "./ManageForm";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -17,6 +20,9 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
 
   const forwardable = !app.job.employer_id; // employer isn't on Alluride yet, so Eric forwards it
   const due = forwardDeadline(app.created_at);
+  const match = matchFromRow(app);
+  // Rating applies to job openings with a resume (not general applications or volunteer sign-ups)
+  const rateable = !!app.resume_filename && app.job.kind !== "general";
 
   return (
     <>
@@ -103,6 +109,21 @@ export default async function AdminApplicationPage({ params }: PageProps<"/admin
               </a>
             )}
           </section>
+          {rateable && (
+            <section className="mt-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
+              {match === "pending" ? (
+                <p className="text-muted">Not rated yet.</p>
+              ) : (
+                <MatchDetails match={match} />
+              )}
+              <form action={rateNow} className="mt-3">
+                <input type="hidden" name="id" value={app.id} />
+                <button type="submit" className="text-sm font-semibold underline">
+                  {match === "pending" ? "Rate now" : "Rate again"}
+                </button>
+              </form>
+            </section>
+          )}
           {app.cover_letter_filename && (
             <section className="mt-4 flex flex-col gap-4 rounded-3xl bg-lavender p-6 sm:flex-row sm:items-center sm:justify-between">
               <div>

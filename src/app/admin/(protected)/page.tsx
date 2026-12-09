@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { appliedFor, forwardDeadline, isOverdue, listApplications, needsForwarding, type AdminApplication } from "@/lib/admin-data";
 import { statusStyles } from "@/lib/sample-applications";
+import { MatchBadge } from "@/components/MatchRating";
+import { MATCH_LEVELS } from "@/lib/resume-match";
 import { getAdmin } from "@/lib/supabase/auth";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -88,6 +90,7 @@ export default async function AdminInbox({ searchParams }: PageProps<"/admin">) 
                         {late ? "Overdue" : `Forward by ${due.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}`}
                       </span>
                     )}
+                    {MATCH_LEVELS.map((l) => l === a.match_level && <MatchBadge key={l} level={l} />)}
                     {a.forwarded_at && <span className="rounded-full bg-navy px-3 py-1 text-sm font-bold text-lime">Forwarded</span>}
                     <span className={`rounded-full px-3 py-1 text-sm font-bold ${statusStyles[a.status]}`}>{a.status}</span>
                   </div>

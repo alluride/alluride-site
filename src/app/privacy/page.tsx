@@ -30,6 +30,14 @@ export default function PrivacyPage() {
         <h2>What we collect</h2>
         <h3>When you apply for a job</h3>
         <p>Your name, email, phone number, city and state, your resume, and any note you write to the employer.</p>
+        <p>
+          <strong>Resume match rating:</strong> when you apply for a job with a resume, we send your resume, the city you
+          entered and the job posting to our AI provider, Anthropic (Claude), which compares them and rates the match
+          Strong, Possible or Weak with short reasons. It looks only at job-related facts such as experience, skills and
+          certifications. You, the employer and Alluride see the same rating. It&apos;s a guide only: your application is
+          always sent, and people make every hiring decision. Anthropic processes the resume for us to do this and
+          doesn&apos;t use it to train its AI models.
+        </p>
         <h3>When you sign up for job alerts</h3>
         <p>Your email address and your alert preferences.</p>
         <h3>When you post jobs (employers)</h3>

@@ -3,13 +3,14 @@
 import { after } from "next/server";
 import { getLivePosting } from "@/lib/jobs";
 import { notifyApplication, notifyTalentWelcome } from "@/lib/notify";
+import { MATCH_COLUMNS, matchFromRow, rateApplication, type Match } from "@/lib/resume-match";
 import { addTalentFromApplication } from "@/lib/talent";
 import { createAdminClient } from "@/lib/supabase/server";
 
 export type ApplyState =
   | { status: "idle" }
   | { status: "error"; message: string; fieldErrors: Record<string, string>; values?: Record<string, string> }
-  | { status: "success"; name: string; company: string };
+  | { status: "success"; name: string; company: string; /** Set when the resume is being rated against the job. */ ratingId?: string };
 
 const MAX_RESUME_BYTES = 4 * 1024 * 1024;
 // Vercel caps one upload request at ~4.5 MB, so the resume and cover letter together stay under 4 MB.
@@ -146,8 +147,15 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
     return genericError;
   }
 
-  // Confirmation to the applicant + alert to the employer (or Eric), sent in the background
-  if (saved?.id) after(() => notifyApplication(saved.id));
+  // In the background: rate the resume against the job (a few seconds), then send the confirmation
+  // to the applicant and the alert to the employer (or Eric), both including the rating.
+  const rated = hasResume && !general && !!process.env.ANTHROPIC_API_KEY;
+  if (saved?.id) {
+    after(async () => {
+      if (rated) await rateApplication(saved.id);
+      await notifyApplication(saved.id);
+    });
+  }
   // Opt-in box: also let other powersports employers find them (Talent Database). Never ticked by default.
   if (formData.get("talent_opt_in") === "on") {
     const resumeName = hasResume ? (resume as File).name.slice(0, 200) : null;
@@ -156,5 +164,20 @@ export async function submitApplication(_prev: ApplyState, formData: FormData): 
       if (made) await notifyTalentWelcome(email, name.split(" ")[0]);
     });
   }
-  return { status: "success", name: name.split(" ")[0], company: job.company };
+  return { status: "success", name: name.split(" ")[0], company: job.company, ratingId: rated && saved?.id ? saved.id : undefined };
+}
+
+/**
+ * The success screen asks for the applicant's resume rating until it's ready.
+ * Only the rating is returned (no personal details), and only for 2 hours after applying.
+ */
+export async function getApplicationMatch(id: string): Promise<Match | "pending" | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await createAdminClient()
+    .from("applications")
+    .select(`created_at, ${MATCH_COLUMNS}`)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data || Date.now() - new Date(data.created_at).getTime() > 2 * 3600_000) return null;
+  return matchFromRow(data);
 }

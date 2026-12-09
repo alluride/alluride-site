@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import { ConfettiBurst } from "@/components/Confetti";
+import { ApplicantMatch } from "@/components/ApplicantMatch";
 import { APPLY_OPT_IN_TEXT } from "@/lib/talent-fields";
 import Link from "next/link";
 import { submitApplication, type ApplyState } from "@/app/jobs/[slug]/actions";
@@ -68,6 +69,7 @@ export function ApplyForm({
             ? `We'll send your application for ${jobTitle} to ${company}'s hiring team within 2 business days.`
             : `${company} will review your application for ${jobTitle}.`}
         </p>
+        {state.ratingId && <ApplicantMatch id={state.ratingId} company={company} />}
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/jobs" className="rounded-full bg-lime px-6 py-3 font-bold text-navy">
             Browse more jobs
@@ -188,6 +190,7 @@ export function ApplyForm({
           <span className="text-sm">
             I agree that Alluride will share my {resumeOptional ? "details" : "application and resume"} with {company}, as described in the{" "}
             <Link href="/privacy" className="font-semibold underline">privacy policy</Link>.
+            {!general && " We'll also show you and the employer how well your resume matches this job."}
           </span>
         </label>
         {err.consent && <p id="consent-error" className="mt-1 text-sm font-semibold text-red-700">{err.consent}</p>}
