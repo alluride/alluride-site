@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { fireConfetti } from "@/components/Confetti";
+import { MarketingConsent } from "@/components/MarketingConsent";
 import { companyLinks, sendLinksSignIn } from "@/app/companies/links-actions";
 
 const pill = "rounded-full border-2 border-navy/15 px-5 py-2 font-semibold";
@@ -79,18 +81,18 @@ export function CompanyLinks({ companySlug, companyName, labels }: { companySlug
         <div className="p-6 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <h2 id="links-dialog-title" className="font-heading text-2xl font-extrabold uppercase tracking-tight">
-              See {possessive(companyName)} links
+              Get the inside scoop! <span aria-hidden="true">🏍️ 🏁</span>
             </h2>
             <button type="button" onClick={() => dialog.current?.close()} aria-label="Close"
               className="-mr-2 -mt-1 rounded-full px-2 text-2xl leading-none text-muted hover:text-navy">×</button>
           </div>
-          <p className="mt-3 text-muted">
-            Sign in free to see their {labels.map((l) => (l === "Careers page" || l === "Website" ? l.toLowerCase() : l)).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+          <p className="mt-2 text-muted">
+            Explore {companyName}! See their jobs, website and social media all in one place.
           </p>
 
           {sent ? (
             <p role="status" className="mt-6 rounded-2xl bg-lavender px-4 py-3 font-semibold">
-              Check your email: open the link we sent and you&apos;ll come right back here with the links unlocked.
+              Check your email! Click the link and you&apos;ll come right back here.
             </p>
           ) : (
             <form
@@ -99,23 +101,31 @@ export function CompanyLinks({ companySlug, companyName, labels }: { companySlug
                 e.preventDefault();
                 setBusy(true);
                 setError("");
-                const r = await sendLinksSignIn(String(new FormData(e.currentTarget).get("email") ?? ""), companySlug);
+                const form = e.currentTarget;
+                const fd = new FormData(form);
+                const r = await sendLinksSignIn(String(fd.get("email") ?? ""), companySlug, fd.get("marketing") === "yes");
                 setBusy(false);
-                if (r.ok) setSent(true); else setError(r.message ?? "Please try again.");
+                if (r.ok) {
+                  // Celebrate from the button, inside the pop-up so it shows on top
+                  const btn = form.querySelector("button[type=submit]")?.getBoundingClientRect();
+                  if (btn) fireConfetti(btn.left + btn.width / 2, btn.top + btn.height / 2, 90, dialog.current ?? undefined);
+                  setSent(true);
+                } else setError(r.message ?? "Please try again.");
               }}
             >
               <label htmlFor="links-email" className="block text-sm font-bold">Your email</label>
-              <input id="links-email" name="email" type="email" required autoComplete="email" placeholder="you@example.com"
+              <input id="links-email" name="email" type="email" required autoComplete="email" placeholder="Enter your email address"
                 className="w-full rounded-full border-2 border-navy/15 bg-white px-4 py-3 outline-none focus:border-violet-ink" />
-              <button type="submit" disabled={busy} className="w-full rounded-full bg-lime px-5 py-3 font-bold text-navy hover:brightness-95 disabled:opacity-60">
-                {busy ? "Sending…" : "Email me a sign-in link"}
+              <MarketingConsent id="links-marketing" />
+              <button type="submit" disabled={busy} className="w-full rounded-full bg-lime px-5 py-3.5 text-lg font-bold text-navy hover:brightness-95 disabled:opacity-60">
+                {busy ? "Sending…" : "Send me my sign-in link"}
               </button>
-              <p className="text-xs text-muted">No password needed. We&apos;ll email you a one-click sign-in link.</p>
+              <p className="text-center text-sm text-muted">No password needed! Just click the link in your email.</p>
               {error && <p role="alert" className="text-sm font-semibold text-red-800">{error}</p>}
             </form>
           )}
 
-          <p className="mt-6 border-t border-navy/10 pt-4 text-sm text-muted">
+          <p className="mt-6 border-t border-navy/10 pt-4 text-center text-sm text-muted">
             Hiring? <Link href="/employer/sign-in" className="font-bold text-violet-ink underline">Employer sign in</Link>
           </p>
         </div>

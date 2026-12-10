@@ -1,7 +1,8 @@
 "use server";
 
 import { headers } from "next/headers";
-import { sendLinkViaResend } from "@/lib/sign-in-link";
+import { sendLinkViaResend, signupMetadata } from "@/lib/sign-in-link";
+import { wantsMarketing, type Signup } from "@/lib/signup";
 import { createAuthClient } from "@/lib/supabase/auth";
 
 export type SignInState = { status: "idle" | "sent" | "error"; message?: string };
@@ -16,14 +17,15 @@ export async function sendEmployerLink(_prev: SignInState, fd: FormData): Promis
 
   const h = await headers();
   const origin = h.get("origin") ?? `http://${h.get("host")}`;
-  const viaResend = await sendLinkViaResend({ email, origin, next, createUser: true });
+  const signup: Signup = { source: "employer", page: "/employer/sign-in", marketing: wantsMarketing(fd) };
+  const viaResend = await sendLinkViaResend({ email, origin, next, createUser: true, signup });
   if (viaResend === true) return { status: "sent" };
   if (viaResend === false) return { status: "error", message: "Couldn't send the link. Please try again shortly." };
   // Resend not set up yet: Supabase's built-in email (a few per hour)
   const supabase = await createAuthClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true, emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: { shouldCreateUser: true, data: signupMetadata(signup), emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) {
     console.error("Employer sign-in link failed", error.message);

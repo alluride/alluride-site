@@ -14,7 +14,7 @@ export default function TermsPage() {
     <ContentPage eyebrow="Legal" title="Terms of use" updated="November 27, 2026" draftForLawyer>
       <div className="prose-a">
         <p>
-          These terms are an agreement between you and [Alluride legal business name] (&quot;Alluride,&quot; &quot;we&quot;) for using
+          These terms are an agreement between you and Podiumup LLC, doing business as Alluride (&quot;Alluride,&quot; &quot;we&quot;), for using
           alluride.com. By using the site, you agree to them. Employers who post jobs also agree to our{" "}
           <Link href="/employer-terms">Employer terms</Link>.
         </p>

@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getUser } from "@/lib/employer";
 import { JOB_CATEGORIES } from "@/lib/job-categories";
-import { sendLinkViaResend } from "@/lib/sign-in-link";
+import { sendLinkViaResend, signupMetadata } from "@/lib/sign-in-link";
+import { wantsMarketing, type Signup } from "@/lib/signup";
 import { createAuthClient } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { AVAILABILITY, CERTIFICATIONS, getTalentForUser, TALENT_CONSENT_TEXT, toDomain, toList } from "@/lib/talent";
@@ -45,13 +46,14 @@ export async function sendTalentLink(_prev: TalentFormState, fd: FormData): Prom
   const h = await headers();
   const origin = h.get("origin") ?? `http://${h.get("host")}`;
   const next = "/talent/profile";
-  const viaResend = await sendLinkViaResend({ email, origin, next, createUser: true, forTalent: true });
+  const signup: Signup = { source: "talent", page: "/talent", marketing: wantsMarketing(fd) };
+  const viaResend = await sendLinkViaResend({ email, origin, next, createUser: true, forTalent: true, signup });
   if (viaResend === true) return { status: "sent" };
   if (viaResend === false) return { status: "error", message: "Couldn't send the link. Please try again shortly." };
   const supabase = await createAuthClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: true, emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
+    options: { shouldCreateUser: true, data: signupMetadata(signup), emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) return { status: "error", message: "Couldn't send the link. Please try again shortly." };
   return { status: "sent" };

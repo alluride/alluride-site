@@ -11,11 +11,13 @@ export const metadata: Metadata = {
 // DRAFT written by Claude for Eric and a lawyer to review before launch. [Brackets] need filling in.
 export default function PrivacyPage() {
   return (
-    <ContentPage eyebrow="Legal" title="Privacy policy" updated="November 30, 2026" draftForLawyer>
+    <ContentPage eyebrow="Legal" title="Privacy policy" updated="December 9, 2026" draftForLawyer>
       <div className="prose-a">
         <p>
-          This policy explains how [Alluride legal business name] (&quot;Alluride,&quot; &quot;we,&quot; &quot;us&quot;) collects,
-          uses and shares information when you use alluride.com. We keep it short and plain. If you have questions,{" "}
+          This policy explains how Podiumup LLC, doing business as Alluride (&quot;Alluride,&quot; &quot;we,&quot;
+          &quot;us&quot;), collects, uses and shares information when you use alluride.com. Podiumup LLC is also the
+          company behind the Podiumup app. This policy covers Alluride only, and we use your Alluride information only to
+          run Alluride as described here. We keep it short and plain. If you have questions,{" "}
           <Link href="/contact">contact us</Link>.
         </p>
 
@@ -24,6 +26,7 @@ export default function PrivacyPage() {
           <li>We collect what you give us (like an application or job post) and basic, privacy-friendly usage data.</li>
           <li>When you apply for a job, we share your application with that employer. That&apos;s the point.</li>
           <li>We <strong>don&apos;t sell</strong> your personal information, and we don&apos;t use it for advertising.</li>
+          <li>We send marketing emails only if you tick the box to get them, and you can unsubscribe any time.</li>
           <li>You can ask us to delete your information any time on <Link href="/remove-my-info">Remove my info</Link>.</li>
         </ul>
 
@@ -37,6 +40,12 @@ export default function PrivacyPage() {
           certifications. You, the employer and Alluride see the same rating. It&apos;s a guide only: your application is
           always sent, and people make every hiring decision. Anthropic processes the resume for us to do this and
           doesn&apos;t use it to train its AI models.
+        </p>
+        <h3>When you create an account or sign in</h3>
+        <p>
+          Your email address, how you joined (for example, to see a company&apos;s links, to follow a company, for a talent
+          profile or as an employer), the page you joined from, the companies you follow, and when you last signed in.
+          If you tick the box to get marketing emails, we also save that choice, the date and the exact wording you saw.
         </p>
         <h3>When you sign up for job alerts</h3>
         <p>Your email address and your alert preferences.</p>
@@ -58,6 +67,10 @@ export default function PrivacyPage() {
         <ul>
           <li>To send your application to the employer and let you apply quickly.</li>
           <li>To send job alerts you asked for.</li>
+          <li>
+            To send marketing and promotional emails (news, updates and special offers from Alluride), only if you ticked the
+            box to get them.
+          </li>
           <li>To run employer accounts, process payments and send receipts.</li>
           <li>To answer messages, review reports and keep the site safe from spam and fraud.</li>
           <li>To improve the site using aggregated usage data.</li>
@@ -120,17 +133,32 @@ export default function PrivacyPage() {
           and Switzerland have analytics turned off unless they accept. You can also block cookies in your browser settings.
         </p>
 
+        <h2 id="marketing">Marketing emails</h2>
+        <p>
+          Signing in or creating an account never signs you up for marketing. When you sign in, you can tick an optional box
+          to get news, updates and special offers from Alluride. It&apos;s unticked unless you choose it.
+        </p>
+        <ul>
+          <li>Every marketing email has an unsubscribe link, and we stop within 10 business days.</li>
+          <li>
+            Unsubscribing from marketing doesn&apos;t stop emails you need, like sign-in links, application confirmations,
+            job alerts you asked for, or receipts.
+          </li>
+          <li>We don&apos;t sell or rent our email list to anyone.</li>
+        </ul>
+
         <h2>How long we keep it</h2>
         <ul>
           <li>Applications and resumes: up to [12] months after you apply, then deleted. Sooner if you ask.</li>
           <li>Job alert subscriptions: until you unsubscribe.</li>
+          <li>Accounts: until you delete your account or ask us to. Your marketing choice and its date are kept as a record while your account exists.</li>
           <li>Employer account and billing records: as long as the account is open, and as required for tax and accounting.</li>
           <li>Messages and reports: up to [24] months.</li>
         </ul>
 
         <h2>Your choices and rights</h2>
         <p>
-          You can ask to see, correct or delete your information, or stop job alerts, using{" "}
+          You can ask to see, correct or delete your information, or stop job alerts or marketing emails, using{" "}
           <Link href="/remove-my-info">Remove my info</Link>. Depending on where you live (for example California and
           other US states), you may have additional rights under local privacy laws; we honor those requests and
           won&apos;t treat you differently for making them. We respond within 30 days.
@@ -151,7 +179,7 @@ export default function PrivacyPage() {
 
         <h2>Contact</h2>
         <p>
-          [Alluride legal business name], [mailing address]. Or use our <Link href="/contact">contact form</Link>.
+          Podiumup LLC, doing business as Alluride, [mailing address]. Or use our <Link href="/contact">contact form</Link>.
         </p>
       </div>
     </ContentPage>

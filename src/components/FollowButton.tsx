@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { MarketingConsent } from "@/components/MarketingConsent";
 import { myFollows, sendFollowLink, toggleFollow } from "@/app/companies/follow-actions";
 
 // One request per page load for "who is signed in + what do they follow", shared by every button.
@@ -80,7 +81,8 @@ export function FollowButton({ companyId, companySlug, companyName, compact = fa
           e.preventDefault();
           setBusy(true);
           setError("");
-          const r = await sendFollowLink(String(new FormData(e.currentTarget).get("email") ?? ""), companySlug);
+          const fd = new FormData(e.currentTarget);
+          const r = await sendFollowLink(String(fd.get("email") ?? ""), companySlug, fd.get("marketing") === "yes");
           setBusy(false);
           if (r.ok) setSent(true); else setError(r.message ?? "Please try again.");
         }}
@@ -92,6 +94,7 @@ export function FollowButton({ companyId, companySlug, companyName, compact = fa
         <p className="w-full text-xs text-muted">
           We&apos;ll email you a sign-in link (no password), then email you when {companyName} posts a job.
         </p>
+        <div className="w-full"><MarketingConsent id={`follow-marketing-${companyId}`} /></div>
         {error && <p role="alert" className="w-full text-sm font-semibold text-red-800">{error}</p>}
       </form>
     );

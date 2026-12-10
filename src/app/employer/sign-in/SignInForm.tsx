@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { MarketingConsent } from "@/components/MarketingConsent";
 import { sendEmployerLink, type SignInState } from "./actions";
 
 export function SignInForm({ next, error }: { next: string; error?: string }) {
@@ -23,6 +24,7 @@ export function SignInForm({ next, error }: { next: string; error?: string }) {
         Work email
         <input name="email" type="email" required autoComplete="email" className="mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 font-normal outline-none focus:border-violet-ink" />
       </label>
+      <MarketingConsent id="employer-marketing" />
       <button type="submit" disabled={pending} className="w-full rounded-full bg-lime px-6 py-3.5 font-bold text-navy hover:brightness-95 disabled:opacity-60">
         {pending ? "Sending…" : "Email me a sign-in link"}
       </button>

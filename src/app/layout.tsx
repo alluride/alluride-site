@@ -42,6 +42,7 @@ const orgJsonLd = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
+      legalName: "Podiumup LLC",
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       logo: `${SITE_URL}/icon.png`,

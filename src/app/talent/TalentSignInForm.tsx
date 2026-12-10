@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { MarketingConsent } from "@/components/MarketingConsent";
 import { ConfettiBurst } from "@/components/Confetti";
 import { sendTalentLink, type TalentFormState } from "./actions";
 
@@ -24,6 +25,7 @@ export function TalentSignInForm({ error }: { error?: string }) {
         Your email
         <input name="email" type="email" required autoComplete="email" className="mt-1.5 w-full rounded-2xl border-2 border-navy/15 bg-white px-4 py-3 font-normal outline-none focus:border-violet-ink" />
       </label>
+      <MarketingConsent id="talent-marketing" />
       <button type="submit" disabled={pending} className="w-full rounded-full bg-lime px-6 py-3.5 font-bold text-navy hover:brightness-95 disabled:opacity-60">
         {pending ? "Sending…" : "Create or open my profile"}
       </button>

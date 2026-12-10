@@ -10,14 +10,15 @@ const COLORS = ["#cdfc58", "#cdfc58", "#8c26f3", "#c98bff", "#ffffff"];
 
 type Piece = { x: number; y: number; vx: number; vy: number; w: number; h: number; rot: number; vr: number; color: string };
 
-export function fireConfetti(originX: number, originY: number, count = 90) {
+/** `parent`: where the canvas goes (default <body>); use an open <dialog> so the confetti shows above it. */
+export function fireConfetti(originX: number, originY: number, count = 90, parent?: HTMLElement) {
   if (typeof window === "undefined") return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { position: "fixed", inset: "0", width: "100vw", height: "100vh", pointerEvents: "none", zIndex: "60" });
-  document.body.appendChild(canvas);
+  (parent ?? document.body).appendChild(canvas);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = window.innerWidth * dpr;
   canvas.height = window.innerHeight * dpr;
