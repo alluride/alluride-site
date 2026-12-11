@@ -45,6 +45,17 @@ export default async function ArticlePage({ params }: PageProps<"/resources/[slu
     author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     mainEntityOfPage: `${SITE_URL}/resources/${a.slug}`,
+    ...(a.video ? {
+      video: {
+        "@type": "VideoObject",
+        name: a.video.title,
+        description: a.video.description,
+        thumbnailUrl: `${SITE_URL}${a.video.poster}`,
+        uploadDate: a.video.uploaded,
+        duration: `PT${a.video.seconds}S`,
+        embedUrl: `https://www.youtube.com/embed/${a.video.id}`,
+      },
+    } : {}),
   };
 
   return (

@@ -1,7 +1,27 @@
 import Link from "next/link";
+import { YouTubeShort } from "@/components/YouTubeShort";
 
 // Career resources (articles). Written by Claude for Eric to edit. No invented statistics:
 // example math is labeled as an example, and readers are pointed to live listings for real pay.
+
+/** A YouTube Short shown in an article (and described to Google as a video). */
+export type ArticleVideo = {
+  id: string; // the code at the end of the YouTube link
+  title: string;
+  description: string;
+  poster: string; // cover picture in public/images/resources
+  uploaded: string; // ISO date and time
+  seconds: number;
+};
+
+const SNOWMOBILE_VIDEO: ArticleVideo = {
+  id: "G5XnHbpoWPo",
+  title: "Snowmobile mechanic jobs",
+  description: "A short video from Alluride about snowmobile mechanic jobs on alluride.com.",
+  poster: "/images/resources/video-snowmobile-mechanic-jobs.webp",
+  uploaded: "2026-12-10T16:22:48-08:00",
+  seconds: 18,
+};
 
 export type Article = {
   slug: string;
@@ -13,6 +33,8 @@ export type Article = {
   readMinutes: number;
   /** One-paragraph direct answer shown at the top (good for Google and AI answers). */
   answer: string;
+  /** Set this when the Body shows a <YouTubeShort>, so Google knows about the video. */
+  video?: ArticleVideo;
   Body: () => React.ReactNode;
 };
 
@@ -28,6 +50,7 @@ export const ARTICLES: Article[] = [
     readMinutes: 7,
     answer:
       "A snowmobile mechanic services, diagnoses and repairs snowmobiles: two-stroke and four-stroke engines, clutches, tracks, suspension, skis and fuel injection. Most work at powersports dealerships, tour and rental outfitters or performance shops. To become one, take a powersports technician program or start in a shop as a setup tech, then add manufacturer training. Since winter is short, most also work on ATVs, side-by-sides and watercraft.",
+    video: SNOWMOBILE_VIDEO,
     Body: () => (
       <>
         <p>
@@ -35,6 +58,8 @@ export const ARTICLES: Article[] = [
           career, not just a hobby. It&apos;s a niche trade with its own rhythm, its own tools and a tight-knit community.
           Here&apos;s what the job looks like, where the jobs are and how people get in.
         </p>
+
+        <YouTubeShort video={SNOWMOBILE_VIDEO} />
 
         <h2>What does a snowmobile mechanic do?</h2>
         <p>
