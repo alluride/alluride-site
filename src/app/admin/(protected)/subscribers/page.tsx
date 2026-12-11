@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { ConfirmButton } from "../review/BulkBar";
@@ -48,7 +49,7 @@ export default async function SubscribersPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.email} className="border-b border-navy/5 last:border-0">
-                  <td className="break-all p-4 font-semibold">{r.email}</td>
+                  <td className="break-all p-4 font-semibold">{r.email}<NewTag section="subscribers" at={r.created_at} /></td>
                   <td className="p-4">{LABEL[r.status] ?? r.status}</td>
                   <td className="p-4">{date(r.created_at)}</td>
                   <td className="p-4">{date(r.confirmed_at)}</td>

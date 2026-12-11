@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { NewEntries } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { LEAD_STATUSES } from "@/lib/leads";
@@ -17,7 +18,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
 
   const { data, error } = await createAdminClient()
     .from("leads")
-    .select("id, company_name, website, company_type, location, contact_name, contact_email, contact_phone, status, notes, last_contacted_at")
+    .select("id, company_name, website, company_type, location, contact_name, contact_email, contact_phone, status, notes, last_contacted_at, created_at")
     .order("company_name");
   if (error) {
     return (
@@ -37,6 +38,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         their careers page on <Link href="/admin/companies" className="underline">Companies</Link> and mark them as a partner.
       </p>
 
+      <NewEntries section="leads" items={shown.map((l) => ({ id: l.id, name: l.company_name, at: l.created_at }))} />
       <div className="mt-8"><AddLeadForm /></div>
 
       <nav aria-label="Filter leads" className="mt-10 flex flex-wrap gap-2">
@@ -59,7 +61,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/admin/lead
         <p className="mt-6 rounded-3xl bg-white p-8 text-center text-muted">No leads here yet.</p>
       ) : (
         <ul className="mt-6 space-y-4">
-          {shown.map((l) => <li key={l.id}><LeadCard lead={l} /></li>)}
+          {shown.map((l) => <li key={l.id} id={`entry-${l.id}`} className="scroll-mt-24"><LeadCard lead={l} /></li>)}
         </ul>
       )}
     </>

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { CompanyLogo } from "@/components/CompanyLogo";
+import { NewEntries, NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { followerCounts } from "@/lib/follows";
@@ -47,13 +48,14 @@ type SourceRow = {
   last_checked_at: string | null;
   last_status: string | null;
   last_job_count: number | null;
+  created_at: string;
 };
 
 export default async function SourcesPage() {
   if (!(await getAdmin())) redirect("/admin/login");
   const { data, error } = await createAdminClient()
     .from("employer_sources")
-    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, ein, nonprofit_type, nonprofit_verified, general_apply_url, general_departments, general_suggested, last_checked_at, last_status, last_job_count")
+    .select("id, company_name, company_type, careers_url, website, logo_url, logo_color, active, is_partner, employer_id, employer_verified, employer:employers!employer_sources_employer_id_fkey(name), slug, category, location, description, what_they_do, known_for, company_size, founded_year, linkedin_url, instagram_url, facebook_url, youtube_url, ein, nonprofit_type, nonprofit_verified, general_apply_url, general_departments, general_suggested, last_checked_at, last_status, last_job_count, created_at")
     .order("company_name");
   if (error) throw new Error(`Could not load sources: ${error.message}`);
   const sources = data as unknown as SourceRow[];
@@ -81,6 +83,7 @@ export default async function SourcesPage() {
         they appear on the site. Jobs that disappear from a careers page are taken down automatically.
       </p>
 
+      <NewEntries section="companies" items={sources.map((s) => ({ id: s.id, name: s.company_name, at: s.created_at }))} />
       {expiringSoon > 0 && (
         <p className="mt-4 rounded-2xl bg-lavender px-5 py-3 font-semibold text-navy">
           {expiringSoon} general {expiringSoon === 1 ? "application expires" : "applications expire"} within 7 days. Open &ldquo;General application&rdquo; on {expiringSoon === 1 ? "that company" : "those companies"} and click Save &amp; renew.
@@ -103,6 +106,7 @@ export default async function SourcesPage() {
           {sources.map((s) => (
             <li
               key={s.id}
+              id={`entry-${s.id}`}
               data-source-search={[s.company_name, s.company_type, s.website, s.careers_url, s.location, s.slug].filter(Boolean).join(" ").toLowerCase()}
               className={`scroll-mt-36 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 ${s.active ? "" : "opacity-60"}`}
             >
@@ -112,6 +116,7 @@ export default async function SourcesPage() {
                   <div className="min-w-0">
                     <p className="font-heading text-lg font-bold">
                       {s.company_name}
+                      <NewTag section="companies" at={s.created_at} />
                       {!s.active && <span className="ml-2 rounded-full bg-navy/10 px-2 py-0.5 text-xs">Paused</span>}
                       {s.is_partner && <span className="ml-2 rounded-full bg-lime px-2 py-0.5 text-xs">Partner</span>}
                       {(followers.get(s.id) ?? 0) > 0 && (

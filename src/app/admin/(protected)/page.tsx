@@ -4,6 +4,7 @@ import { appliedFor, forwardDeadline, isOverdue, listApplications, needsForwardi
 import { statusStyles } from "@/lib/sample-applications";
 import { MatchBadge } from "@/components/MatchRating";
 import { MATCH_LEVELS } from "@/lib/resume-match";
+import { NewCount, NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 
 // Signed-in page: always loads live, private data when opened, so it is allowed to wait (not pre-built).
@@ -53,6 +54,7 @@ export default async function AdminInbox({ searchParams }: PageProps<"/admin">) 
               className={`rounded-full border-2 border-navy px-4 py-1.5 text-sm font-bold ${view === v.key ? "bg-navy text-white" : "bg-white hover:bg-lavender"}`}
             >
               {v.label} ({count})
+              {view !== v.key && <NewCount section="applications" dates={all.filter(filters[v.key]).map((a) => a.created_at)} />}
             </Link>
           );
         })}
@@ -77,7 +79,7 @@ export default async function AdminInbox({ searchParams }: PageProps<"/admin">) 
                   className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-navy/5 transition hover:ring-2 hover:ring-violet sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="font-heading text-lg font-bold">{a.name}</p>
+                    <p className="font-heading text-lg font-bold">{a.name}<NewTag section="applications" at={a.created_at} label="Just in" /></p>
                     <p className="text-sm">
                       {appliedFor(a)} · <span className="font-semibold">{a.job.company_name}</span>
                       {a.job.source === "imported" && <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs font-semibold">Imported</span>}

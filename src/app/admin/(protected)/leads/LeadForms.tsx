@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { NewTag } from "@/components/AdminNotifications";
 import { LEAD_STATUSES } from "@/lib/leads";
 import { addLead, saveLead, type LeadFormState } from "./actions";
 
@@ -47,6 +48,7 @@ export type Lead = {
   status: (typeof LEAD_STATUSES)[number];
   notes: string | null;
   last_contacted_at: string | null;
+  created_at: string;
 };
 
 export function LeadCard({ lead }: { lead: Lead }) {
@@ -57,7 +59,7 @@ export function LeadCard({ lead }: { lead: Lead }) {
       <input type="hidden" name="id" value={lead.id} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-heading text-lg font-bold">{lead.company_name}</h3>
+          <h3 className="font-heading text-lg font-bold">{lead.company_name}<NewTag section="leads" at={lead.created_at} /></h3>
           <p className="text-sm text-muted">
             {[lead.company_type, lead.location].filter(Boolean).join(" · ")}
             {lead.website && (

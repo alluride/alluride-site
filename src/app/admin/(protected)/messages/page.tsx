@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -103,6 +104,7 @@ export default async function MessagesPage({ searchParams }: PageProps<"/admin/m
             <li key={m.id} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
               <div className="flex flex-wrap items-center gap-2 text-sm">
                 <span className={`rounded-full px-3 py-1 font-bold text-navy ${KIND[m.kind].cls}`}>{KIND[m.kind].label}</span>
+                <NewTag section="messages" at={m.created_at} />
                 {m.topic && <span className="font-semibold">{m.topic}</span>}
                 <span className="text-muted">
                   · {new Date(m.created_at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}

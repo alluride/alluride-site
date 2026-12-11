@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getJobCategory } from "@/lib/job-categories";
+import { NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 import { createAdminClient } from "@/lib/supabase/server";
 import { AVAILABILITY, listHideableCompanies, TALENT_COLUMNS, type TalentProfile } from "@/lib/talent";
@@ -54,7 +55,7 @@ export default async function TalentAdminPage() {
               <li key={r.id} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-navy/5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-heading text-xl font-bold">{r.full_name}</p>
+                    <p className="font-heading text-xl font-bold">{r.full_name}<NewTag section="talent" at={r.created_at} /></p>
                     {r.headline && <p className="text-muted">{r.headline}</p>}
                     <p className="mt-1 text-sm">
                       {[r.city, r.state].filter(Boolean).join(", ")}

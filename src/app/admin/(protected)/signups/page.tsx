@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { joinedThisWeek, loadSignups } from "@/lib/admin-signups";
+import { NewTag } from "@/components/AdminNotifications";
 import { getAdmin } from "@/lib/supabase/auth";
 
 // Signed-in page: always loads live, private data when opened (not pre-built).
@@ -74,6 +75,7 @@ export default async function SignupsPage({ searchParams }: { searchParams: Prom
                 <tr key={r.email} className="border-b border-navy/5 last:border-0">
                   <td className="break-all p-4 font-semibold">
                     {r.email}
+                    <NewTag section="signups" at={r.joined} />
                     {r.hasProfile && <span className="ml-2 rounded-full bg-lavender px-2 py-0.5 text-xs font-bold text-violet-ink">Talent profile</span>}
                   </td>
                   <td className="p-4">{r.type}</td>
