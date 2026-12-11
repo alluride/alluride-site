@@ -69,7 +69,7 @@ export default async function EmployerJobPage({ params, searchParams }: PageProp
         <div>
           <h1 className="font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">{job.title}</h1>
           <p className="mt-1 text-muted">
-            {job.workplace === "Remote" ? "Remote" : `${job.city}, ${job.state}`}
+            {job.workplace === "Remote" ? "Remote" : [job.city, job.state].filter(Boolean).join(", ")}
             {job.plan && ` · ${PLAN_NAMES[job.plan]}`}
           </p>
         </div>

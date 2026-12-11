@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[slug]">): P
   const { slug } = await params;
   const job = await getLiveJob(slug);
   if (!job) return {};
-  const where = job.workplace === "Remote" ? "Remote" : `${job.city}, ${job.state}`;
+  const where = job.workplace === "Remote" ? "Remote" : [job.city, job.state].filter(Boolean).join(", ") || "the US";
   const title = `${job.title} at ${job.company}, ${where}`;
   const description = `${job.company} is hiring a ${job.title} in ${where}. ${formatPay(job)}, ${job.type.toLowerCase()}. ${job.summary}`.slice(0, 160);
   return {

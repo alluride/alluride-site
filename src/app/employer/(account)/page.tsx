@@ -98,7 +98,7 @@ export default async function EmployerHome({ searchParams }: PageProps<"/employe
                       {j.featured_until && new Date(j.featured_until).getTime() > now && <span className="ml-2 rounded-full bg-navy px-2 py-0.5 align-middle text-xs text-lime">★ Featured</span>}
                     </p>
                     <p className="text-sm text-muted">
-                      {getJobCategory(j.job_category)?.name ?? ""} · {j.workplace === "Remote" ? "Remote" : `${j.city}, ${j.state}`}
+                      {getJobCategory(j.job_category)?.name ?? ""} · {j.workplace === "Remote" ? "Remote" : [j.city, j.state].filter(Boolean).join(", ")}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3 text-sm">
