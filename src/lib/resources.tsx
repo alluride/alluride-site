@@ -23,6 +23,15 @@ const SNOWMOBILE_VIDEO: ArticleVideo = {
   seconds: 18,
 };
 
+const HARLEY_VIDEO: ArticleVideo = {
+  id: "yDPoVxvsBsE",
+  title: "Harley-Davidson jobs",
+  description: "A short video from Alluride about Harley-Davidson dealership jobs on alluride.com.",
+  poster: "/images/resources/video-harley-davidson-jobs.webp",
+  uploaded: "2026-12-08T19:25:24-08:00",
+  seconds: 13,
+};
+
 export type Article = {
   slug: string;
   title: string;
@@ -269,6 +278,7 @@ export const ARTICLES: Article[] = [
     readMinutes: 7,
     answer:
       "Harley-Davidson dealerships hire motorcycle technicians, service advisors (service writers), Fit Specialists and other sales staff, parts associates, MotorClothes apparel associates, lot porters or lot technicians, finance (F&I) staff and managers. Most of these jobs are at independently owned Harley-Davidson dealerships that hire their own people, while corporate jobs at Harley-Davidson Motor Company are posted on Harley-Davidson's own careers site.",
+    video: HARLEY_VIDEO,
     Body: () => (
       <>
         <p>
@@ -277,6 +287,8 @@ export const ARTICLES: Article[] = [
           jobs than you might think, and several of them don&apos;t need years of experience. Here&apos;s a plain guide to
           the roles, how pay works and how people get hired.
         </p>
+
+        <YouTubeShort video={HARLEY_VIDEO} />
 
         <h2>Harley-Davidson jobs: dealership vs. corporate</h2>
         <p>
