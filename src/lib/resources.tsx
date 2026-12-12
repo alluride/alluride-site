@@ -34,6 +34,15 @@ const HARLEY_VIDEO: ArticleVideo = {
   seconds: 13,
 };
 
+const UTV_VIDEO: ArticleVideo = {
+  id: "l97SFYWjvV8",
+  title: "UTV and SXS companies are hiring!",
+  description: "A short video from Alluride about jobs at UTV and side-by-side companies on alluride.com.",
+  poster: "/images/resources/video-utv-companies-hiring.webp",
+  uploaded: "2026-12-11T19:20:50-08:00",
+  seconds: 18,
+};
+
 export type Article = {
   slug: string;
   title: string;
@@ -61,6 +70,7 @@ export const ARTICLES: Article[] = [
     readMinutes: 7,
     answer:
       "The main UTV brands are Polaris, Can-Am, Honda, Kawasaki, Yamaha, CFMOTO, Segway, John Deere, Kubota and Arctic Cat. Polaris, Can-Am, Honda, Kawasaki and CFMOTO cover both work and sport. Segway builds utility and sport models, and Yamaha is known for recreation machines. John Deere and Kubota focus on farm, property and jobsite work, while Arctic Cat's Prowler handles work and trail.",
+    video: UTV_VIDEO,
     Body: () => (
       <>
         <p>
@@ -68,6 +78,8 @@ export const ARTICLES: Article[] = [
           guide sorts out who makes what and what each machine is for. It&apos;s for anyone who wants to know UTVs,
           especially if you sell them, fix them or build them.
         </p>
+
+        <YouTubeShort video={UTV_VIDEO} />
 
         <h2>What is a UTV?</h2>
         <p>
