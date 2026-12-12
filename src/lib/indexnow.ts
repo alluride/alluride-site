@@ -1,4 +1,5 @@
 import "server-only";
+import { pingGoogleJobs } from "./google-indexing";
 import { SITE_URL } from "./site";
 import { createAdminClient } from "./supabase/server";
 
@@ -9,8 +10,13 @@ import { createAdminClient } from "./supabase/server";
  */
 export const INDEXNOW_KEY = "f05e100a61ccdac0050d58f58c1dc130";
 
-/** Only the live site pings (not local builds or Vercel previews). Never throws. */
+/** Only the live site pings (not local builds or Vercel previews). Never throws.
+ *  Also tells Google about the job pages in the list (Indexing API, once it's set up). */
 export async function pingIndexNow(urls: string[]) {
+  await Promise.all([pingBing(urls), pingGoogleJobs(urls)]);
+}
+
+async function pingBing(urls: string[]) {
   if (process.env.VERCEL_ENV !== "production") return;
   const list = [...new Set(urls)].filter((u) => u.startsWith(SITE_URL)).slice(0, 10_000);
   if (!list.length) return;

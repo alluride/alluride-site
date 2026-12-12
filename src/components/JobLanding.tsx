@@ -1,10 +1,11 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { JobCard } from "@/components/JobCard";
 import type { Job } from "@/lib/sample-jobs";
 
 /** Shared layout for "jobs in a state" and "jobs by role" pages. */
 export function JobLanding({
-  eyebrow, title, intro, jobs, crumb, related, relatedTitle, shops, shopsTitle,
+  eyebrow, title, intro, jobs, crumb, related, relatedTitle, shops, shopsTitle, extra,
 }: {
   eyebrow: string;
   title: string;
@@ -16,6 +17,8 @@ export function JobLanding({
   /** Companies hiring on this page (e.g. "Shops hiring in California"), linking to their company pages. */
   shops?: { href: string; label: string; count: number }[];
   shopsTitle?: string;
+  /** Extra page-specific sections (e.g. a state's pay, roles and FAQ), shown after the shops list. */
+  extra?: ReactNode;
 }) {
   return (
     <>
@@ -65,6 +68,7 @@ export function JobLanding({
           </ul>
         </section>
       )}
+      {extra}
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           <h2 id="related-heading" className="font-heading text-2xl font-extrabold">{relatedTitle}</h2>

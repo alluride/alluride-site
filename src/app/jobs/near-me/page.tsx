@@ -14,9 +14,9 @@ import { sortJobs, type Job } from "@/lib/sample-jobs";
 // Everyone, Google included, gets the same page; only the "Near you" box changes with location.
 
 export const metadata: Metadata = {
-  title: "Motorcycle Shops Hiring Near Me | Powersports Jobs Near You",
+  title: "Motorcycle Jobs Near Me | Motorcycle Shops Hiring Near You",
   description:
-    "Find motorcycle shops, dealerships and powersports companies hiring near you: technicians, service advisors, parts and sales jobs by state. Apply free on Alluride.",
+    "Find motorcycle jobs near you at motorcycle shops, dealerships and powersports companies: technicians, service advisors, parts and sales jobs by state. Apply free on Alluride.",
   alternates: { canonical: "/jobs/near-me" },
 };
 
@@ -107,7 +107,7 @@ export default async function NearMePage() {
           </ol>
         </nav>
         <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-violet-ink">Jobs near me</p>
-        <h1 className="mt-2 font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">Motorcycle shops hiring near you</h1>
+        <h1 className="mt-2 font-heading text-4xl font-extrabold tracking-tight sm:text-5xl">Motorcycle jobs near you</h1>
         <p className="mt-3 max-w-3xl text-lg text-muted">
           {plural(c.jobs, "open job", "open jobs")} at {plural(c.companies, "motorcycle shop, dealership and powersports company", "motorcycle shops, dealerships and powersports companies")} in{" "}
           {plural(states.filter((s) => s.code).length, "state", "states")}. Technicians, service advisors, parts, sales and more. Applying is free.
