@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ArticlePhoto } from "@/components/ArticlePhoto";
 import { YouTubeShort } from "@/components/YouTubeShort";
+import { UTV_PHOTOS } from "./resource-images";
 
 // Career resources (articles). Written by Claude for Eric to edit. No invented statistics:
 // example math is labeled as an example, and readers are pointed to live listings for real pay.
@@ -48,6 +50,283 @@ export type Article = {
 };
 
 export const ARTICLES: Article[] = [
+  {
+    slug: "utv-brands-and-models",
+    title: "UTV Brands and Models: A 2027 Side-by-Side Guide",
+    tag: "Getting started",
+    tone: "lime",
+    description:
+      "UTV brands and models in plain English: what Polaris, Can-Am, Honda, Kawasaki and others build, what each is for, and who hires to work on them.",
+    published: "2026-12-11",
+    readMinutes: 7,
+    answer:
+      "The main UTV brands are Polaris, Can-Am, Honda, Kawasaki, Yamaha, CFMOTO, Segway, John Deere, Kubota and Arctic Cat. Polaris, Can-Am, Honda, Kawasaki and CFMOTO cover both work and sport. Segway builds utility and sport models, and Yamaha is known for recreation machines. John Deere and Kubota focus on farm, property and jobsite work, while Arctic Cat's Prowler handles work and trail.",
+    Body: () => (
+      <>
+        <p>
+          Walk into a powersports dealership and you&apos;ll hear model names fly: RZR, Defender, Pioneer, MULE. This
+          guide sorts out who makes what and what each machine is for. It&apos;s for anyone who wants to know UTVs,
+          especially if you sell them, fix them or build them.
+        </p>
+
+        <h2>What is a UTV?</h2>
+        <p>
+          UTV stands for utility task vehicle. It&apos;s an off-road machine with a steering wheel and seats placed side by
+          side. An ATV is different: you straddle it and steer with handlebars.
+        </p>
+        <p>
+          &quot;Side-by-side&quot; (or SxS) describes the seating. Some people save &quot;UTV&quot; for work machines and
+          &quot;side-by-side&quot; for sport ones, but Can-Am&apos;s own buying guide says there&apos;s no real difference.
+        </p>
+
+        <h2>UTV brands and models at a glance</h2>
+        <p>Many machines do more than one job, so treat the columns as a starting point.</p>
+        <div className="overflow-x-auto" role="region" aria-label="UTV brands and models table" tabIndex={0}>
+          <table className="min-w-[640px]">
+            <thead>
+              <tr>
+                <th scope="col">Brand</th>
+                <th scope="col">Sport and trail</th>
+                <th scope="col">Recreation and crossover</th>
+                <th scope="col">Work and utility</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Polaris</strong></td><td>RZR</td><td>GENERAL, XPEDITION</td><td>RANGER</td></tr>
+              <tr><td><strong>Can-Am</strong></td><td>Maverick Trail, Sport, X3, R</td><td>Commander</td><td>Defender</td></tr>
+              <tr><td><strong>Arctic Cat</strong></td><td>–</td><td>–</td><td>Prowler 500, 800, 800 Crew (also trail)</td></tr>
+              <tr><td><strong>Honda</strong></td><td>Talon*</td><td>Pioneer 1000, 700, 520 (also utility)</td><td>–</td></tr>
+              <tr><td><strong>Kawasaki</strong></td><td>TERYX KRX 1000, TERYX H2</td><td>RIDGE</td><td>MULE</td></tr>
+              <tr><td><strong>Yamaha</strong></td><td>YXZ1000R (ended with 2025)</td><td>Wolverine</td><td>Viking</td></tr>
+              <tr><td><strong>CFMOTO</strong></td><td>ZFORCE, XFORCE</td><td>–</td><td>UFORCE</td></tr>
+              <tr><td><strong>Segway</strong></td><td>Villain SX10, Super Villain SX20T</td><td>–</td><td>UT6, UT10, UT10 Crew</td></tr>
+              <tr><td><strong>HISUN</strong></td><td>Strike, Stryker</td><td>–</td><td>–</td></tr>
+              <tr><td><strong>John Deere</strong></td><td>–</td><td>Gator crossovers</td><td>Gator work models</td></tr>
+              <tr><td><strong>Kubota</strong></td><td>–</td><td>SIDEKICK</td><td>RTV520, RTV-X</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>*Check with a dealer for current Talon availability.</p>
+
+        <h2>Polaris, Can-Am and Arctic Cat</h2>
+        <h3>Polaris</h3>
+        <p>
+          <Link href="/companies/polaris">Polaris</Link> splits its line by use. RZR is sport, RANGER is work (including
+          the electric RANGER XP Kinetic), GENERAL sits in between, and XPEDITION is built for adventure with two or five
+          seats.
+        </p>
+        <p>
+          The headline machine is the 2027 RZR Pro R Boost, a 275 hp 2.0-liter turbo. The 2027 XPEDITION also gets NUMATIX,
+          which{" "}
+          <a href="https://www.polaris.com/en-us/news/product/polaris-unveils-2027-off-road-lineup-rzr-pro-r-boost/" target="_blank" rel="noopener noreferrer">
+            Polaris calls the industry&apos;s first pneumatic CVT
+          </a>
+          . If you turn wrenches, that&apos;s one to read up on.
+        </p>
+
+        <h3>Can-Am</h3>
+        <p>
+          Can-Am is made by <Link href="/companies/brp-can-am-ski-doo-sea-doo">BRP</Link>. Defender is the work machine and
+          Commander is the do-it-all. The{" "}
+          <a href="https://can-am.brp.com/off-road/us/en/models/sxs.html" target="_blank" rel="noopener noreferrer">
+            Maverick family
+          </a>{" "}
+          runs from the 50-inch-wide Maverick Trail to the Maverick Sport, the X3 and the Maverick R, the top sport model,
+          which has a Rotax engine and a dual-clutch transmission.
+        </p>
+        <ArticlePhoto img={UTV_PHOTOS.canAm} caption="A Can-Am Maverick set up for racing." />
+
+        <h3>Arctic Cat</h3>
+        <p>
+          <Link href="/companies/arctic-cat">Arctic Cat</Link> builds the Prowler for work and trail. The Prowler 500 is a
+          new two-seat mid-size for 2027. The Prowler 800 is full-size, and the 800 Crew seats six.
+        </p>
+
+        <h2>Honda, Kawasaki and Yamaha</h2>
+        <h3>Honda</h3>
+        <p>
+          <Link href="/companies/american-honda-powersports">Honda&apos;s</Link> Pioneer comes in 1000, 700 and 520
+          versions for recreation and chores. The Pioneer 1000 was fully redesigned for 2026. That update added the Pioneer
+          1000 Elite, Honda&apos;s first side-by-side with a fully enclosed cabin and factory heat and air conditioning.
+        </p>
+        <p>
+          The Pioneer 1000 family is built in Timmonsville, South Carolina, and uses an automatic dual clutch transmission.
+          Talon is Honda&apos;s sport family.
+        </p>
+        <ArticlePhoto img={UTV_PHOTOS.honda} caption="A 2022 Honda Pioneer 1000-5, from before the 2026 redesign." />
+
+        <h3>Kawasaki</h3>
+        <p>
+          <Link href="/companies/kawasaki-motors-corp-u-s-a">Kawasaki&apos;s</Link> MULE is the utility line. It runs from
+          the compact 401cc MULE SX to the gas and diesel MULE PRO, and the Trans Cab models switch between two and four
+          seats. RIDGE is a full-size crossover with a 999cc inline-four, and some versions have an enclosed cab.
+        </p>
+        <p>
+          On the sport side, there&apos;s the TERYX KRX 1000 and the supercharged, 250 hp TERYX H2, which now comes as a
+          two-seater too.
+        </p>
+        <ArticlePhoto img={UTV_PHOTOS.kawasaki} caption="A Kawasaki MULE PRO-FXT 1000 with two rows of seats." />
+
+        <h3>Yamaha</h3>
+        <p>
+          <Link href="/companies/yamaha-motor-corporation-usa">Yamaha&apos;s</Link> families are Wolverine for recreation
+          and Viking for utility. The sporty YXZ1000R ended with the 2025 model year.
+        </p>
+        <p>
+          Big changes are coming. In August 2026, Yamaha said it will{" "}
+          <a href="https://powersportsbusiness.com/news/yamaha/2026/08/04/yamaha-to-end-u-s-side-by-side-production-as-it-posts-record-first-half-earnings/" target="_blank" rel="noopener noreferrer">
+            stop building its own side-by-sides in Newnan, Georgia
+          </a>{" "}
+          after the 2026 model year. Parts, service and support continue. Then in October,{" "}
+          <a href="https://global.yamaha-motor.com/news/2026/1007/olv.html" target="_blank" rel="noopener noreferrer">
+            Yamaha and John Deere announced a partnership
+          </a>{" "}
+          to develop and supply future side-by-sides together.
+        </p>
+
+        <h2>CFMOTO, Segway and HISUN</h2>
+        <h3>CFMOTO</h3>
+        <p>
+          UFORCE is the work line, with enclosed-cab Highland versions. ZFORCE covers sport and trail. New for 2027 is the
+          XFORCE X10, a sport machine with a turbo three-cylinder and two or four seats.
+        </p>
+
+        <h3>Segway Powersports</h3>
+        <p>
+          <Link href="/companies/segway-powersports">Segway</Link> sells the UT6, UT10 and UT10 Crew for utility. You may
+          also hear the name Fugleman for these. The Villain SX10 and Super Villain SX20T are the sport models.
+        </p>
+
+        <h3>HISUN</h3>
+        <p>
+          <Link href="/companies/hisun-motors">HISUN&apos;s</Link> side-by-side families are Strike, Stryker and Sector.
+          HISUN lists Strike under sport and pitches the Stryker 750X for the trail. The Stryker EV and Stryker EV Crew are
+          electric.
+        </p>
+
+        <h2>John Deere and Kubota</h2>
+        <h3>John Deere</h3>
+        <p>
+          The Gator comes as a traditional work vehicle, a mid-size crossover and a full-size crossover. Some full-size
+          versions have a cab with heat and air conditioning, and there are electric Gators too.
+        </p>
+        <ArticlePhoto img={UTV_PHOTOS.deere} caption="A John Deere Gator XUV865M at a European farm show." />
+
+        <h3>Kubota</h3>
+        <p>
+          Kubota builds for farms, jobsites and property work. The RTV520 is a mid-size gas model, the SIDEKICK is a 54 hp
+          gas crossover, and the RTV-X series is full-size diesel with Cab, Crew and Long Bed versions.
+        </p>
+        <ArticlePhoto img={UTV_PHOTOS.kubota} caption="A Kubota RTV-X with an open cab and cargo bed." />
+
+        <h2>How to choose a UTV by what you&apos;ll do with it</h2>
+        <p>Start with the job, not the badge. Good salespeople ask these questions, and buyers should too:</p>
+        <ul>
+          <li>
+            <strong>Work:</strong> What will you haul or tow? How many people ride along? Gas, diesel or electric? Do you
+            need an enclosed cab?
+          </li>
+          <li>
+            <strong>Trail:</strong> What&apos;s the width limit where you ride? Will it fit your trailer and garage?
+          </li>
+          <li>
+            <strong>Sport:</strong> Dunes, desert or rocks? How experienced is the driver? What safety gear will everyone
+            wear?
+          </li>
+          <li>
+            <strong>Any use:</strong> Is there a dealer nearby that services the brand and can get parts?
+          </li>
+        </ul>
+
+        <h2>Why UTV brands matter if you work in powersports</h2>
+        <p>
+          UTVs are a real part of the job market. On December 11, 2026, 34 of the 223 live openings on Alluride mentioned
+          UTVs or side-by-sides. Here&apos;s where the knowledge pays off:
+        </p>
+        <ul>
+          <li>
+            <strong><Link href="/jobs/role/technician">Technicians</Link> and set-up builders.</strong> Most UTVs use a
+            belt-driven CVT, so belt and clutch work is common. Honda&apos;s Pioneer 1000 uses a geared dual clutch instead,
+            so don&apos;t go looking for a belt.
+          </li>
+          <li>
+            <strong><Link href="/jobs/role/parts-accessories">Parts and accessories staff</Link>.</strong> Family names
+            cover many machines. Get the exact model, year and VIN before you order.
+          </li>
+          <li>
+            <strong><Link href="/jobs/role/dealership-sales">Sales</Link>.</strong> Know which family fits work, trail and
+            sport for every brand on your floor.
+          </li>
+          <li>
+            <strong><Link href="/jobs/role/engineering-design">Engineers</Link>, welders and fabricators.</strong> Vehicle
+            makers need them, and so do accessory makers such as <Link href="/companies/superatv">SuperATV</Link>.
+          </li>
+          <li>
+            <strong><Link href="/jobs/category/off-road-atv-utv-guide">Off-road guides</Link>.</strong> Side-by-side guides
+            lead riders and look after the machines.
+          </li>
+        </ul>
+        <p>
+          Got an interview? Look up the brands that shop carries and learn one work model and one sport or trail model from
+          each. Be honest about what you haven&apos;t worked on yet.
+        </p>
+
+        <h2>Common questions</h2>
+        <h3>What&apos;s the difference between a UTV and a side-by-side?</h3>
+        <p>
+          Nothing that matters. UTV describes the job and side-by-side describes the seating. Most people use both names for
+          the same machines.
+        </p>
+        <h3>Is Yamaha still making side-by-sides?</h3>
+        <p>
+          The 2026 model year is the last for side-by-sides Yamaha builds itself in Georgia. Yamaha says
+          it&apos;s staying in the category and will develop future machines with John Deere. Both companies{" "}
+          <a href="https://powersportsbusiness.com/news/yamaha/2026/10/07/yamaha-and-john-deere-team-up-on-future-side-by-sides/" target="_blank" rel="noopener noreferrer">
+            keep their own brands and dealer networks
+          </a>
+          , but they haven&apos;t announced products or dates.
+        </p>
+        <h3>Which UTV brands make electric models?</h3>
+        <p>
+          Polaris (RANGER XP Kinetic), John Deere (electric Gators) and HISUN (Stryker EV and Stryker EV Crew) all do. Other
+          brands may too, so ask your dealer.
+        </p>
+        <h3>Which UTVs fit 50-inch trails?</h3>
+        <p>
+          The Can-Am Maverick Trail is 50 inches wide. Width limits vary by trail system, so check the local rules and
+          measure your machine, especially after fitting wider wheels or tires.
+        </p>
+        <h3>Who makes the most powerful side-by-side?</h3>
+        <p>
+          Polaris says it does. It{" "}
+          <a href="https://www.polaris.com/en-us/news/product/polaris-unveils-2027-off-road-lineup-rzr-pro-r-boost/" target="_blank" rel="noopener noreferrer">
+            calls the 275 hp RZR Pro R Boost
+          </a>{" "}
+          the industry&apos;s most powerful production side-by-side.
+        </p>
+        <h3>How do I get a job working on UTVs?</h3>
+        <p>
+          Many people start in set-up or as an entry-level tech at a powersports dealership, then add brand training. Our
+          guide to <Link href="/resources/how-to-become-a-motorcycle-technician">becoming a motorcycle technician</Link>{" "}
+          covers the steps, and much of it carries over.
+        </p>
+
+        <h2>Find a job working with UTVs</h2>
+        <p>
+          Know your RANGER from your RZR? Put it to use. Browse{" "}
+          <Link href="/jobs">open powersports jobs on Alluride</Link>, or sign up for{" "}
+          <Link href="/alerts">job alerts</Link> and let new openings come to you.
+        </p>
+        <p>
+          <em>
+            Alluride is an independent job board and isn&apos;t affiliated with or endorsed by the brands in this guide.
+            Brand and model names are trademarks of their owners. Model details checked December 2026. Line-ups change, so
+            confirm with the maker or a dealer.
+          </em>
+        </p>
+      </>
+    ),
+  },
   {
     slug: "snowmobile-mechanic-career-guide",
     title: "Snowmobile Mechanic Career Guide: Skills, Training & Pay",

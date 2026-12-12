@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArticleCover } from "@/components/ArticleCover";
+import { PhotoCredit } from "@/components/ArticlePhoto";
 import { ContentPage } from "@/components/ContentPage";
 import { ARTICLE_IMAGES } from "@/lib/resource-images";
 import { toJsonLdScript } from "@/lib/job-schema";
@@ -70,7 +71,7 @@ export default async function ArticlePage({ params }: PageProps<"/resources/[slu
       {ARTICLE_IMAGES[a.slug] && (
         <figure className="mb-8">
           <ArticleCover slug={a.slug} tone={a.tone} className="aspect-[3/2] rounded-3xl" sizes="(min-width: 768px) 768px, 100vw" priority />
-          {ARTICLE_IMAGES[a.slug].credit && <figcaption className="mt-2 text-xs text-muted">{ARTICLE_IMAGES[a.slug].credit}</figcaption>}
+          {ARTICLE_IMAGES[a.slug].credit && <figcaption className="mt-2 text-xs text-muted"><PhotoCredit img={ARTICLE_IMAGES[a.slug]} /></figcaption>}
         </figure>
       )}
       {/* Short direct answer first (helps readers, Google and AI answers) */}
